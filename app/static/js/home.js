@@ -26,14 +26,13 @@
   });
 
   /* ── Prensa: acuñación ─────────────────────── */
-  const COINS = [
-    { img: 'sol_a', alt: '8 Soles 1841, anverso con el busto de Bolívar', den: '8 Soles', year: '1841', mint: 'Potosí', note: '1.396.550 piezas' },
-    { img: 'cuartillo_a', alt: '1/4 Sol 1852, anverso con el Cerro Rico', den: '1/4 Sol', year: '1852', mint: 'Potosí', note: 'Tipo llamita · Rara' },
-    { img: 'cincuenta', alt: 'Cincuenta centavos 1980', den: '50 Centavos', year: '1980', mint: '—', note: 'Circulación' },
-    { img: 'peso1980', alt: 'Un peso boliviano 1980', den: '1 Peso boliviano', year: '1980', mint: '—', note: 'Circulación' }
-  ];
+  // Piezas de la prensa: { img: 'clave data-img-*', alt, den, year, mint, note }.
+  // Vacía mientras llegan las fotos nuevas: la prensa muestra solo el cospel liso.
+  const COINS = [];
   const die = $('#die'), blank = $('#blank'), img = $('#coinImg'), flash = $('#flash'), ring = $('#ring');
-  const wrap = $('#coinwrap'), coin3d = $('#coin3d'), stage = $('#stage'), dots = $$('#dots i');
+  const wrap = $('#coinwrap'), coin3d = $('#coin3d'), stage = $('#stage');
+  if (stage) $('#dots').innerHTML = '<i></i>'.repeat(COINS.length);
+  const dots = $$('#dots i');
   let idx = 0, busy = false, autoTimer = null, pressVisible = true;
 
   function scramble(el, text) {
@@ -104,7 +103,9 @@
       if (pressVisible && document.visibilityState === 'visible') strike((idx + 1) % COINS.length); else schedule();
     }, 6000);
   }
-  if (stage) {
+  if (stage && COINS.length) {
+    $('#press').classList.remove('empty');
+    img.hidden = false; $('#strike').hidden = false;
     $('#strike').addEventListener('click', () => strike((idx + 1) % COINS.length));
     new IntersectionObserver(([e]) => { pressVisible = e.isIntersecting; }).observe($('#press'));
     setDots();

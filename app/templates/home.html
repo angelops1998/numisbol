@@ -66,30 +66,30 @@
         </div>
       </div>
 
-      <div class="press glow fade" style="--i:3" id="press">
+      <div class="press glow fade empty" style="--i:3" id="press">
         <div class="stage" id="stage">
           <span class="die" id="die" aria-hidden="true"></span>
           <span class="ring" id="ring" aria-hidden="true"></span>
           <div class="coinwrap idle" id="coinwrap">
             <div class="coin3d" id="coin3d">
               <span class="blank" id="blank"></span>
-              <img id="coinImg" src="{{ static_v('img/home/sol_a.webp') }}" alt="8 Soles 1841, anverso con el busto de Bolívar" draggable="false" width="300" height="300">
+              <img id="coinImg" alt="" draggable="false" width="300" height="300" hidden>
               <span class="shine" aria-hidden="true"></span>
               <span class="cm-flash" id="flash" aria-hidden="true"></span>
             </div>
           </div>
           <span class="anvil" aria-hidden="true"></span>
         </div>
-        <div class="press-top"><span class="live"><i></i><span class="lbl">Prensa de volante</span></span><span id="pressCount">Pieza 1 de 4</span></div>
+        <div class="press-top"><span class="live"><i></i><span class="lbl">Prensa de volante</span></span><span id="pressCount">Sin piezas</span></div>
         <dl class="readout" aria-live="polite">
-          <div><dt>Moneda</dt><dd data-k="den">8 Soles</dd></div>
-          <div><dt>Año</dt><dd data-k="year">1841</dd></div>
-          <div><dt>Ceca</dt><dd data-k="mint">Potosí</dd></div>
-          <div><dt>Dato</dt><dd data-k="note">1.396.550 piezas</dd></div>
+          <div><dt>Moneda</dt><dd data-k="den">—</dd></div>
+          <div><dt>Año</dt><dd data-k="year">—</dd></div>
+          <div><dt>Ceca</dt><dd data-k="mint">—</dd></div>
+          <div><dt>Dato</dt><dd data-k="note">—</dd></div>
         </dl>
         <div class="press-foot">
-          <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <button class="cm-btn cm-btn-ghost strike-btn" type="button" id="strike">Acuñar la siguiente <span class="arrow" aria-hidden="true">↓</span></button>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <button class="cm-btn cm-btn-ghost strike-btn" type="button" id="strike" hidden>Acuñar la siguiente <span class="arrow" aria-hidden="true">↓</span></button>
         </div>
       </div>
     </div>
