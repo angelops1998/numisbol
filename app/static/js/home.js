@@ -29,7 +29,14 @@
   // Piezas de la prensa: { img: 'clave data-img-*', alt, den, year, mint, note }.
   // Vacía mientras llegan las fotos nuevas: la prensa muestra solo el cospel liso.
   const COINS = [
-    { img: 'fao1968_a', back: 'fao1968_r', alt: '1 Peso boliviano 1968, anverso con el escudo de Bolivia', altBack: '1 Peso boliviano 1968, reverso FAO: Guerra contra el hambre', den: '1 Peso boliviano', year: '1968', mint: 'Stuttgart', note: 'Serie FAO' }
+    { img: 'fao1968_a', back: 'fao1968_r', alt: '1 Peso boliviano 1968, anverso con el escudo de Bolivia', altBack: '1 Peso boliviano 1968, reverso FAO: Guerra contra el hambre', den: '1 Peso boliviano', year: '1968', mint: 'Stuttgart', note: 'Serie FAO',
+      title: 'Guerra contra el Hambre', source: 'Autor: Círculo Numismático Cochabamba',
+      info: [
+        "La moneda \"Guerra contra el Hambre\" de 1 Peso Boliviano (emitida en 1968 bajo el programa de la FAO) es extremadamente escasa debido principalmente a su bajísima tirada de producción y a su distribución limitada, lo que la convierte en una de las piezas más codiciadas de la numismática contemporánea en Bolivia.",
+        "A diferencia de las monedas comunes de circulación masiva de esa época, la moneda de la FAO de 1968 solo se acuñaron 25,000 ejemplares con los grabados del eximio talla Wolfgang Theodore Döehm en la ceca de Stuttgart, Alemania.",
+        "De ese total, unas 10,000 piezas fueron destinadas exclusivamente a los álbumes internacionales y paneles monetarios oficiales de la FAO (FAO Money Panels), quedando solo una fracción muy pequeña (unas 15,000) para distribución en Bolivia. Estas piezas nunca llegaron a circular de mano en mano en los mercados bolivianos.",
+        "Esta fue la única ocasión en la que Bolivia acuñó una moneda específica integrándose activamente a este programa global de la Food and Agriculture Organization."
+      ] }
   ];
   const die = $('#die'), blank = $('#blank'), img = $('#coinImg'), back = $('#coinBack'), flash = $('#flash'), ring = $('#ring');
   const mover = $('#mover'), flip = $('#flip'), shine = $('#press .shine'), shadow = $('#press .anvil');
@@ -145,7 +152,7 @@
   function schedule() {
     clearTimeout(autoTimer);
     if (motion) autoTimer = setTimeout(() => {
-      if (pressVisible && document.visibilityState === 'visible') strike((idx + 1) % COINS.length); else schedule();
+      if (pressVisible && document.visibilityState === 'visible' && !$('#coinInfo')?.open) strike((idx + 1) % COINS.length); else schedule();
     }, 7000);
   }
   if (stage && COINS.length) {
@@ -160,17 +167,25 @@
       setTimeout(() => strike(0), 900);
     } else { shown = true; finish(0, COINS[0]); }
 
-    // inclinación con el cursor
-    $('#press').addEventListener('pointermove', e => {
-      if (!fine || !motion) return;
-      const b = wrap.getBoundingClientRect();
-      const px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
-      coin3d.style.setProperty('--rx', ((0.5 - py) * 16).toFixed(1) + 'deg');
-      coin3d.style.setProperty('--ry', ((px - 0.5) * 16).toFixed(1) + 'deg');
-      coin3d.style.setProperty('--gx', (px * 100).toFixed(0) + '%');
-      coin3d.style.setProperty('--gy', (py * 100).toFixed(0) + '%');
-    });
-    $('#press').addEventListener('pointerleave', () => { coin3d.style.setProperty('--rx', '0deg'); coin3d.style.setProperty('--ry', '0deg'); });
+    // ficha de la moneda al hacer click
+    const dlg = $('#coinInfo');
+    const openInfo = () => {
+      const c = COINS[idx];
+      if (!c.info || !dlg) return;
+      $('#coinInfoImg').src = IMG(c.back || c.img);
+      $('#coinInfoKicker').textContent = `${c.den} · ${c.year} · ${c.mint}`;
+      $('#coinInfoTitle').textContent = c.title || c.den;
+      const body = $('#coinInfoBody'); body.replaceChildren();
+      c.info.forEach(t => { const p = document.createElement('p'); p.textContent = t; body.appendChild(p); });
+      $('#coinInfoSrc').textContent = c.source || '';
+      clearTimeout(autoTimer);
+      dlg.showModal();
+    };
+    wrap.addEventListener('click', openInfo);
+    wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInfo(); } });
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => { if (!busy) schedule(); });
+
   }
 
   /* ── Cinta de leyendas ─────────────────────── */

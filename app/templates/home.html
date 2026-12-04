@@ -72,7 +72,7 @@
         <div class="stage" id="stage">
           <span class="die" id="die" aria-hidden="true"></span>
           <span class="ring" id="ring" aria-hidden="true"></span>
-          <div class="coinwrap idle" id="coinwrap">
+          <div class="coinwrap idle" id="coinwrap" role="button" tabindex="0" aria-haspopup="dialog" title="Ver la historia de esta moneda">
             <div class="coin3d" id="coin3d">
               <span class="blank" id="blank"></span>
               <div class="mover" id="mover">
@@ -101,6 +101,16 @@
       </div>
     </div>
   </section>
+
+  <dialog class="coin-info" id="coinInfo" aria-labelledby="coinInfoTitle">
+    <form method="dialog"><button class="ci-close" aria-label="Cerrar">×</button></form>
+    <div class="ci-head">
+      <img id="coinInfoImg" alt="" width="72" height="72">
+      <div><p class="ci-kicker" id="coinInfoKicker"></p><h3 id="coinInfoTitle"></h3></div>
+    </div>
+    <div class="ci-body" id="coinInfoBody"></div>
+    <p class="ci-src" id="coinInfoSrc"></p>
+  </dialog>
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track" id="ticker"></div>
