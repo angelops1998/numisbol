@@ -87,7 +87,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   // se levanta, gira media vuelta con un leve cabeceo y cae mostrando la otra cara
   function turnOver() {
-    const E = 'cubic-bezier(0.45, 0, 0.2, 1)', D = 1500;
+    const E = 'cubic-bezier(0.45, 0, 0.2, 1)', D = 2400;
     shine.animate([{ opacity: 1 }, { opacity: 0, offset: .15 }, { opacity: 0, offset: .85 }, { opacity: 1 }], { duration: D });
     shadow.animate([
       { transform: 'scale(1)', opacity: 1 },
