@@ -119,7 +119,7 @@ LECCIONES = [
             ("h", "Historia"),
             ("p", "Las piezas ligadas a un hecho clave, como una guerra, un cambio de gobierno o una crisis que obligó a cambiar de moneda, despiertan más interés que otras del mismo tipo."),
             ("h", "Errores y variantes"),
-            ("p", "Una sobrefecha, una mula, un cuño desplazado o una letra distinta convierten una moneda corriente en una pieza buscada."),
+            ("p", "Pequeñas fallas o cambios en la fabricación convierten una moneda corriente en una pieza buscada. Por ejemplo, la sobrefecha, cuando se regrabó un año nuevo sobre uno viejo en el mismo cuño y se ven los dos números, como 1854/3. La mula, una moneda acuñada con un anverso y un reverso que no iban juntos. O el cuño desplazado, cuando el golpe salió corrido y parte del diseño quedó fuera del disco."),
             ("h", "En los billetes"),
             ("p", "Valen los mismos principios, con matices propios del papel. El estado pesa todavía más: un solo doblez, una mancha o un borde roto bajan mucho el precio, y un billete muy gastado puede valer menos que lo que dice."),
             ("p", "El número de serie también cuenta. Se buscan los que se leen igual al derecho y al revés, los que repiten un mismo dígito, los muy bajos y los que usan solo dos cifras. También los de reposición, que se imprimían para reemplazar hojas falladas y suelen llevar una marca especial."),
