@@ -149,7 +149,10 @@ body.page-museo { background: #16171b; }
 .mu .mu-escuela { background: var(--bg-2); border-block: 1px solid var(--line); }
 .mu .lecciones { display: grid; gap: 16px; }
 @media (min-width: 720px) { .mu .lecciones { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 720px) and (max-width: 1079px) { .mu .lecciones > :first-child:nth-last-child(odd) { grid-column: span 2; } }
 @media (min-width: 1080px) { .mu .lecciones { grid-template-columns: repeat(3, 1fr); } }
+/* Sin huecos: si sobra una tarjeta en la última fila, la primera y la última se ensanchan. */
+@media (min-width: 1080px) { .mu .lecciones > :first-child:nth-last-child(3n+1), .mu .lecciones > :last-child:nth-child(3n+1) { grid-column: span 2; } }
 .mu .leccion-card { display: flex; flex-direction: column; gap: 10px; min-height: 260px; padding: 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); transition: border-color .3s, transform .4s var(--ease); }
 .mu .leccion-card:hover { border-color: var(--gold-2); transform: translateY(-4px); }
 .mu .lnum { font: 500 italic 52px/1 var(--f-serif); color: var(--gold-2); }
