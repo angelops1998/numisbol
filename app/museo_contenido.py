@@ -198,6 +198,22 @@ LECCIONES = [
             ("tip", "Ninguna pieza se escapa por esperar un día a investigarla; muchas compras se lamentan por no haberlo hecho."),
         ],
     },
+    {
+        "slug": "identificar-plata-sin-danarla",
+        "num": "07",
+        "titulo": "Identificar plata sin dañarla",
+        "bajada": "Imán, sonido, peso: tres frases muy repetidas que, solas, no prueban nada.",
+        "minutos": 3,
+        "bloques": [
+            ("p", "Cuando alguien duda de una moneda de plata, enseguida aparecen los consejos de siempre: que si el imán no la atrae es plata, que basta con escuchar cómo suena, que con pesarla alcanza. Cada uno tiene algo de cierto, pero ninguno garantiza nada por sí solo."),
+            ("h", "Por qué una sola prueba no alcanza"),
+            ("p", "Un imán descarta algunos metales, pero hay falsificaciones que tampoco se pegan. El sonido cambia con el grosor, el desgaste y hasta con una fisura. Y una copia bien hecha puede pesar casi lo mismo que la original. La autenticidad se evalúa sumando varias pistas."),
+            ("h", "Lo que mira un coleccionista"),
+            ("p", "El peso y las medidas, el comportamiento frente al imán, el sonido al golpearla suavemente, el aspecto del metal y del diseño, la comparación con una pieza auténtica y, para casos difíciles, la densidad. Después se piensa qué dice cada prueba, cuánto vale y cuándo conviene acudir a un experto."),
+            ("p", "Todas estas pruebas tienen algo en común: se hacen sin rayar, limar ni usar ácidos sobre la moneda."),
+            ("tip", "Una moneda dañada para comprobar que era auténtica ya perdió: conservarla intacta siempre vale más que salir de la duda a cualquier costo."),
+        ],
+    },
 ]
 
 GRADOS = [
