@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, RedirectResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from .database import engine, SessionLocal
-from .routers import auth, main as main_router, coleccion, recovery, mercado, perfil, anuncios, blog, moneda_publica, admin, preguntas
+from .routers import auth, main as main_router, coleccion, recovery, mercado, perfil, anuncios, blog, moneda_publica, admin, preguntas, museo
 from .auth import NotAuthenticatedException, refresh_session_cookie
 from .csrf import get_csrf_token, set_csrf_cookie, validate_csrf
 import secrets, hmac, hashlib
@@ -92,3 +92,4 @@ app.include_router(moneda_publica.router)
 app.include_router(moneda_publica.galeria_router)
 app.include_router(admin.router)
 app.include_router(preguntas.router)
+app.include_router(museo.router)

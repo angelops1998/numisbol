@@ -1,0 +1,75 @@
+{% extends "museo/_layout.html" %}
+{% from "museo/_macros.html" import medalla, rar, anios %}
+{% block title %}{{ serie.nombre }} — Museo NumisBol{% endblock %}
+
+{% block museo %}
+{% set sala = ficha.sala %}
+<section class="mu-serie-hero">
+  <div class="wrap serie-grid">
+    <div class="serie-vitrina reveal">
+      <div class="spot" aria-hidden="true"></div>
+      <div class="serie-coin tilt">{{ medalla(ficha.medalla, 'h') }}</div>
+      <div class="pedestal" aria-hidden="true"></div>
+    </div>
+    <div class="serie-copy">
+      <nav class="crumbs reveal" aria-label="Ruta"><a href="/museo">Museo</a><span>/</span><a href="/museo/sala/{{ sala.key }}">Sala {{ sala.num }}</a></nav>
+      <span class="kicker reveal">{{ sala.titulo }}{% if ficha.desde %} · {{ anios(ficha) }}{% endif %}</span>
+      <h1 class="reveal" style="--d:80ms">{{ serie.nombre }}</h1>
+      {% if ficha.descripcion %}
+      <div class="serie-desc reveal" style="--d:160ms">
+        {% for par in ficha.descripcion.split('\n') if par.strip() %}<p>{{ par }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="serie-facts reveal" style="--d:220ms">
+        <div><b>{{ ficha.n }}</b><span>variante{{ '' if ficha.n == 1 else 's' }}</span></div>
+        {% if ficha.top %}<div><span class="lbl">La más difícil</span>{{ rar(ficha.top, rarezas) }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if variantes %}
+<section class="mu-sec" style="padding-top:0">
+  <div class="wrap">
+    <header class="mu-head reveal">
+      <span class="kicker">La vitrina completa</span>
+      <h2>Variantes de la serie</h2>
+    </header>
+
+    {# Franja de rareza: un tramo por variante, coloreado según su grado #}
+    <div class="franja reveal" aria-hidden="true">
+      {% for x in variantes %}<span class="rar-{{ (x.r or 'na')|lower }}" title="{{ x.v.etiqueta }}"></span>{% endfor %}
+    </div>
+
+    <div class="vtabla reveal" role="table" aria-label="Variantes">
+      <div class="vrow vhead" role="row">
+        <span role="columnheader">Año</span>
+        {% if cols.ensayador %}<span role="columnheader">Ensayador</span>{% endif %}
+        {% if cols.ceca %}<span role="columnheader">Ceca</span>{% endif %}
+        {% if cols.mintage %}<span role="columnheader">Tirada</span>{% endif %}
+        <span role="columnheader">Nota</span>
+      </div>
+      {% for x in variantes %}{% set v = x.v %}
+      <div class="vrow" role="row">
+        <span role="cell" class="c-anio">{{ v.anio or '—' }}</span>
+        {% if cols.ensayador %}<span role="cell" data-l="Ensayador">{{ v.ensayador or '—' }}</span>{% endif %}
+        {% if cols.ceca %}<span role="cell" data-l="Ceca">{{ v.ceca or '—' }}</span>{% endif %}
+        {% if cols.mintage %}<span role="cell" data-l="Tirada" class="mono">{{ v.mintage or '—' }}</span>{% endif %}
+        <span role="cell" class="c-nota">{{ rar(x.r, rarezas) }}{% if x.nota %}<span class="nota">{{ x.nota }}</span>{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="aside reveal">¿Tienes alguna? <a href="/coleccion/agregar">Regístrala en tu colección</a> y vincúlala a esta serie.</p>
+  </div>
+</section>
+{% endif %}
+
+<section class="mu-sec" style="padding-top:0">
+  <div class="wrap">
+    <nav class="pager reveal" aria-label="Otras series">
+      {% if prev %}<a href="/museo/serie/{{ prev.id }}"><small>← Anterior</small>{{ prev.nombre }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a class="nx" href="/museo/serie/{{ next.id }}"><small>Siguiente →</small>{{ next.nombre }}</a>{% endif %}
+    </nav>
+  </div>
+</section>
+{% endblock %}

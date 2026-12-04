@@ -1,0 +1,152 @@
+"""Museo: recorrido público por las series del catálogo y escuela de numismática."""
+import re
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse
+from sqlalchemy.orm import Session, selectinload
+
+from ..templates_config import templates
+from ..database import get_db
+from ..auth import get_current_user_optional
+from ..models.serie import Serie
+from .. import museo_contenido as C
+from .main import _EPOCAS, _epoca_de
+
+router = APIRouter(prefix="/museo", tags=["museo"])
+
+_ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+_NIVEL = {c: i for i, (c, *_rest) in enumerate(C.RAREZAS)}  # 0 = la más rara
+
+
+def rareza(nota: str | None) -> str | None:
+    """Código de rareza a partir de la nota libre de una variante."""
+    n = (nota or "").lower()
+    if not n:
+        return None
+    if "una conocida" in n or "única" in n or "unica" in n:
+        return "U"
+    if "extremadamente" in n:
+        return "ER"
+    if "rarísima" in n or "rarisima" in n:
+        return "RR"
+    if "muy rara" in n:
+        return "MR"
+    if "rara" in n:
+        return "R"
+    if "escasa" in n:
+        return "E"
+    if "muy común" in n or "muy comun" in n:
+        return "MC"
+    if "común" in n or "comun" in n:
+        return "C"
+    return None
+
+
+_RAR_RE = re.compile(r"\b(una conocida|[úu]nica|extremadamente rara|rar[íi]sima|muy rara|rara|escasa|muy com[úu]n|com[úu]n)\b\??\.?", re.I)
+
+
+def sin_rareza(nota: str | None) -> str:
+    """La nota sin la palabra de rareza, que ya se muestra como chip."""
+    if len(nota or "") > 60:  # descripción larga: la rareza va dentro de la frase
+        return nota
+    return _RAR_RE.sub("", nota or "").strip(" .").strip()
+
+
+def _anios(nombre: str) -> list[int]:
+    return [int(a) for a in re.findall(r"\b1[89]\d\d\b|\b20\d\d\b", nombre)]
+
+
+def _medalla(nombre: str) -> list[str]:
+    """Texto para la medalla dibujada: ['8 S', '1827', 'REPUBLICA BOLIVIANA']."""
+    m = re.match(r"\s*(\d+(?:/\d+)?)\s+([A-ZÁÉÍÓÚ]+)", nombre.upper())
+    den = f"{m.group(1)} {m.group(2)[:3] if m.group(2).startswith('CENT') else m.group(2)[0]}" if m else nombre.split()[0][:6]
+    a = _anios(nombre)
+    return [den, str(a[0]) if a else "", "REPUBLICA BOLIVIANA"]
+
+
+def _ficha(s: Serie, epocas: dict) -> dict:
+    anios = _anios(s.nombre) or [v.anio for v in s.variantes if v.anio]
+    rars = [r for r in (rareza(v.nota) for v in s.variantes) if r]
+    top = min(rars, key=_NIVEL.get) if rars else None
+    key = _epoca_de(s.nombre, anios)
+    return {
+        "id": s.id, "nombre": s.nombre, "descripcion": s.descripcion or "",
+        "desde": min(anios) if anios else None, "hasta": max(anios) if anios else None,
+        "n": len(s.variantes), "top": top, "medalla": _medalla(s.nombre),
+        "epoca": key, "sala": epocas.get(key),
+    }
+
+
+def _salas(db: Session):
+    series = (db.query(Serie).filter(Serie.activo == True)
+              .options(selectinload(Serie.variantes)).order_by(Serie.orden, Serie.id).all())
+    salas, por_key = [], {}
+    for i, (key, titulo, texto, visual) in enumerate(_EPOCAS):
+        sala = {"key": key, "num": _ROMANOS[i], "titulo": titulo, "texto": texto,
+                "visual": visual, "series": []}
+        salas.append(sala)
+        por_key[key] = sala
+    fichas = [_ficha(s, por_key) for s in series]
+    for f in fichas:
+        por_key[f["epoca"]]["series"].append(f)
+    salas = [s for s in salas if s["series"]]
+    for s in salas:
+        a = [x for f in s["series"] for x in (f["desde"], f["hasta"]) if x]
+        s["cuando"] = (f"{min(a)}–{max(a)}" if min(a) != max(a) else str(min(a))) if a else ""
+        s["variantes"] = sum(f["n"] for f in s["series"])
+    return salas, series, fichas
+
+
+def _ctx(request, db, **kw):
+    return {"user": get_current_user_optional(request, db), "rarezas": C.RAREZAS, **kw}
+
+
+@router.get("", response_class=HTMLResponse)
+async def museo_index(request: Request, db: Session = Depends(get_db)):
+    salas, series, _ = _salas(db)
+    return templates.TemplateResponse(request, "museo/index.html", _ctx(
+        request, db, salas=salas, piezas=C.PIEZAS, lecciones=C.LECCIONES,
+        glosario=C.GLOSARIO, total_series=len(series),
+        total_variantes=sum(len(s.variantes) for s in series),
+    ))
+
+
+@router.get("/sala/{key}", response_class=HTMLResponse)
+async def museo_sala(key: str, request: Request, db: Session = Depends(get_db)):
+    salas, _, _ = _salas(db)
+    idx = next((i for i, s in enumerate(salas) if s["key"] == key), None)
+    if idx is None:
+        raise HTTPException(404)
+    return templates.TemplateResponse(request, "museo/sala.html", _ctx(
+        request, db, sala=salas[idx], salas=salas,
+        prev=salas[idx - 1] if idx > 0 else None,
+        next=salas[idx + 1] if idx + 1 < len(salas) else None,
+    ))
+
+
+@router.get("/serie/{serie_id}", response_class=HTMLResponse)
+async def museo_serie(serie_id: int, request: Request, db: Session = Depends(get_db)):
+    _, series, fichas = _salas(db)
+    idx = next((i for i, s in enumerate(series) if s.id == serie_id), None)
+    if idx is None:
+        raise HTTPException(404)
+    s = series[idx]
+    variantes = [{"v": v, "r": rareza(v.nota), "nota": sin_rareza(v.nota) if rareza(v.nota) else (v.nota or "")} for v in s.variantes]
+    cols = {k: any(getattr(v, k) for v in s.variantes) for k in ("ensayador", "ceca", "mintage")}
+    return templates.TemplateResponse(request, "museo/serie.html", _ctx(
+        request, db, serie=s, ficha=fichas[idx], variantes=variantes, cols=cols,
+        prev=fichas[idx - 1] if idx > 0 else None,
+        next=fichas[idx + 1] if idx + 1 < len(fichas) else None,
+    ))
+
+
+@router.get("/escuela/{slug}", response_class=HTMLResponse)
+async def museo_leccion(slug: str, request: Request, db: Session = Depends(get_db)):
+    idx = next((i for i, l in enumerate(C.LECCIONES) if l["slug"] == slug), None)
+    if idx is None:
+        raise HTTPException(404)
+    L = C.LECCIONES
+    return templates.TemplateResponse(request, "museo/leccion.html", _ctx(
+        request, db, leccion=L[idx], grados=C.GRADOS,
+        prev=L[idx - 1] if idx > 0 else None,
+        next=L[idx + 1] if idx + 1 < len(L) else None,
+    ))

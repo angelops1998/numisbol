@@ -1,0 +1,39 @@
+{% extends "museo/_layout.html" %}
+{% from "museo/_macros.html" import medalla, rar, anios %}
+{% block title %}Sala {{ sala.num }}: {{ sala.titulo }} — Museo NumisBol{% endblock %}
+
+{% block museo %}
+<section class="mu-page-hero">
+  <span class="bignum" aria-hidden="true">{{ sala.num }}</span>
+  <div class="wrap">
+    <nav class="crumbs reveal" aria-label="Ruta"><a href="/museo">Museo</a><span>/</span><a href="/museo#recorrido">Salas</a><span>/</span><span>Sala {{ sala.num }}</span></nav>
+    <span class="kicker reveal">Sala {{ sala.num }} · {{ sala.cuando }}</span>
+    <h1 class="reveal" style="--d:80ms">{{ sala.titulo }}</h1>
+    <p class="lede reveal" style="--d:160ms">{{ sala.texto }}</p>
+    <p class="sala-count reveal" style="--d:220ms">{{ sala.series|length }} series · {{ sala.variantes }} variantes</p>
+  </div>
+</section>
+
+<section class="mu-sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="vitrinas">
+      {% for f in sala.series %}
+      <a class="vit reveal" style="--d:{{ (loop.index0 % 3) * 70 }}ms" href="/museo/serie/{{ f.id }}">
+        <span class="vit-coin">{{ medalla(f.medalla, 's' ~ f.id) }}</span>
+        <span class="vit-when">{{ anios(f) }}</span>
+        <h3>{{ f.nombre }}</h3>
+        <span class="vit-foot">
+          <span>{{ f.n }} variante{{ '' if f.n == 1 else 's' }}</span>
+          {{ rar(f.top, rarezas) }}
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <nav class="pager reveal" aria-label="Otras salas">
+      {% if prev %}<a href="/museo/sala/{{ prev.key }}"><small>← Sala {{ prev.num }}</small>{{ prev.titulo }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a class="nx" href="/museo/sala/{{ next.key }}"><small>Sala {{ next.num }} →</small>{{ next.titulo }}</a>{% endif %}
+    </nav>
+  </div>
+</section>
+{% endblock %}

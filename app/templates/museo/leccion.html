@@ -1,0 +1,89 @@
+{% extends "museo/_layout.html" %}
+{% block title %}{{ leccion.titulo }} — Escuela NumisBol{% endblock %}
+
+{% macro diagrama(nombre) %}
+{% if nombre == "partes" %}
+<figure class="diag diag-partes">
+  <svg viewBox="0 0 640 360" role="img" aria-label="Partes de una moneda: leyenda, campo, listel, exergo y canto">
+    <defs>
+      <radialGradient id="dg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6f7f9"/><stop offset=".55" stop-color="#b9c0ca"/><stop offset="1" stop-color="#6e7682"/></radialGradient>
+      <linearGradient id="dge" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9dee5"/><stop offset="1" stop-color="#7d8591"/></linearGradient>
+      <path id="dp" d="M190,180 m-112,0 a112,112 0 1,1 224,0"/>
+    </defs>
+    <circle cx="190" cy="180" r="140" fill="url(#dg)"/>
+    <circle cx="190" cy="180" r="132" fill="none" stroke="#5d6571" stroke-width="3"/>
+    <circle cx="190" cy="180" r="124" fill="none" stroke="#5d6571" stroke-width="1.2" stroke-dasharray="2 4"/>
+    <text font-family="Archivo,sans-serif" font-size="17" font-weight="700" letter-spacing="4" fill="#4a515c"><textPath href="#dp" startOffset="50%" text-anchor="middle">REPUBLICA BOLIVIANA</textPath></text>
+    <path d="M150,150 l40,-48 l40,48 z" fill="none" stroke="#4a515c" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="190" cy="168" r="10" fill="none" stroke="#4a515c" stroke-width="2.5"/>
+    <line x1="92" y1="236" x2="288" y2="236" stroke="#4a515c" stroke-width="2"/>
+    <text x="190" y="270" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="18" fill="#4a515c">1830 · PTS</text>
+
+    <g class="lbl" font-family="JetBrains Mono,monospace" font-size="13" fill="currentColor">
+      <line x1="262" y1="78" x2="380" y2="54"/><circle cx="262" cy="78" r="4"/><text x="388" y="58">LEYENDA</text>
+      <line x1="236" y1="190" x2="380" y2="140"/><circle cx="236" cy="190" r="4"/><text x="388" y="144">CAMPO</text>
+      <line x1="322" y1="200" x2="380" y2="216"/><circle cx="322" cy="200" r="4"/><text x="388" y="220">LISTEL</text>
+      <line x1="250" y1="262" x2="380" y2="290"/><circle cx="250" cy="262" r="4"/><text x="388" y="294">EXERGO</text>
+    </g>
+    <g transform="translate(560 180)">
+      <rect x="-14" y="-140" width="28" height="280" rx="10" fill="url(#dge)"/>
+      <g stroke="#5d6571" stroke-width="1.4">{% for y in range(-130, 135, 9) %}<line x1="-14" x2="14" y1="{{ y }}" y2="{{ y }}"/>{% endfor %}</g>
+      <text y="166" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" fill="currentColor">CANTO</text>
+    </g>
+  </svg>
+  <figcaption>Anverso de una moneda y, a la derecha, su canto visto de costado.</figcaption>
+</figure>
+{% elif nombre == "grados" %}
+<figure class="diag diag-grados">
+  <div class="grados">
+    {% for g, es, n, d in grados %}
+    <div class="grado" style="--w:{{ (loop.index0 / (grados|length - 1))|round(2) }}">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="48" class="g-base"/>
+        <g class="g-det">
+          <circle cx="50" cy="50" r="42" fill="none" stroke-dasharray="1.5 2.5"/>
+          <path d="M32,56 l18,-22 l18,22 z" fill="none"/>
+          <circle cx="50" cy="50" r="5" fill="none"/>
+          <line x1="28" y1="66" x2="72" y2="66"/>
+        </g>
+        <circle cx="50" cy="50" r="48" class="g-lustre"/>
+      </svg>
+      <b>{{ g }}</b><span class="es">{{ es }}</span>
+      <strong>{{ n }}</strong>
+      <p>{{ d }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  <figcaption>Escala internacional (G a UNC) con su equivalente en español (BC a SC). El detalle se pierde a medida que baja el grado.</figcaption>
+</figure>
+{% endif %}
+{% endmacro %}
+
+{% block museo %}
+<article class="leccion">
+  <header class="mu-page-hero leccion-hero">
+    <span class="bignum" aria-hidden="true">{{ leccion.num }}</span>
+    <div class="wrap narrow">
+      <nav class="crumbs reveal" aria-label="Ruta"><a href="/museo">Museo</a><span>/</span><a href="/museo#escuela">Escuela</a><span>/</span><span>Lección {{ leccion.num }}</span></nav>
+      <span class="kicker reveal">Lección {{ leccion.num }} · {{ leccion.minutos }} min</span>
+      <h1 class="reveal" style="--d:80ms">{{ leccion.titulo }}</h1>
+      <p class="lede reveal" style="--d:160ms">{{ leccion.bajada }}</p>
+    </div>
+  </header>
+
+  <div class="wrap narrow prosa">
+    {% for tipo, val in leccion.bloques %}
+      {% if tipo == "p" %}<p class="reveal">{{ val }}</p>
+      {% elif tipo == "h" %}<h2 class="reveal">{{ val }}</h2>
+      {% elif tipo == "tip" %}<aside class="tip reveal"><span>Consejo</span>{{ val }}</aside>
+      {% elif tipo == "diagrama" %}<div class="reveal">{{ diagrama(val) }}</div>
+      {% endif %}
+    {% endfor %}
+
+    <nav class="pager reveal" aria-label="Otras lecciones">
+      {% if prev %}<a href="/museo/escuela/{{ prev.slug }}"><small>← Lección {{ prev.num }}</small>{{ prev.titulo }}</a>{% else %}<a href="/museo#escuela"><small>← Escuela</small>Todas las lecciones</a>{% endif %}
+      {% if next %}<a class="nx" href="/museo/escuela/{{ next.slug }}"><small>Lección {{ next.num }} →</small>{{ next.titulo }}</a>{% else %}<a class="nx" href="/museo#recorrido"><small>Seguir →</small>Recorrer las salas</a>{% endif %}
+    </nav>
+  </div>
+</article>
+{% endblock %}

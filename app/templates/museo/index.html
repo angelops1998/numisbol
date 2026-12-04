@@ -1,0 +1,161 @@
+{% extends "museo/_layout.html" %}
+{% from "museo/_macros.html" import medalla, rar %}
+{% block title %}Museo — NumisBol{% endblock %}
+
+{% block museo %}
+{# ── Hero: la vitrina principal ───────────────────────── #}
+<section class="mu-hero">
+  <div class="wrap mu-hero-grid">
+    <div class="mu-hero-copy">
+      <span class="kicker reveal">Museo NumisBol</span>
+      <h1 class="reveal" style="--d:80ms">Dos siglos de historia,<br><em>moneda por moneda.</em></h1>
+      <p class="lede reveal" style="--d:160ms">Recorre las salas del catálogo boliviano, desde los reales con el busto de Fernando VII hasta los bolivianos y centavos. Y aprende a mirar una moneda como lo hace un numismático.</p>
+      <div class="mu-hero-stats reveal" style="--d:240ms">
+        <div><b>{{ salas|length }}</b><span>salas</span></div>
+        <div><b>{{ total_series }}</b><span>series</span></div>
+        <div><b>{{ total_variantes }}</b><span>variantes</span></div>
+        <div><b>{{ lecciones|length }}</b><span>lecciones</span></div>
+      </div>
+      <div class="mu-ctas reveal" style="--d:320ms">
+        <a class="mu-btn" href="#recorrido">Empezar el recorrido <span aria-hidden="true">↓</span></a>
+        <a class="mu-btn ghost" href="#escuela">Ir a la escuela</a>
+      </div>
+    </div>
+
+    <figure class="vitrina reveal" style="--d:200ms" id="vitrina" aria-label="Pieza destacada">
+      <div class="spot" aria-hidden="true"></div>
+      <button class="vcoin" type="button" id="vcoin" aria-label="Dar vuelta la moneda">
+        <span class="vflip" id="vflip">
+          {% for p in piezas %}
+          <img class="face a{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}" src="{{ static_v(p.a) }}" alt="{{ p.den }} {{ p.anio }}, anverso" width="320" height="320">
+          <img class="face r{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}" src="{{ static_v(p.r) }}" alt="{{ p.den }} {{ p.anio }}, reverso" width="320" height="320">
+          {% endfor %}
+        </span>
+      </button>
+      <div class="pedestal" aria-hidden="true"></div>
+      <figcaption class="placa">
+        {% for p in piezas %}
+        <div class="placa-i{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}">
+          <span class="placa-meta">{{ p.den }} · {{ p.anio }} · {{ p.ceca }}</span>
+          <strong>{{ p.titulo }}</strong>
+          <p>{{ p.bajada }}</p>
+        </div>
+        {% endfor %}
+        <div class="placa-nav">
+          {% for p in piezas %}<button type="button" class="pdot{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}" aria-label="Ver {{ p.titulo }}"></button>{% endfor %}
+          <span class="placa-hint">Toca la moneda para darla vuelta</span>
+        </div>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+{# ── Piezas destacadas, con su historia ───────────────── #}
+<section class="mu-sec mu-piezas">
+  <div class="wrap">
+    <header class="mu-head reveal">
+      <span class="kicker">Piezas destacadas</span>
+      <h2>Monedas con historia propia</h2>
+    </header>
+    <div class="piezas">
+      {% for p in piezas %}
+      <article class="pieza reveal" style="--d:{{ loop.index0 * 90 }}ms">
+        <div class="pieza-img"><img src="{{ static_v(p.a) }}" alt="" loading="lazy"><img class="back" src="{{ static_v(p.r) }}" alt="" loading="lazy"></div>
+        <span class="placa-meta">{{ p.den }} · {{ p.anio }} · {{ p.ceca }}</span>
+        <h3>{{ p.titulo }}</h3>
+        {% for t in p.texto %}<p>{{ t }}</p>{% endfor %}
+        <small>Fuente: {{ p.fuente }}</small>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ── Recorrido por las salas ──────────────────────────── #}
+<section class="mu-sec" id="recorrido">
+  <div class="wrap">
+    <header class="mu-head reveal">
+      <span class="kicker">El recorrido</span>
+      <h2>Las salas del museo</h2>
+      <p>Cada sala reúne una época del catálogo. Entra para ver sus series, y cada serie para ver todas sus variantes y su rareza.</p>
+    </header>
+
+    <ol class="salas">
+      {% for s in salas %}
+      <li class="sala reveal">
+        <a href="/museo/sala/{{ s.key }}" class="sala-link">
+          <span class="sala-num">{{ s.num }}</span>
+          <div class="sala-body">
+            <span class="sala-when">{{ s.cuando }}</span>
+            <h3>{{ s.titulo }}</h3>
+            <p>{{ s.texto }}</p>
+            <span class="sala-count">{{ s.series|length }} series · {{ s.variantes }} variantes</span>
+          </div>
+          <div class="sala-coins" aria-hidden="true">
+            {% for f in s.series[:4] %}<span class="mini" style="--k:{{ loop.index0 }}">{{ medalla(f.medalla, 'i' ~ s.key ~ loop.index0) }}</span>{% endfor %}
+          </div>
+          <span class="sala-go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{# ── Escuela ──────────────────────────────────────────── #}
+<section class="mu-sec mu-escuela" id="escuela">
+  <div class="wrap">
+    <header class="mu-head reveal">
+      <span class="kicker">Escuela de numismática</span>
+      <h2>Aprende a mirar una moneda</h2>
+      <p>Lecciones cortas para empezar desde cero o repasar lo básico.</p>
+    </header>
+    <div class="lecciones">
+      {% for l in lecciones %}
+      <a class="leccion-card reveal" style="--d:{{ loop.index0 * 80 }}ms" href="/museo/escuela/{{ l.slug }}">
+        <span class="lnum">{{ l.num }}</span>
+        <h3>{{ l.titulo }}</h3>
+        <p>{{ l.bajada }}</p>
+        <span class="lmeta">{{ l.minutos }} min de lectura <span aria-hidden="true">→</span></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ── Escala de rareza ─────────────────────────────────── #}
+<section class="mu-sec">
+  <div class="wrap">
+    <header class="mu-head reveal">
+      <span class="kicker">Cómo leer el catálogo</span>
+      <h2>La escala de rareza</h2>
+      <p>Cada variante lleva una marca de rareza. De la pieza única a la que se encuentra en cualquier feria:</p>
+    </header>
+    <ol class="escala reveal">
+      {% for c, n, d in rarezas %}
+      <li class="rar-{{ c|lower }}"><span class="dot"><i></i></span><b>{{ c }}</b><strong>{{ n }}</strong><p>{{ d }}</p></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{# ── Glosario ─────────────────────────────────────────── #}
+<section class="mu-sec" id="glosario">
+  <div class="wrap">
+    <header class="mu-head reveal">
+      <span class="kicker">Glosario</span>
+      <h2>Las palabras del oficio</h2>
+    </header>
+    <label class="glos-search reveal">
+      <span class="visually-hidden">Buscar un término</span>
+      <input type="search" id="glosQ" placeholder="Buscar un término: ceca, feble, resello…" autocomplete="off">
+    </label>
+    <dl class="glosario" id="glos">
+      {% for t, d in glosario %}
+      <div class="term reveal" style="--d:{{ (loop.index0 % 4) * 50 }}ms"><dt>{{ t }}</dt><dd>{{ d }}</dd></div>
+      {% endfor %}
+    </dl>
+    <p class="glos-empty" id="glosEmpty" hidden>No hay términos con esa búsqueda.</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body_class %}page-museo{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="{{ static_v('css/museo.css') }}">
+{% endblock %}
+{% block content %}
+<div class="mu" id="mu">
+  {% block museo %}{% endblock %}
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ static_v('js/museo.js') }}" defer></script>
+{% endblock %}
