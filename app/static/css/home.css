@@ -101,7 +101,7 @@ body.page-home { background: #2b3039; }
   position: relative; border-radius: 28px; overflow: hidden; isolation: isolate;
   background: radial-gradient(90% 70% at 50% 40%, var(--panel-2), var(--bg-2) 75%);
   border: 1px solid var(--line);
-  padding: var(--s5) var(--s5) var(--s5);
+  padding: 72px var(--s5) var(--s5);
 }
 .cm .glow::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
@@ -154,7 +154,7 @@ body.page-home { background: #2b3039; }
 .cm .strike-btn { height: 40px; font-size: 14px; padding-inline: 16px; }
 @media (max-width: 560px) {
   .cm .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cm .press { padding: var(--s4); }
+  .cm .press { padding: 56px var(--s4) var(--s4); }
   .cm .press-top .lbl { display: none; }
   .cm .die { width: 38%; }
 }
