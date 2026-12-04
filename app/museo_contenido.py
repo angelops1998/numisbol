@@ -173,6 +173,27 @@ LECCIONES = [
             ("tip", "Investiga antes de comprar, vender o limpiar: casi todos los errores caros vienen de apurarse."),
         ],
     },
+    {
+        "slug": "errores-de-principiante",
+        "num": "06",
+        "titulo": "Errores de principiante",
+        "bajada": "Todos empezamos sin saber. Estos tropiezos son los más comunes, y los más fáciles de evitar.",
+        "minutos": 3,
+        "bloques": [
+            ("p", "Equivocarse al empezar es normal. Lo que importa es no repetirlo, porque varios de estos errores no tienen vuelta atrás."),
+            ("h", "Limpiar para que se vea mejor"),
+            ("p", "Es el más común y el más caro. Una moneda brillante por limpieza vale menos que la misma pieza con su pátina natural."),
+            ("h", "Guardar sin protección"),
+            ("p", "Un frasco, una bolsita de plástico cualquiera o un cajón húmedo deterioran las piezas en pocos años. Cápsulas y fundas sin PVC cuestan poco al lado de lo que protegen."),
+            ("h", "Creer que todo lo viejo vale mucho"),
+            ("p", "Muchas monedas de cien años se acuñaron por millones y valen poco. La antigüedad es solo uno de los factores; rareza, estado y demanda pesan más."),
+            ("h", "Creer lo que circula en redes"),
+            ("p", "Abundan las publicaciones que aseguran que una moneda corriente vale miles. Casi nunca es cierto: verifica siempre en un catálogo o con coleccionistas de confianza."),
+            ("h", "Comprar por impulso"),
+            ("p", "Antes de pagar, compara precios de ventas reales, revisa el estado con calma y asegúrate de que la pieza sea auténtica: en las series más buscadas circulan falsificaciones. Si el precio parece demasiado bueno, desconfía."),
+            ("tip", "Ninguna pieza se escapa por esperar un día a investigarla; muchas compras se lamentan por no haberlo hecho."),
+        ],
+    },
 ]
 
 GRADOS = [
