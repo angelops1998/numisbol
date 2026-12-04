@@ -60,7 +60,7 @@
     }
   }
   const dots = $$('#dots i');
-  let idx = 0, busy = false, autoTimer = null, pressVisible = true, shown = false;
+  let idx = 0, busy = false, autoTimer = null, pressVisible = true, shown = false, turning = false, run = 0;
 
   function scramble(el, text) {
     if (!motion) { el.textContent = text; return; }
@@ -115,6 +115,7 @@
   }
   async function strike(next) {
     if (busy) return; busy = true;
+    const my = ++run;
     const c = COINS[next];
     wrap.classList.remove('idle');
     if (!motion) {
@@ -149,7 +150,17 @@
     finish(next, c, false);
     // con el cuño arriba, la pieza se da vuelta
     // se da vuelta dos veces (reverso y de nuevo anverso) antes de la siguiente
-    if (c.back) { await wait(620); await turnOver(0); await wait(1600); await turnOver(180); }
+    // (el botón puede interrumpir esta parte y pasar a la siguiente pieza)
+    if (c.back) {
+      turning = true;
+      try {
+        await wait(620); if (my !== run) return;
+        await turnOver(0); if (my !== run) return;
+        await wait(1600); if (my !== run) return;
+        await turnOver(180); if (my !== run) return;
+      } catch { return; }
+      turning = false;
+    }
     wrap.classList.add('idle'); busy = false; schedule();
   }
   function finish(next, c, release = true) {
@@ -169,7 +180,11 @@
   if (stage && COINS.length) {
     $('#press').classList.remove('empty');
     img.hidden = false; back.hidden = false; $('#strike').hidden = false;
-    $('#strike').addEventListener('click', () => strike((idx + 1) % COINS.length));
+    $('#strike').addEventListener('click', () => {
+      if (turning) { run++; turning = false; busy = false; }
+      clearTimeout(autoTimer);
+      strike((idx + 1) % COINS.length);
+    });
     new IntersectionObserver(([e]) => { pressVisible = e.isIntersecting; }).observe($('#press'));
     setDots();
     setFaces(COINS[0]);
