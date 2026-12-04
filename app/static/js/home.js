@@ -76,7 +76,7 @@
     // baja el cuño
     const fall = { duration: 230, easing: 'cubic-bezier(0.55, 0, 1, 0.45)', fill: 'forwards' };
     const dieH = die.offsetHeight, target = stage.offsetHeight / 2 - wrap.offsetHeight / 2;
-    await die.animate([{ translate: '-50% -82%' }, { translate: `-50% ${target - dieH}px` }], fall).finished;
+    await die.animate([{ translate: '-50% -94%' }, { translate: `-50% ${target - dieH}px` }], fall).finished;
     // impacto
     stage.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(2px,3px)' }, { transform: 'translate(-2px,-1px)' }, { transform: 'translate(0,0)' }], { duration: 160 });
     coin3d.animate([{ transform: 'scale(1.04, .96)' }, { transform: 'none' }], { duration: 260, easing: E });
@@ -87,7 +87,7 @@
     img.animate([{ opacity: 0, filter: 'brightness(1.8) contrast(.6)' }, { opacity: 1, filter: 'none' }], { duration: 380, easing: E });
     blank.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: E }).onfinish = () => { blank.style.opacity = 0; };
     // sube el cuño
-    die.animate([{ translate: `-50% ${target - dieH}px` }, { translate: '-50% -82%' }], { duration: 650, easing: E, fill: 'forwards', delay: 90 });
+    die.animate([{ translate: `-50% ${target - dieH}px` }, { translate: '-50% -94%' }], { duration: 650, easing: E, fill: 'forwards', delay: 90 });
     finish(next, c);
   }
   function finish(next, c) {
