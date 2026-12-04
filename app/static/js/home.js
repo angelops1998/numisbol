@@ -147,6 +147,7 @@
     $('#pressCount').textContent = `Pieza ${idx + 1} de ${COINS.length}`;
     $$('.readout dd').forEach((dd, i) => setTimeout(() => scramble(dd, c[dd.dataset.k]), i * 70));
     setDots();
+    $('#coinHint').hidden = !c.info;
     if (release) setTimeout(() => { wrap.classList.add('idle'); busy = false; schedule(); }, 700);
   }
   function schedule() {
@@ -182,6 +183,8 @@
       dlg.showModal();
     };
     wrap.addEventListener('click', openInfo);
+    $('#coinHint').addEventListener('click', openInfo);
+    if (fine) $('#coinHint').lastChild.textContent = 'Haz click en la moneda para ver su historia';
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInfo(); } });
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', () => { if (!busy) schedule(); });
