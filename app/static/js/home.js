@@ -28,12 +28,24 @@
   /* ── Prensa: acuñación ─────────────────────── */
   // Piezas de la prensa: { img: 'clave data-img-*', alt, den, year, mint, note }.
   // Vacía mientras llegan las fotos nuevas: la prensa muestra solo el cospel liso.
-  const COINS = [];
-  const die = $('#die'), blank = $('#blank'), img = $('#coinImg'), flash = $('#flash'), ring = $('#ring');
+  const COINS = [
+    { img: 'fao1968_a', back: 'fao1968_r', alt: '1 Peso boliviano 1968, anverso con el escudo de Bolivia', altBack: '1 Peso boliviano 1968, reverso FAO: Guerra contra el hambre', den: '1 Peso boliviano', year: '1968', mint: 'Stuttgart', note: 'Serie FAO' }
+  ];
+  const die = $('#die'), blank = $('#blank'), img = $('#coinImg'), back = $('#coinBack'), flash = $('#flash'), ring = $('#ring');
+  const mover = $('#mover'), flip = $('#flip'), shine = $('#press .shine'), shadow = $('#press .anvil');
   const wrap = $('#coinwrap'), coin3d = $('#coin3d'), stage = $('#stage');
-  if (stage) $('#dots').innerHTML = '<i></i>'.repeat(COINS.length);
+  if (stage) {
+    $('#dots').innerHTML = '<i></i>'.repeat(COINS.length);
+    // canto: discos apilados entre las dos caras
+    const N = 16;
+    for (let i = 0; i < N; i++) {
+      const e = document.createElement('span'); e.className = 'edge';
+      e.style.transform = `translateZ(calc(var(--thick) * ${(i / (N - 1) * .94 - .47).toFixed(3)}))`;
+      flip.prepend(e);
+    }
+  }
   const dots = $$('#dots i');
-  let idx = 0, busy = false, autoTimer = null, pressVisible = true;
+  let idx = 0, busy = false, autoTimer = null, pressVisible = true, shown = false;
 
   function scramble(el, text) {
     if (!motion) { el.textContent = text; return; }
@@ -61,15 +73,45 @@
       ], { duration: 650 + Math.random() * 250, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }).onfinish = () => s.remove();
     }
   }
+  function setFaces(c) {
+    img.src = IMG(c.img); img.alt = c.alt;
+    back.src = IMG(c.back || c.img); back.alt = c.altBack || c.alt;
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // se levanta, gira media vuelta con un leve cabeceo y cae mostrando la otra cara
+  function turnOver() {
+    const E = 'cubic-bezier(0.45, 0, 0.2, 1)', D = 1500;
+    shine.animate([{ opacity: 1 }, { opacity: 0, offset: .15 }, { opacity: 0, offset: .85 }, { opacity: 1 }], { duration: D });
+    shadow.animate([
+      { transform: 'scale(1)', opacity: 1 },
+      { transform: 'scale(.62)', opacity: .45, offset: .45 },
+      { transform: 'scale(1.06)', opacity: 1, offset: .82 },
+      { transform: 'scale(1)', opacity: 1 }
+    ], { duration: D, easing: E });
+    return flip.animate([
+      { transform: 'translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)' },
+      { transform: 'translate3d(0,-7%,60px) rotateX(14deg) rotateY(70deg) rotateZ(-4deg)', offset: .3 },
+      { transform: 'translate3d(0,-8%,70px) rotateX(8deg) rotateY(130deg) rotateZ(3deg)', offset: .52 },
+      { transform: 'translate3d(0,1.5%,0) rotateX(-6deg) rotateY(188deg) rotateZ(0deg)', offset: .8 },
+      { transform: 'translate3d(0,-.6%,0) rotateX(2deg) rotateY(177deg) rotateZ(0deg)', offset: .91 },
+      { transform: 'translate3d(0,0,0) rotateX(0deg) rotateY(180deg) rotateZ(0deg)' }
+    ], { duration: D, easing: E, fill: 'forwards' }).finished;
+  }
   async function strike(next) {
     if (busy) return; busy = true;
     const c = COINS[next];
     wrap.classList.remove('idle');
-    if (!motion) { img.src = IMG(c.img); img.alt = c.alt; finish(next, c); return; }
+    if (!motion) {
+      setFaces(c); flip.getAnimations().forEach(a => a.cancel());
+      flip.style.transform = c.back ? 'rotateY(180deg)' : '';
+      finish(next, c); return;
+    }
     const E = 'cubic-bezier(0.23, 1, 0.32, 1)';
     // la pieza anterior sale, entra el cospel liso
-    await img.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(60px) rotate(25deg) scale(.9)' }], { duration: 320, easing: 'cubic-bezier(0.55, 0, 1, 0.45)', fill: 'forwards' }).finished;
-    img.src = IMG(c.img); img.alt = c.alt;
+    if (shown) await mover.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(70px) rotate(25deg) scale(.9)' }], { duration: 340, easing: 'cubic-bezier(0.55, 0, 1, 0.45)', fill: 'forwards' }).finished;
+    else mover.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
+    flip.getAnimations().forEach(a => a.cancel());
+    setFaces(c);
     blank.style.opacity = 1;
     await blank.animate([{ opacity: 0, transform: 'translateX(-70px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: E }).finished;
     // baja el cuño
@@ -82,34 +124,41 @@
     flash.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 420, easing: E });
     ring.animate([{ opacity: .8, transform: 'scale(.9)' }, { opacity: 0, transform: 'scale(1.7)' }], { duration: 750, easing: E });
     sparks();
-    img.getAnimations().forEach(a => a.cancel());
-    img.animate([{ opacity: 0, filter: 'brightness(1.8) contrast(.6)' }, { opacity: 1, filter: 'none' }], { duration: 380, easing: E });
+    mover.getAnimations().forEach(a => a.cancel());
+    shown = true;
+    img.animate([{ filter: 'brightness(1.8) contrast(.6)' }, { filter: 'none' }], { duration: 380, easing: E });
     blank.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: E }).onfinish = () => { blank.style.opacity = 0; };
     // sube el cuño
     die.animate([{ translate: `-50% ${target - dieH}px` }, { translate: '-50% -94%' }], { duration: 650, easing: E, fill: 'forwards', delay: 90 });
-    finish(next, c);
+    finish(next, c, false);
+    // con el cuño arriba, la pieza se da vuelta
+    if (c.back) { await wait(620); await turnOver(); }
+    wrap.classList.add('idle'); busy = false; schedule();
   }
-  function finish(next, c) {
+  function finish(next, c, release = true) {
     idx = next;
     $('#pressCount').textContent = `Pieza ${idx + 1} de ${COINS.length}`;
     $$('.readout dd').forEach((dd, i) => setTimeout(() => scramble(dd, c[dd.dataset.k]), i * 70));
     setDots();
-    setTimeout(() => { wrap.classList.add('idle'); busy = false; }, 700);
-    schedule();
+    if (release) setTimeout(() => { wrap.classList.add('idle'); busy = false; schedule(); }, 700);
   }
   function schedule() {
     clearTimeout(autoTimer);
     if (motion) autoTimer = setTimeout(() => {
       if (pressVisible && document.visibilityState === 'visible') strike((idx + 1) % COINS.length); else schedule();
-    }, 6000);
+    }, 7000);
   }
   if (stage && COINS.length) {
     $('#press').classList.remove('empty');
-    img.hidden = false; $('#strike').hidden = false;
+    img.hidden = false; back.hidden = false; $('#strike').hidden = false;
     $('#strike').addEventListener('click', () => strike((idx + 1) % COINS.length));
     new IntersectionObserver(([e]) => { pressVisible = e.isIntersecting; }).observe($('#press'));
     setDots();
-    if (cm.classList.contains('anim')) setTimeout(() => strike(0), 900); else schedule();
+    setFaces(COINS[0]);
+    if (cm.classList.contains('anim') && motion) {
+      mover.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
+      setTimeout(() => strike(0), 900);
+    } else { shown = true; finish(0, COINS[0]); }
 
     // inclinación con el cursor
     $('#press').addEventListener('pointermove', e => {

@@ -34,7 +34,9 @@
      data-img-peso1980="{{ static_v('img/home/peso1980.webp') }}"
      data-img-republica="{{ static_v('img/home/republica.webp') }}"
      data-img-escudo="{{ static_v('img/home/escudo.webp') }}"
-     data-img-bolivar_plata="{{ static_v('img/home/bolivar_plata.webp') }}">
+     data-img-bolivar_plata="{{ static_v('img/home/bolivar_plata.webp') }}"
+     data-img-fao1968_a="{{ static_v('img/home/fao1968_a.webp') }}"
+     data-img-fao1968_r="{{ static_v('img/home/fao1968_r.webp') }}">
 <script>
 (function () {
   var r = document.getElementById('cm');
@@ -73,7 +75,12 @@
           <div class="coinwrap idle" id="coinwrap">
             <div class="coin3d" id="coin3d">
               <span class="blank" id="blank"></span>
-              <img id="coinImg" alt="" draggable="false" width="300" height="300" hidden>
+              <div class="mover" id="mover">
+                <div class="flip" id="flip">
+                  <img class="face front" id="coinImg" alt="" draggable="false" width="300" height="300" hidden>
+                  <img class="face back" id="coinBack" alt="" draggable="false" width="300" height="300" hidden>
+                </div>
+              </div>
               <span class="shine" aria-hidden="true"></span>
               <span class="cm-flash" id="flash" aria-hidden="true"></span>
             </div>

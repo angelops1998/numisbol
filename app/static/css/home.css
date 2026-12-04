@@ -137,6 +137,14 @@ body.page-home { background: #2b3039; }
     conic-gradient(from 20deg at 50% 50%, #8d95a1, #e9edf2, #aab2bd, #6b727d, #c9cfd8, #f4f6f9, #9aa2ae, #767e8a, #8d95a1);
   background-blend-mode: normal, soft-light, overlay, normal;
   box-shadow: 0 0 0 1px rgba(255,255,255,.12), inset 0 0 0 2px rgba(0,0,0,.18), inset 0 -10px 22px rgba(0,0,0,.35), inset 0 8px 14px rgba(255,255,255,.25); }
+/* moneda con grosor: dos caras y un canto hecho de discos apilados en Z */
+.cm .coinwrap { --thick: calc(var(--coin) * .065); }
+.cm .mover, .cm .flip { position: absolute; inset: 0; transform-style: preserve-3d; }
+.cm .flip .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cm .flip .front { transform: translateZ(calc(var(--thick) / 2)); }
+.cm .flip .back { transform: rotateY(180deg) translateZ(calc(var(--thick) / 2)); }
+.cm .flip .edge { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(180deg, #c9ced4, #8e949c 40%, #5c6269 75%, #33373d); }
 /* prensa sin piezas: queda el cospel liso a la vista */
 .cm .press.empty .blank { opacity: 1; }
 .cm .strike-btn[hidden], .cm .coin3d img[hidden] { display: none; }
