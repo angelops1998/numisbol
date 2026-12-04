@@ -150,6 +150,29 @@ LECCIONES = [
             ("tip", "Si dudas sobre cómo tratar una pieza, déjala como está y consulta antes: casi todo error de conservación es irreversible."),
         ],
     },
+    {
+        "slug": "investigar-una-pieza",
+        "num": "05",
+        "titulo": "Cómo investigar una pieza",
+        "bajada": "Antes de soñar con una fortuna, toca averiguar. Un método simple para saber qué tienes.",
+        "minutos": 4,
+        "bloques": [
+            ("p", "Encontrar una moneda o un billete viejo entusiasma, pero la antigüedad sola no dice cuánto vale. El primer paso siempre es investigar, y conviene seguir un orden."),
+            ("h", "1. Identificarla en un catálogo"),
+            ("p", "Un catálogo especializado muestra cada tipo con sus años, variantes, tiradas y una referencia de rareza o precio. Para Bolivia puedes empezar por el catálogo de NumisBol; a nivel mundial, el de referencia es el Standard Catalog of World Coins (conocido como Krause), con su par para billetes."),
+            ("h", "2. Precisar la variante"),
+            ("p", "Dos piezas del mismo diseño pueden ser muy distintas. En monedas mira el año, la ceca y las iniciales del ensayador; en billetes, la fecha de emisión, las firmas y la serie. Esa combinación es la que se busca en el catálogo."),
+            ("h", "3. Revisar el número de serie"),
+            ("p", "En billetes, fíjate si el número tiene algo especial: que se lea igual al revés, que repita un dígito, que sea muy bajo o de reposición."),
+            ("h", "4. Estimar el estado"),
+            ("p", "Con buena luz y sin limpiar nada, compara la pieza con la escala de grados. El estado puede multiplicar o dividir el valor de una misma variante."),
+            ("h", "5. Comparar ventas reales"),
+            ("p", "Los avisos con precios desorbitados no prueban nada: cualquiera puede pedir lo que quiera. Lo que sirve son piezas parecidas que efectivamente se vendieron, en subastas o entre coleccionistas, y en un estado similar."),
+            ("h", "6. Preguntar a quien sabe"),
+            ("p", "Grupos de coleccionistas, asociaciones numismáticas y ferias son el mejor lugar para confirmar una identificación o detectar una falsificación. Lleva fotos claras de ambas caras y del canto."),
+            ("tip", "Investiga antes de comprar, vender o limpiar: casi todos los errores caros vienen de apurarse."),
+        ],
+    },
 ]
 
 GRADOS = [
