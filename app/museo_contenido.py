@@ -61,8 +61,24 @@ RAREZAS = [
 # ("tip", texto destacado) o ("diagrama", nombre del dibujo en _diagramas.html).
 LECCIONES = [
     {
-        "slug": "partes-de-una-moneda",
+        "slug": "que-es-la-numismatica",
         "num": "01",
+        "titulo": "¿Qué es la numismática?",
+        "bajada": "Mucho más que coleccionar monedas: una disciplina que lee la historia en el metal.",
+        "minutos": 2,
+        "bloques": [
+            ("p", "La numismática es la disciplina que estudia y colecciona las monedas, medallas, fichas, condecoraciones y otros objetos relacionados con el dinero. Es a la vez una ciencia y una afición."),
+            ("p", "Cada pieza representa un momento de la historia: a través de ella conocemos la cultura, la economía y los acontecimientos de su época."),
+            ("h", "Qué abarca"),
+            ("p", "Monedas circulantes, conmemorativas y antiguas, de plata, oro o cobre. Medallas conmemorativas, religiosas, civiles o militares. Fichas de transporte, de teléfono o comerciales. Condecoraciones, órdenes y preseas. Y también los objetos ligados a su fabricación: cuños, ensayos y patrones."),
+            ("h", "Más que coleccionar"),
+            ("p", "Coleccionar es solo el comienzo. La numismática también estudia la historia de cada pieza, cómo se fabricó, sus diseños, sus materiales, sus variantes y su valor."),
+            ("tip", "Detrás de cada moneda hay una historia esperando ser descubierta: conservarla es mantenerla viva."),
+        ],
+    },
+    {
+        "slug": "partes-de-una-moneda",
+        "num": "02",
         "titulo": "Las partes de una moneda",
         "bajada": "Anverso, reverso, canto y leyenda: el vocabulario básico para describir cualquier pieza.",
         "minutos": 3,
@@ -80,7 +96,7 @@ LECCIONES = [
     },
     {
         "slug": "ceca-y-ensayador",
-        "num": "02",
+        "num": "03",
         "titulo": "Ceca y ensayador",
         "bajada": "Dónde se acuñó una moneda y quién garantizó su plata: dos letras que cambian todo.",
         "minutos": 4,
@@ -95,7 +111,7 @@ LECCIONES = [
     },
     {
         "slug": "grados-de-conservacion",
-        "num": "03",
+        "num": "04",
         "titulo": "Grados de conservación",
         "bajada": "De la pieza gastada a la sin circular: cómo se mide el estado de una moneda.",
         "minutos": 5,
@@ -109,7 +125,7 @@ LECCIONES = [
     },
     {
         "slug": "cuidar-tu-coleccion",
-        "num": "04",
+        "num": "05",
         "titulo": "Cómo cuidar tu colección",
         "bajada": "Guardar, manipular y conservar: hábitos simples que protegen el valor de cada pieza.",
         "minutos": 3,
