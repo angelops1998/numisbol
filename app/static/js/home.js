@@ -184,7 +184,7 @@
     };
     wrap.addEventListener('click', openInfo);
     $('#coinHint').addEventListener('click', openInfo);
-    if (fine) $('#coinHint').lastChild.textContent = 'Haz click en la moneda para ver su historia';
+    
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInfo(); } });
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', () => { if (!busy) schedule(); });
