@@ -36,6 +36,14 @@
         "A diferencia de las monedas comunes de circulación masiva de esa época, la moneda de la FAO de 1968 solo se acuñaron 25,000 ejemplares con los grabados del eximio talla Wolfgang Theodore Döehm en la ceca de Stuttgart, Alemania.",
         "De ese total, unas 10,000 piezas fueron destinadas exclusivamente a los álbumes internacionales y paneles monetarios oficiales de la FAO (FAO Money Panels), quedando solo una fracción muy pequeña (unas 15,000) para distribución en Bolivia. Estas piezas nunca llegaron a circular de mano en mano en los mercados bolivianos.",
         "Esta fue la única ocasión en la que Bolivia acuñó una moneda específica integrándose activamente a este programa global de la Food and Agriculture Organization."
+      ] },
+    { img: 'cincuenta1937_a', back: 'cincuenta1937_r', alt: '50 Centavos 1937, anverso con el escudo de Bolivia', altBack: '50 Centavos 1937, reverso Art Déco con la mano y la antorcha', den: '50 Centavos', year: '1937', mint: 'Viena', note: 'Art Déco',
+      title: 'Una joya Art Déco', source: 'Autor: William Camacho Mendoza – Token King',
+      info: [
+        "Acuñada en 1937, en el ocaso del Art Déco (1920–1939), es considerada una de las monedas mejor diseñadas de Bolivia: figura en el top 10 de la numismática boliviana y entre las grandes monedas Art Déco del mundo.",
+        "El anverso muestra REPÚBLICA DE BOLIVIA en letras cilíndricas, rectas y triangulares, nueve estrellas y, dentro de un ribete de puntos, el Cerro Rico, una capilla, una alpaca, una espiga de trigo, una palmera y un sol con rostro humano.",
+        "El reverso alude a los gobiernos socialistas de David Toro y Germán Busch: una mano empuña una antorcha entre tenazas, rodeada por CINCUENTA CENTAVOS. Ambas caras están en altorrelieve, y sus letras P, A y C son idénticas a las que usaría Pac-Man en 1980.",
+        "Su grabador fue Richard Placht, alemán de los Sudetes nacido en Bohemia, formado en Gablonz, Praga y Viena, y director del grabado de la Ceca de Viena desde 1916."
       ] }
   ];
   const die = $('#die'), blank = $('#blank'), img = $('#coinImg'), back = $('#coinBack'), flash = $('#flash'), ring = $('#ring');
