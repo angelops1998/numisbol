@@ -86,7 +86,8 @@
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
   // se levanta, gira media vuelta con un leve cabeceo y cae mostrando la otra cara
-  function turnOver() {
+  function turnOver(from = 0) {
+    const y = d => `rotateY(${from + d}deg)`;
     const E = 'cubic-bezier(0.45, 0, 0.2, 1)', D = 2400;
     shine.animate([{ opacity: 1 }, { opacity: 0, offset: .15 }, { opacity: 0, offset: .85 }, { opacity: 1 }], { duration: D });
     shadow.animate([
@@ -96,12 +97,12 @@
       { transform: 'scale(1)', opacity: 1 }
     ], { duration: D, easing: E });
     return flip.animate([
-      { transform: 'translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)' },
-      { transform: 'translate3d(0,-7%,60px) rotateX(14deg) rotateY(70deg) rotateZ(-4deg)', offset: .3 },
-      { transform: 'translate3d(0,-8%,70px) rotateX(8deg) rotateY(130deg) rotateZ(3deg)', offset: .52 },
-      { transform: 'translate3d(0,1.5%,0) rotateX(-6deg) rotateY(188deg) rotateZ(0deg)', offset: .8 },
-      { transform: 'translate3d(0,-.6%,0) rotateX(2deg) rotateY(177deg) rotateZ(0deg)', offset: .91 },
-      { transform: 'translate3d(0,0,0) rotateX(0deg) rotateY(180deg) rotateZ(0deg)' }
+      { transform: `translate3d(0,0,0) rotateX(0deg) ${y(0)} rotateZ(0deg)` },
+      { transform: `translate3d(0,-7%,60px) rotateX(14deg) ${y(70)} rotateZ(-4deg)`, offset: .3 },
+      { transform: `translate3d(0,-8%,70px) rotateX(8deg) ${y(130)} rotateZ(3deg)`, offset: .52 },
+      { transform: `translate3d(0,1.5%,0) rotateX(-6deg) ${y(188)} rotateZ(0deg)`, offset: .8 },
+      { transform: `translate3d(0,-.6%,0) rotateX(2deg) ${y(177)} rotateZ(0deg)`, offset: .91 },
+      { transform: `translate3d(0,0,0) rotateX(0deg) ${y(180)} rotateZ(0deg)` }
     ], { duration: D, easing: E, fill: 'forwards' }).finished;
   }
   async function strike(next) {
@@ -139,7 +140,8 @@
     die.animate([{ translate: `-50% ${target - dieH}px` }, { translate: '-50% -94%' }], { duration: 650, easing: E, fill: 'forwards', delay: 90 });
     finish(next, c, false);
     // con el cuño arriba, la pieza se da vuelta
-    if (c.back) { await wait(620); await turnOver(); }
+    // se da vuelta dos veces (reverso y de nuevo anverso) antes de la siguiente
+    if (c.back) { await wait(620); await turnOver(0); await wait(1600); await turnOver(180); }
     wrap.classList.add('idle'); busy = false; schedule();
   }
   function finish(next, c, release = true) {
@@ -154,7 +156,7 @@
     clearTimeout(autoTimer);
     if (motion) autoTimer = setTimeout(() => {
       if (pressVisible && document.visibilityState === 'visible' && !$('#coinInfo')?.open) strike((idx + 1) % COINS.length); else schedule();
-    }, 7000);
+    }, 3500);
   }
   if (stage && COINS.length) {
     $('#press').classList.remove('empty');
