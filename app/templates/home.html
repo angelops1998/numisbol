@@ -58,7 +58,7 @@
           <span class="line"><span style="--i:0">Doscientos años</span></span>
           <span class="line"><span style="--i:1">de <span class="silver">plata</span></span></span>
           <span class="line"><span style="--i:2"><span class="silver">boliviana,</span></span></span>
-          <span class="line"><span style="--i:3">catalogados.</span></span>
+          <span class="line"><span style="--i:3">catalogándose.</span></span>
         </h1>
         <p class="lede fade" style="--i:5">Registra tu colección contra las series reales del país, compra y vende entre coleccionistas, y consulta cecas, ensayadores y rarezas en un solo lugar.</p>
         <div class="ctas fade" style="--i:6">
@@ -168,7 +168,7 @@
             <span class="eyebrow">El catálogo</span>
             <h2 class="wide">La historia, capítulo por capítulo</h2>
           </div>
-          <p>Las {{ stats.series }} series del catálogo agrupadas en {{ epocas|length }} épocas{% if epocas %}, de {{ epocas[0].cuando.split('–')[0] }} a {{ epocas[-1].cuando.split('–')[-1] }}{% endif %}.</p>
+          <p>Las {{ stats.series }} series cargadas hasta ahora, agrupadas en {{ epocas|length }} épocas{% if epocas %}, de {{ epocas[0].cuando.split('–')[0] }} a {{ epocas[-1].cuando.split('–')[-1] }}{% endif %}.</p>
         </div>
       </div>
       <div class="wrap" style="width:100%">
@@ -201,7 +201,7 @@
               <div class="when">Continuará</div>
               <h3>El catálogo crece capítulo por capítulo</h3>
               <p>Las series se cargan desde el libro de referencia, en orden. Cada capítulo nuevo aparece aquí con sus variantes y rarezas.</p>
-              <a class="cm-btn cm-btn-copper" href="{{ '/coleccion/series' if user else '/auth/registro' }}">{{ 'Ver el catálogo completo' if user else 'Crear cuenta para verlo' }} <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="cm-btn cm-btn-copper" href="{{ '/coleccion/series' if user else '/auth/registro' }}">{{ 'Ver lo cargado hasta hoy' if user else 'Crear cuenta para verlo' }} <span class="arrow" aria-hidden="true">→</span></a>
             </div>
           </article>
         </div>
