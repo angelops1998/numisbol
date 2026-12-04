@@ -129,6 +129,27 @@ LECCIONES = [
             ("tip", "Antes de comprar o vender, busca la variante exacta en el catálogo: año, ceca, ensayador y estado cambian el precio más que cualquier otra cosa."),
         ],
     },
+    {
+        "slug": "conservar-tu-coleccion",
+        "num": "04",
+        "titulo": "Cómo conservar tu colección",
+        "bajada": "Guardar, tocar y registrar: hábitos simples que protegen cada pieza por décadas.",
+        "minutos": 4,
+        "bloques": [
+            ("p", "Conseguir una buena pieza es la mitad del trabajo; la otra mitad es que siga igual dentro de veinte años. Casi todo el daño viene de cómo se guarda y se toca, no del paso del tiempo."),
+            ("h", "Al tocarlas"),
+            ("p", "Una moneda se sostiene por el canto, entre dos dedos, sobre una superficie blanda. La grasa y el sudor de la piel dejan huellas que con los años se oxidan. Para piezas valiosas conviene usar guantes de algodón o de nitrilo."),
+            ("p", "Un billete nunca se dobla, se abrocha ni se sujeta con clips o ligas: cada marca así queda para siempre."),
+            ("h", "Dónde guardarlas"),
+            ("p", "Para monedas, cápsulas, cartones o álbumes pensados para numismática. Para billetes, fundas de Mylar o de polipropileno. En ambos casos, nada de PVC: ese plástico suelta con el tiempo sustancias que manchan el metal y el papel."),
+            ("p", "El lugar importa tanto como el envase: limpio, seco, fresco y lejos del sol directo. La humedad es el enemigo principal, y la luz destiñe los billetes."),
+            ("h", "Nunca limpiarlas"),
+            ("p", "Es la regla de oro. Frotar, pulir o sumergir una moneda le quita la pátina y deja rayas finas que un coleccionista nota enseguida. Una pieza limpiada pierde buena parte de su valor, aunque brille más."),
+            ("h", "Llevar un registro"),
+            ("p", "Anota de cada pieza cuándo y dónde la conseguiste, cuánto pagaste y en qué estado estaba. En NumisBol puedes hacerlo en Mi Colección, vinculando cada una a su serie y variante."),
+            ("tip", "Si dudas sobre cómo tratar una pieza, déjala como está y consulta antes: casi todo error de conservación es irreversible."),
+        ],
+    },
 ]
 
 GRADOS = [
