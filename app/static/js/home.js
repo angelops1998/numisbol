@@ -46,9 +46,9 @@
         "Su grabador fue Richard Placht, alemán de los Sudetes nacido en Bohemia, formado en Gablonz, Praga y Viena, y director del grabado de la Ceca de Viena desde 1916."
       ] },
     { img: 'veinte1907_a', back: 'veinte1907_r', alt: '20 Centavos 1907, anverso con el escudo de Bolivia', altBack: '20 Centavos 1907, reverso con la leyenda La unión es la fuerza', den: '20 Centavos', year: '1907', mint: 'Potosí', note: 'Mega rara',
-      title: 'La peseta de 1907', source: 'Colección: Círculo Numismático Cochabamba · Fuente: Brian R. Stickney',
+      title: 'Los 20 centavos de 1907', source: 'Colección: Círculo Numismático Cochabamba · Fuente: Brian R. Stickney',
       info: [
-        "Una de las grandes rarezas de la numismática boliviana: de las 41.905 pesetas de 20 centavos acuñadas en Potosí en 1907, solo sobrevive poco más de una decena.",
+        "Una de las grandes rarezas de la numismática boliviana: de las 41.905 monedas de 20 centavos acuñadas en Potosí en 1907, solo sobrevive poco más de una decena.",
         "Durante años su tirada fue un misterio, hasta que la investigación de Brian R. Stickney (Bolivian Silver Coinage 1870–1909) la reveló. El catálogo Monedas de Bolivia 1825 – actualidad, de Tito Ronald Medrano Araúz, será el primero en publicarla.",
         "Este ejemplar, en un estado de conservación excepcional, muestra además un repinte en el reverso. Pocos monetarios en Bolivia incluyen esta pieza, y cuando aparece una a la venta alcanza precios muy elevados.",
         "Plata · 4,6 g · 24 mm · canto estriado · giro moneda."
