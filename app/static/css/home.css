@@ -109,9 +109,8 @@ body.page-home { background: #2b3039; }
   opacity: 0; transition: opacity 400ms var(--ease-out);
 }
 .cm .glow:hover::after { opacity: 1; }
-.cm .press-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; font: 400 12px/1 var(--f-data); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.cm .press-top { margin-block: var(--s2) var(--s3); display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; font: 400 12px/1 var(--f-data); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 .cm .press-top .live { display: inline-flex; align-items: center; gap: 8px; }
-.cm .press-top > span { padding: 7px 11px; border-radius: 999px; background: color-mix(in srgb, var(--bg-2) 82%, transparent); border: 1px solid var(--line); backdrop-filter: blur(6px); }
 .cm .press-top .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--copper); box-shadow: 0 0 0 0 rgba(232,168,114,.6); }
 .cm.anim .press-top .live i { animation: pulse 2s var(--ease-out) infinite; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(232,168,114,0); } 100% { box-shadow: 0 0 0 0 rgba(232,168,114,0); } }
