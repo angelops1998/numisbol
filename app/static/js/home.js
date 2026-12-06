@@ -53,8 +53,23 @@
         "Este ejemplar, en un estado de conservación excepcional, muestra además un repinte en el reverso. Pocos monetarios en Bolivia incluyen esta pieza, y cuando aparece una a la venta alcanza precios muy elevados.",
         "Plata · 4,6 g · 24 mm · canto estriado · giro moneda."
       ] },
-    { img: 'soles1827_8_b', back: 'soles1827_8_a', alt: '8 Soles 1827, anverso con el busto de Bolívar', altBack: '8 Soles 1827, reverso con el árbol y las llamas', den: '8 Soles', year: '1827', mint: 'Potosí', note: 'Primer sol' },
-    { img: 'reales1825_a', back: 'reales1825_r', alt: '8 Reales 1825, anverso con el busto de Fernando VII', altBack: '8 Reales 1825, reverso con el escudo español', den: '8 Reales', year: '1825', mint: 'Potosí', note: 'Busto de Fernando VII' }
+    { img: 'soles1827_8_b', back: 'soles1827_8_a', alt: '8 Soles 1827, anverso con el busto de Bolívar', altBack: '8 Soles 1827, reverso con el árbol y las llamas', den: '8 Soles', year: '1827', mint: 'Potosí', note: 'Primer sol',
+      title: 'La primera moneda con Bolívar', source: 'Fuentes: Víctor Torrealba, Monedas de Venezuela · Arnaldo Cunietti-Ferrando, La Casa de la Moneda de Potosí durante las Guerras de la Independencia (2016)',
+      info: [
+        "El 8 soles de 1827 es la primera moneda del mundo con la efigie de Simón Bolívar. Venezuela, su patria, recién lo pondría en una moneda en 1873, casi medio siglo después.",
+        "La ley del 20 de noviembre de 1826 ordenó acuñar desde enero de 1827 con el busto del Libertador a la heroica. Como no existía un retrato oficial, Sucre pidió cambiar el manto real por el uniforme militar, con corona de laurel recogida por un pequeño lazo y el nombre BOLÍVAR integrado al pie del busto.",
+        "El Talla Mayor Pedro Venavides y sus ayudantes terminaron los punzones y matrices el 19 de diciembre de 1826. Antes había grabado ensayos de 8 y 4 soles con un busto imaginario que no fueron aprobados.",
+        "Anverso: LIBRE POR LA CONSTITUCION. Reverso: el árbol de la libertad entre dos llamas, REPUBLICA BOLIVIANA y estrellas que representan a los departamentos. En el canto, la leyenda AYACUCHO SUCRE 1824, grabada en hueco para que se leyera mejor con el uso.",
+        "Plata de 10 dineros 20 granos · 27 g. Las primeras piezas salieron a circular en febrero de 1827."
+      ] },
+    { img: 'reales1825_a', back: 'reales1825_r', alt: '8 Reales 1825, anverso con el busto de Fernando VII', altBack: '8 Reales 1825, reverso con el escudo español', den: '8 Reales', year: '1825', mint: 'Potosí', note: 'Busto de Fernando VII',
+      title: 'Una república con cara de rey', source: 'Fuente: Arnaldo Cunietti-Ferrando, La Casa de la Moneda de Potosí durante las Guerras de la Independencia (2016)',
+      info: [
+        "La ley del 17 de agosto de 1825 creó los soles con el Cerro de Potosí, un sol naciente, el árbol de la libertad y dos alpacas. Nunca llegó a cumplirse: la guerra había vaciado la Casa de Moneda de funcionarios con experiencia y no había quien abriera cuños nuevos.",
+        "En enero de 1826 el prefecto Pérez de Urdininea informó a Sucre que no se había cambiado el sello ni el año. Así, Potosí siguió acuñando con el busto de Fernando VII y la fecha 1825 inmovilizada: las primeras monedas de la república llevaban la cara del rey de España.",
+        "Una ley de julio de 1826 quiso poner a Bolívar en el oro y a Sucre en la plata. Sucre se negó a aparecer en las monedas, y recién el 20 de noviembre se aprobó la ley que puso a Bolívar en todas las piezas desde 1827.",
+        "Las monedas menores siguieron saliendo con Fernando VII y 1825 hasta mediados de enero de 1827, cuando por fin estuvieron listos sus cuños republicanos."
+      ] }
   ];
   const die = $('#die'), blank = $('#blank'), img = $('#coinImg'), back = $('#coinBack'), flash = $('#flash'), ring = $('#ring');
   const mover = $('#mover'), flip = $('#flip'), shine = $('#press .shine'), shadow = $('#press .anvil');
