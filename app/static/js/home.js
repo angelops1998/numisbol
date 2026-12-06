@@ -290,8 +290,8 @@
     const measure = () => {
       total = epochsEl.offsetHeight - innerHeight;
       maxX = etrack.scrollWidth - etrack.parentElement.clientWidth;
-      base = etrack.parentElement.getBoundingClientRect().left;
-      geo = ecards.map(c => c.offsetLeft + c.offsetWidth / 2);
+      base = etrack.parentElement.getBoundingClientRect().left + etrack.offsetLeft - etrack.parentElement.offsetLeft;
+      geo = ecards.map(c => c.offsetLeft - etrack.offsetLeft + c.offsetWidth / 2);
       eTop = 0; for (let el = epochsEl; el; el = el.offsetParent) eTop += el.offsetTop;
     };
     let lastBest = -1;
