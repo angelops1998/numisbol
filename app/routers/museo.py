@@ -85,7 +85,7 @@ def _ficha(s: Serie, epocas: dict) -> dict:
         "id": s.id, "nombre": s.nombre, "descripcion": s.descripcion or "",
         "desde": min(anios) if anios else None, "hasta": max(anios) if anios else None,
         "n": len(s.variantes), "top": top, "medalla": _medalla(s.nombre),
-        "reverso": _REVERSOS.get(_medalla(s.nombre)),
+        "reverso": _REVERSOS.get(m) if isinstance(m := _medalla(s.nombre), str) else None,
         "epoca": key, "sala": epocas.get(key),
     }
 
