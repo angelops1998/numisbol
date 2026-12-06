@@ -97,6 +97,12 @@ body.page-home { background: #2b3039; }
 @media (max-width: 920px) {
   .cm .cm-hero .wrap { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 640px) {
+  .cm .cm-hero .wrap > div:first-child { text-align: center; }
+  .cm .cm-hero .lede { margin-inline: auto; }
+  .cm .cm-hero .ctas { flex-direction: column; align-items: stretch; max-width: 320px; margin-inline: auto; }
+  .cm .cm-hero .ctas .cm-btn { justify-content: center; text-align: center; }
+}
 /* Prensa de volante */
 .cm .press {
   position: relative; border-radius: 28px; overflow: hidden; isolation: isolate;
