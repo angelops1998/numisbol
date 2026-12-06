@@ -79,7 +79,7 @@
         { transform: `translate3d(0,1.5%,0) rotateX(-6deg) ${y(188)} rotateZ(0deg)`, offset: .8 },
         { transform: `translate3d(0,-.6%,0) rotateX(2deg) ${y(177)} rotateZ(0deg)`, offset: .91 },
         { transform: `translate3d(0,0,0) rotateX(0deg) ${y(180)} rotateZ(0deg)` }
-      ], { duration: 2400, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done);
+      ], { duration: 1500, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done);
     };
   };
 
