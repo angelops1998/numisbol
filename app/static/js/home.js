@@ -390,16 +390,21 @@
   }
 })();
 
-/* Móvil: un deslizamiento desde el hero lleva a la prensa (y viceversa) con animación propia, sin pelear con el impulso del dedo. */
+/* Móvil: un deslizamiento lleva al siguiente bloque (hero → prensa → cifras) y de vuelta, con animación propia. */
 (function () {
   var mq = matchMedia('(max-width: 920px) and (pointer: coarse)');
   var press = document.getElementById('press');
+  var ticker = document.querySelector('.cm .ticker');
   if (!press) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
   var busy = false, y0 = null, x0 = 0, handled = false, onStage = false;
   function docTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
-  function pressTop() { return Math.max(0, docTop(press) - 76); }
+  function stops() {
+    var s = [0, Math.max(0, docTop(press) - 76)];
+    if (ticker) s.push(Math.max(0, docTop(ticker) - 66));
+    return s;
+  }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function animateTo(target) {
     var from = window.scrollY, dist = target - from;
@@ -423,9 +428,14 @@
   document.addEventListener('touchmove', function (e) {
     if (!mq.matches || y0 === null) return;
     if (busy || handled) { if (e.cancelable) e.preventDefault(); return; }
-    var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0, y = window.scrollY, pt = pressTop();
+    var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0, y = window.scrollY;
     if (Math.abs(dy) < 4 || Math.abs(dy) < Math.abs(dx) || onStage) return;
-    if (dy < 0 && y < pt - 60) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(pt); }
-    else if (dy > 0 && y > 8 && y <= pt + 24) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(0); }
+    var st = stops(), target = null, i;
+    if (dy < 0) {                                  // scroll hacia abajo: siguiente parada cercana
+      for (i = 0; i < st.length; i++) if (st[i] > y + 60) { if (st[i] - y < innerHeight * 1.5) target = st[i]; break; }
+    } else {                                       // scroll hacia arriba: parada anterior si estamos justo en una
+      for (i = st.length - 1; i > 0; i--) if (y <= st[i] + 24 && y > st[i - 1] + 8) { target = st[i - 1]; break; }
+    }
+    if (target !== null) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(target); }
   }, { passive: false });
 })();

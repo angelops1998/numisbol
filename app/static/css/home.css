@@ -473,3 +473,17 @@ body.page-home { background: #2b3039; }
   .cm .ticker + .wrap .counters { width: 100%; padding-block: var(--s6); }
 }
 @media (max-width: 760px) and (pointer: coarse) { .cm .ticker { scroll-snap-align: start; } }
+
+/* Cifras: cabecera y épocas (solo móvil, para llenar el pantallazo) */
+.cm .counters-head, .cm .counters-epocas { display: none; }
+@media (max-width: 820px) {
+  .cm .ticker + .wrap { flex-direction: column; justify-content: center; align-items: stretch; gap: var(--s5); padding-block: var(--s5); }
+  .cm .counters-head { display: block; }
+  .cm .counters-head h2 { font-size: clamp(24px, 7vw, 30px); line-height: 1; margin-top: var(--s3); }
+  .cm .counters-head p { color: var(--muted); font-size: 15px; line-height: 1.5; margin-top: var(--s3); }
+  .cm .ticker + .wrap .counters { padding-block: 0; gap: var(--s5) 0; }
+  .cm .counters-epocas { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: var(--s4) 0 0; border-top: 1px solid var(--line); }
+  .cm .counters-epocas li { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; }
+  .cm .counters-epocas b { font-weight: 600; color: var(--ink); }
+  .cm .counters-epocas span { font-family: var(--f-data); font-size: 11px; color: var(--muted); }
+}

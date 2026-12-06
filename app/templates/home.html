@@ -134,12 +134,23 @@
   </div>
 
   <div class="wrap">
+    {% set _ep = catalogo.epocas %}
+    <div class="counters-head">
+      <span class="eyebrow">El catálogo hoy</span>
+      <h2>Dos siglos de monedas, ordenadas</h2>
+      {% if _ep %}<p>De {{ _ep[0].cuando.split('–')[0] }} a {{ _ep[-1].cuando.split('–')[-1] }}, repartidas en {{ _ep|length }} épocas, cada pieza con su ceca, rareza y grado.</p>{% endif %}
+    </div>
     <div class="counters" aria-label="El catálogo hoy">
       <div class="counter reveal"><span class="odo" data-to="{{ stats.series }}">{{ stats.series }}</span><p>series en el catálogo</p></div>
       <div class="counter reveal" style="--rd:80ms"><span class="odo" data-to="{{ stats.variantes }}">{{ stats.variantes }}</span><p>variantes catalogadas</p></div>
       <div class="counter reveal" style="--rd:160ms"><span class="odo" data-to="{{ stats.coleccionistas }}">{{ stats.coleccionistas }}</span><p>coleccionistas</p></div>
       <div class="counter reveal" style="--rd:240ms"><span class="odo" data-to="{{ stats.monedas }}">{{ stats.monedas }}</span><p>monedas registradas</p></div>
     </div>
+    {% if _ep %}
+    <ul class="counters-epocas" aria-label="Épocas del catálogo">
+      {% for e in _ep %}<li><b>{{ e.titulo }}</b><span>{{ e.series }} {{ 'serie' if e.series == 1 else 'series' }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
   </div>
 
   {% if anuncios %}
