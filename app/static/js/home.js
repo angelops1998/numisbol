@@ -389,3 +389,26 @@
     });
   }
 })();
+
+/* Móvil: al bajar desde el primer pantallazo, la página va sola a la prensa (y vuelve al subir). */
+(function () {
+  var mq = matchMedia('(max-width: 920px) and (pointer: coarse)');
+  var press = document.getElementById('press');
+  var hero = document.querySelector('.cm-hero');
+  if (!press || !hero) return;
+  var lastY = window.scrollY, locked = false, startY = null;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function pressTop() { return Math.max(0, Math.round(press.getBoundingClientRect().top + window.scrollY - 76)); }
+  function go(y) {
+    locked = true;
+    window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+    setTimeout(function () { locked = false; lastY = window.scrollY; }, 900);
+  }
+  window.addEventListener('scroll', function () {
+    if (!mq.matches || locked) { lastY = window.scrollY; return; }
+    var y = window.scrollY, d = y - lastY, pt = pressTop();
+    lastY = y;
+    if (d > 2 && y > 8 && y < pt - 40) go(pt);           // bajando desde el hero
+    else if (d < -2 && y > 40 && y < pt - 8) go(0);       // subiendo entre prensa y hero
+  }, { passive: true });
+})();
