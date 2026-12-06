@@ -298,7 +298,7 @@ body.page-home { background: #2b3039; }
   .cm .epoch .when { font-size: 30px; }
   .cm .rail button span { display: none; }
   /* Que el bloque entre entero en la pantalla visible del celular */
-  .cm .epochs-sticky { height: 100svh; justify-content: flex-start; padding: 80px 0 16px; gap: 14px; }
+  .cm .epochs-sticky { height: 100svh; justify-content: center; padding: 72px 0 16px; gap: 16px; }
   .cm .epochs-head h2 { font-size: clamp(22px, 3.6vh, 30px); margin-top: 8px; }
   .cm .epoch { gap: 10px; padding: 18px; align-content: start; }
   .cm .epoch .medal { max-width: clamp(72px, 13vh, 120px); }
