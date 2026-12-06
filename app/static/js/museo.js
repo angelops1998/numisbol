@@ -117,8 +117,10 @@
       row.scrollTo({ left: tabs[i].offsetLeft - row.offsetLeft - (row.clientWidth - tabs[i].offsetWidth) / 2, behavior: motion ? 'smooth' : 'auto' });
       car.querySelector('#pzNum').textContent = String(i + 1).padStart(2, '0');
     };
+    let auto = 0;  // mientras el carrusel se desliza por código, el scroll no cambia la pieza
     const go = (i) => {
       i = (i + slides.length) % slides.length;
+      clearTimeout(auto); auto = setTimeout(() => { auto = 0; }, 900);
       track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: motion ? 'smooth' : 'auto' });
       mark(i);
     };
@@ -142,8 +144,9 @@
     let raf = 0;
     track.addEventListener('scroll', () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => mark(Math.round(track.scrollLeft / track.clientWidth)));
+      raf = requestAnimationFrame(() => { if (!auto) mark(Math.round(track.scrollLeft / track.clientWidth)); });
     }, { passive: true });
+    window.addEventListener('resize', () => { track.scrollLeft = slides[cur].offsetLeft - slides[0].offsetLeft; });
     tabs.forEach((tb, k) => tb.addEventListener('click', () => { go(k); }));
     car.querySelector('#pzPrev').addEventListener('click', () => go(cur - 1));
     car.querySelector('#pzNext').addEventListener('click', () => go(cur + 1));
