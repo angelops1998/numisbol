@@ -298,7 +298,9 @@
     const epochFx = () => {
       if (!pinned) return;
       const top = eTop - scrollY;
-      const p = Math.max(0, Math.min(1, -top / total));
+      // Pausa al inicio y al final: el bloque queda quieto un rato antes de girar.
+      const HOLD = 0.12;
+      const p = Math.max(0, Math.min(1, (-top / total - HOLD) / (1 - 2 * HOLD)));
       if (top > innerHeight || top < -total - innerHeight) return;
       const x = -p * maxX;
       etrack.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
@@ -319,7 +321,7 @@
       if (!pinned) { ecards[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); return; }
       const total = epochsEl.offsetHeight - innerHeight;
       const maxX = etrack.scrollWidth - etrack.parentElement.clientWidth;
-      const p = Math.min(1, ecards[i].offsetLeft / maxX);
+      const p = Math.min(1, ecards[i].offsetLeft / maxX) * 0.76 + 0.12;
       scrollTo({ top: epochsEl.getBoundingClientRect().top + scrollY + p * total, behavior: 'smooth' });
     }));
     if (pinned) {

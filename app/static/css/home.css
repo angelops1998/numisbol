@@ -256,7 +256,7 @@ body.page-home { background: #2b3039; }
   .cm .section { padding-block: var(--s8) 0; }
 }
 /* Capítulos: scroll horizontal anclado */
-.cm .epochs { position: relative; height: calc(var(--n, 7) * 62vh); }
+.cm .epochs { position: relative; height: calc(var(--n, 7) * 62vh + 60vh); }
 .cm .epochs-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: var(--s5); overflow: hidden; padding-top: 76px; }
 .cm .epochs-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s5); flex-wrap: wrap; }
 .cm .epochs-head h2 { font-size: clamp(28px, 3.6vw, 48px); line-height: 1; margin-top: var(--s3); }
