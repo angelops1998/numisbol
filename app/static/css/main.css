@@ -1580,5 +1580,5 @@ input[type=number] { -moz-appearance: textfield; }
 /* Móvil: el scroll se acomoda solo al inicio del bloque más cercano (proximity: no atrapa bloques largos) */
 @media (max-width: 760px) and (pointer: coarse) {
   html { scroll-snap-type: y proximity; scroll-padding-top: 64px; }
-  .page-wrapper > *, .main-content > section, .main-content > .container > *, .footer { scroll-snap-align: start; }
+  .page-header, .main-content > section, .footer { scroll-snap-align: start; }
 }
