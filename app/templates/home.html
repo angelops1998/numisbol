@@ -76,6 +76,12 @@
           <a class="cm-btn cm-btn-ghost magnet" href="#catalogo">Ver el catálogo</a>
           {% endif %}
         </div>
+        <dl class="hero-stats fade" style="--i:7">
+          <div><dt>Series de monedas</dt><dd>{{ miles(stats.series) }}</dd></div>
+          <div><dt>Monedas catalogadas</dt><dd>{{ miles(stats.variantes) }}</dd></div>
+          <div><dt>Coleccionistas</dt><dd>{{ miles(stats.coleccionistas) }}</dd></div>
+        </dl>
+        <a class="scroll-cue" href="#press" aria-label="Bajar a la prensa">Desliza para ver la prensa <span aria-hidden="true">⌄</span></a>
       </div>
 
       <div class="press glow fade empty" style="--i:3" id="press">
