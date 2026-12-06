@@ -436,7 +436,7 @@
     if (Math.abs(dy) < 4 || Math.abs(dy) < Math.abs(dx) || onStage) return;
     var st = stops(), target = null, i;
     if (dy < 0) {                                  // scroll hacia abajo: siguiente parada cercana
-      for (i = 0; i < st.length; i++) if (st[i] > y + 60) { if (st[i] - y < innerHeight * 3) target = st[i]; break; }
+      for (i = 0; i < st.length; i++) if (st[i] > y + 60) { if (st[i] - y < innerHeight * 1.1) target = st[i]; break; }
     } else {                                       // scroll hacia arriba: parada anterior si estamos justo en una
       for (i = st.length - 1; i > 0; i--) if (y <= st[i] + 24 && y > st[i - 1] + 8) { target = st[i - 1]; break; }
     }
