@@ -97,8 +97,13 @@ body.page-home { background: #2b3039; }
 @media (max-width: 920px) {
   .cm .cm-hero .wrap { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 920px) {
+  /* el texto ocupa todo el primer viewport; la prensa queda debajo */
+  .cm .cm-hero { min-height: 0; display: block; padding-top: 0; }
+  .cm .cm-hero .wrap > div:first-child { min-height: calc(100vh - 76px); min-height: calc(100svh - 76px); display: flex; flex-direction: column; justify-content: center; }
+}
 @media (max-width: 640px) {
-  .cm .cm-hero .wrap > div:first-child { text-align: center; }
+  .cm .cm-hero .wrap > div:first-child { text-align: center; align-items: center; }
   .cm .cm-hero .lede { margin-inline: auto; }
   .cm .cm-hero .ctas { flex-direction: column; align-items: stretch; max-width: 320px; margin-inline: auto; }
   .cm .cm-hero .ctas .cm-btn { justify-content: center; text-align: center; }
