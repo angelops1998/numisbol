@@ -54,6 +54,38 @@
     box.addEventListener('mouseleave', () => { tilt.style.transform = ''; });
   }
 
+  // Moneda de una serie con las dos caras: se levanta y se da vuelta en 3D,
+  // sola cada tanto o al hacer click (mismo giro que la prensa del inicio).
+  const sflip = document.getElementById('sflip');
+  if (sflip) {
+    const N = 16;
+    for (let i = 0; i < N; i++) {
+      const e = document.createElement('span'); e.className = 'edge';
+      e.style.transform = `translateZ(calc(var(--thick) * ${(i / (N - 1) * .94 - .47).toFixed(3)}))`;
+      sflip.prepend(e);
+    }
+    const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ang = 0, busy = false, timer = null;
+    const turn = () => {
+      if (busy) return; busy = true; clearTimeout(timer);
+      const from = ang; ang += 180;
+      const y = (d) => `rotateY(${from + d}deg)`;
+      const done = () => { sflip.style.transform = `rotateY(${ang % 360}deg)`; ang %= 360; busy = false; timer = setTimeout(auto, 4200); };
+      if (!motion) { done(); return; }
+      sflip.animate([
+        { transform: `translate3d(0,0,0) rotateX(0deg) ${y(0)} rotateZ(0deg)` },
+        { transform: `translate3d(0,-7%,60px) rotateX(14deg) ${y(70)} rotateZ(-4deg)`, offset: .3 },
+        { transform: `translate3d(0,-8%,70px) rotateX(8deg) ${y(130)} rotateZ(3deg)`, offset: .52 },
+        { transform: `translate3d(0,1.5%,0) rotateX(-6deg) ${y(188)} rotateZ(0deg)`, offset: .8 },
+        { transform: `translate3d(0,-.6%,0) rotateX(2deg) ${y(177)} rotateZ(0deg)`, offset: .91 },
+        { transform: `translate3d(0,0,0) rotateX(0deg) ${y(180)} rotateZ(0deg)` }
+      ], { duration: 2400, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done);
+    };
+    const auto = () => { if (document.visibilityState === 'visible') turn(); else timer = setTimeout(auto, 4200); };
+    sflip.parentElement.addEventListener('click', turn);
+    if (motion) timer = setTimeout(auto, 2500);
+  }
+
   // Glosario: filtra y resalta lo buscado.
   const q = document.getElementById('glosQ');
   if (q) {

@@ -8,7 +8,12 @@
   <div class="wrap serie-grid">
     <div class="serie-vitrina reveal">
       <div class="spot" aria-hidden="true"></div>
-      <div class="serie-coin tilt">{{ medalla(ficha.medalla, 'h') }}</div>
+      <div class="serie-coin tilt">{% if ficha.reverso %}
+        <button class="sflip-btn" type="button" aria-label="Dar vuelta la moneda"><span class="sflip" id="sflip">
+          <img class="face a" src="{{ static_v(ficha.medalla) }}" alt="{{ serie.nombre }}, una cara" draggable="false">
+          <img class="face r" src="{{ static_v(ficha.reverso) }}" alt="{{ serie.nombre }}, la otra cara" draggable="false">
+        </span></button>
+      {% else %}{{ medalla(ficha.medalla, 'h') }}{% endif %}</div>
       <div class="pedestal" aria-hidden="true"></div>
     </div>
     <div class="serie-copy">

@@ -218,6 +218,11 @@ body.page-museo { background: #16171b; }
 .mu .serie-grid { display: grid; gap: 24px; align-items: center; }
 @media (min-width: 900px) { .mu .mu-serie-hero { padding: 72px 0 96px; } .mu .serie-grid { grid-template-columns: .85fr 1.15fr; gap: 64px; } }
 .mu .serie-coin { width: min(300px, 64vw); filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); transition: transform .5s var(--ease); animation: bob 6s ease-in-out infinite; }
+.mu .sflip-btn { display: block; position: relative; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; perspective: 1200px; border-radius: 50%; --thick: 18px; }
+.mu .sflip { position: absolute; inset: 0; transform-style: preserve-3d; }
+.mu .sflip .face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(calc(var(--thick) / 2)); }
+.mu .sflip .face.r { transform: rotateY(180deg) translateZ(calc(var(--thick) / 2)); }
+.mu .sflip .edge { position: absolute; inset: 1%; border-radius: 50%; pointer-events: none; background: linear-gradient(180deg, #c9ced4, #8e949c 40%, #5c6269 75%, #33373d); }
 .mu .serie-copy h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.02; margin: 16px 0 20px; }
 .mu .serie-desc { display: grid; gap: 12px; color: var(--muted); max-width: 62ch; }
 .mu .serie-facts { display: flex; flex-wrap: wrap; align-items: end; gap: 24px 40px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }

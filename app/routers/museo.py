@@ -69,6 +69,13 @@ def _medalla(nombre: str) -> list[str]:
     return [den, str(a[0]) if a else "", "REPUBLICA BOLIVIANA"]
 
 
+# Otra cara de las series con foto, para que la moneda de la ficha se dé vuelta.
+_REVERSOS = {
+    "img/home/reales1825_a.webp": "img/home/reales1825_r.webp",
+    "img/home/soles1827_8_a.webp": "img/home/soles1827_8_b.webp",
+}
+
+
 def _ficha(s: Serie, epocas: dict) -> dict:
     anios = _anios(s.nombre) or [v.anio for v in s.variantes if v.anio]
     rars = [r for r in (rareza(v.nota) for v in s.variantes) if r]
@@ -78,6 +85,7 @@ def _ficha(s: Serie, epocas: dict) -> dict:
         "id": s.id, "nombre": s.nombre, "descripcion": s.descripcion or "",
         "desde": min(anios) if anios else None, "hasta": max(anios) if anios else None,
         "n": len(s.variantes), "top": top, "medalla": _medalla(s.nombre),
+        "reverso": _REVERSOS.get(_medalla(s.nombre)),
         "epoca": key, "sala": epocas.get(key),
     }
 
