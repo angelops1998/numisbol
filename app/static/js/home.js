@@ -293,6 +293,7 @@
       // Centros reales de cada tarjeta sin el desplazamiento actual de la pista.
       geo = ecards.map(c => { const b = c.getBoundingClientRect(); return b.left + b.width / 2 - curX; });
       base = 0;
+      maxX = Math.max(maxX, geo[geo.length - 1] - innerWidth / 2);
       eTop = 0; for (let el = epochsEl; el; el = el.offsetParent) eTop += el.offsetTop;
     };
     let lastBest = -1;
