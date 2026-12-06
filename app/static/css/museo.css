@@ -234,7 +234,7 @@ body.page-museo { background: #16171b; }
 .mu .vit { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 28px 22px 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
   background: radial-gradient(260px 200px at 50% 0%, rgba(255,240,210,.08), transparent 70%), var(--panel); transition: border-color .3s, transform .4s var(--ease); }
 .mu .vit:hover { border-color: var(--gold-2); transform: translateY(-4px); }
-.mu .vit-coin { width: 132px; margin: 0 auto 16px; filter: drop-shadow(0 16px 18px rgba(0,0,0,.55)); transition: transform .8s var(--ease); }
+.mu .vit-coin { width: 132px; margin: 0 auto 16px; filter: drop-shadow(0 16px 18px rgba(0,0,0,.55)); transition: transform 2.4s cubic-bezier(.25,.6,.3,1); }
 .mu .vit:hover .vit-coin { transform: rotateY(360deg) scale(1.04); }
 .mu .vit-when { font: 500 12px/1 var(--f-mono); color: var(--gold-2); letter-spacing: .08em; }
 .mu .vit h3 { font-size: 22px; line-height: 1.15; }
