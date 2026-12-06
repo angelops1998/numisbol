@@ -123,13 +123,13 @@ body.page-museo { background: #16171b; }
 .mu .pz-tab:hover { color: var(--ink); }
 .mu .pz-tab:hover img { transform: rotate(-20deg); }
 .mu .pz-tab.on { border-color: var(--gold-2); color: var(--gold); background: linear-gradient(180deg, rgba(227,192,126,.10), rgba(227,192,126,.03)); }
-.mu .pz-track { height: clamp(440px, calc(100svh - 330px), 640px); display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); outline-offset: 4px; }
+.mu .pz-track { height: clamp(380px, calc(100svh - 360px), 480px); display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); outline-offset: 4px; }
 .mu .pz-track::-webkit-scrollbar { display: none; }
 .mu .pz-slide { flex: 0 0 100%; min-height: 0; scroll-snap-align: start; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; padding: 20px 20px 0; }
-@media (min-width: 860px) { .mu .pz-slide { grid-template-columns: minmax(240px, 2fr) 3fr; grid-template-rows: minmax(0, 1fr); gap: 48px; padding: 32px 0 0 48px; } }
+@media (min-width: 860px) { .mu .pz-slide { grid-template-columns: minmax(220px, 1fr) 2fr; grid-template-rows: minmax(0, 1fr); gap: 40px; padding: 28px 0 0 40px; } }
 .mu .pz-stage { display: grid; justify-items: center; align-content: center; gap: 14px; padding-bottom: 32px;
   background: radial-gradient(closest-side at 50% 42%, rgba(255,240,210,.09), transparent 75%); }
-.mu .sflip-btn.pz-coin { width: min(260px, 34svh); --thick: 16px; filter: drop-shadow(0 26px 34px rgba(0,0,0,.6)); }
+.mu .sflip-btn.pz-coin { width: min(220px, 30svh); --thick: 16px; filter: drop-shadow(0 26px 34px rgba(0,0,0,.6)); }
 @media (max-width: 859px) { .mu .sflip-btn.pz-coin { width: min(150px, 22svh); } .mu .pz-stage { padding-bottom: 0; } .mu .pz-hint { display: none; } }
 .mu .pz-hint { font: 400 11px/1 var(--f-mono); letter-spacing: .1em; color: var(--faint); }
 .mu .pz-copy { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 40px 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
