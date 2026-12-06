@@ -417,7 +417,7 @@
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } else y0 = null;
     handled = false;
-    onStage = !!(e.target.closest && e.target.closest('.stage, .coin-info, button, a, input, select, textarea'));
+    onStage = !!(e.target.closest && e.target.closest('.stage, .coin-info, input, select, textarea'));
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!mq.matches || y0 === null) return;
