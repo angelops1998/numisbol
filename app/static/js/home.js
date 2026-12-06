@@ -56,7 +56,7 @@
     { img: 'soles1827_8_b', back: 'soles1827_8_a', alt: '8 Soles 1827, anverso con el busto de Bolívar', altBack: '8 Soles 1827, reverso con el árbol y las llamas', den: '8 Soles', year: '1827', mint: 'Potosí', note: 'Primer sol',
       title: 'La primera moneda con Bolívar', source: 'Fuentes: Víctor Torrealba, Monedas de Venezuela · Arnaldo Cunietti-Ferrando, La Casa de la Moneda de Potosí durante las Guerras de la Independencia (2016)',
       info: [
-        "El 8 soles de 1827 es la primera moneda del mundo con la efigie de Simón Bolívar. Venezuela, su patria, recién lo pondría en una moneda en 1873, casi medio siglo después.",
+        "El 8 soles de 1827 es la primera moneda del mundo con la efigie de Simón Bolívar. Venezuela, su patria, recién lo pondría en una moneda en 1873, casi medio siglo después. También es una de las primeras monedas propiamente bolivianas: hasta entonces Potosí seguía acuñando reales con el busto de Fernando VII.",
         "La ley del 20 de noviembre de 1826 ordenó acuñar desde enero de 1827 con el busto del Libertador a la heroica. Como no existía un retrato oficial, Sucre pidió cambiar el manto real por el uniforme militar, con corona de laurel recogida por un pequeño lazo y el nombre BOLÍVAR integrado al pie del busto.",
         "El Talla Mayor Pedro Venavides y sus ayudantes terminaron los punzones y matrices el 19 de diciembre de 1826. Antes había grabado ensayos de 8 y 4 soles con un busto imaginario que no fueron aprobados.",
         "Anverso: LIBRE POR LA CONSTITUCION. Reverso: el árbol de la libertad entre dos llamas, REPUBLICA BOLIVIANA y estrellas que representan a los departamentos. En el canto, la leyenda AYACUCHO SUCRE 1824, grabada en hueco para que se leyera mejor con el uso.",
