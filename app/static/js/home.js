@@ -181,7 +181,7 @@
       try {
         await wait(620); if (my !== run) return;
         await turnOver(0); if (my !== run) return;
-        await wait(1600); if (my !== run) return;
+        await wait(900); if (my !== run) return;
         await turnOver(180); if (my !== run) return;
       } catch { return; }
       turning = false;
@@ -200,7 +200,7 @@
     clearTimeout(autoTimer);
     if (motion) autoTimer = setTimeout(() => {
       if (pressVisible && document.visibilityState === 'visible' && !$('#coinInfo')?.open) strike((idx + 1) % COINS.length); else schedule();
-    }, 3500);
+    }, 2200);
   }
   if (stage && COINS.length) {
     $('#press').classList.remove('empty');
