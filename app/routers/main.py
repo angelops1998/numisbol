@@ -31,7 +31,7 @@ _EPOCAS = [
      {"img": "img/home/reales1825_a.webp", "alt": "8 Reales 1825, Fernando VII"}),
     ("primeros", "Los primeros soles",
      "La primera Ley Monetaria de la República sale de la Asamblea Constituyente del 17 de agosto de 1825. En 1830 llegan las monedas febles, con el año y los ensayadores congelados: se siguieron acuñando hasta 1853.",
-     {"medal": ["8 S", "1827", "REPUBLICA BOLIVIANA"]}),
+     {"img": "img/home/soles1827_8_a.webp", "alt": "8 Soles 1827, Potosí"}),
     ("potosi", "El siglo de Potosí",
      "Bolívar vestido de civil, la cabeza descubierta y el árbol abierto estilo Potosí. En esta época aparecen el cuartillo tipo llamita de 1852 y el sol de Oruro de 1849.",
      {"img": "img/home/sol_a.webp", "alt": "8 Soles 1841, Potosí"}),
