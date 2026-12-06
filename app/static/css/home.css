@@ -308,6 +308,7 @@ body.page-home { background: #2b3039; }
   .cm .epoch .facts { margin-top: 12px; padding-top: 10px; }
   .cm .epoch .facts b { font-size: 22px; }
   .cm .epoch .yrs { font-size: 90px; bottom: -18px; }
+  .cm .epochs-track { padding-right: 8vw; }
   .cm .epochs-head { justify-content: center; text-align: center; }
   .cm .epochs-head .eyebrow { justify-content: center; }
   .cm .epoch { text-align: center; justify-items: center; }

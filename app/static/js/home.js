@@ -290,9 +290,9 @@
     const measure = () => {
       total = epochsEl.offsetHeight - innerHeight;
       maxX = etrack.scrollWidth - etrack.parentElement.clientWidth;
-      geo = ecards.map(c => c.offsetLeft - etrack.offsetLeft + c.offsetWidth / 2);
-      const b0 = ecards[0].getBoundingClientRect();
-      base = b0.left + b0.width / 2 - curX - geo[0];
+      // Centros reales de cada tarjeta sin el desplazamiento actual de la pista.
+      geo = ecards.map(c => { const b = c.getBoundingClientRect(); return b.left + b.width / 2 - curX; });
+      base = 0;
       eTop = 0; for (let el = epochsEl; el; el = el.offsetParent) eTop += el.offsetTop;
     };
     let lastBest = -1;
