@@ -56,23 +56,23 @@
 
   // Moneda de una serie con las dos caras: se levanta y se da vuelta en 3D,
   // sola cada tanto o al hacer click (mismo giro que la prensa del inicio).
-  const sflip = document.getElementById('sflip');
-  if (sflip) {
+  const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Prepara una moneda .sflip: canto en capas y una función que la da vuelta.
+  const flipper = (el, onDone) => {
     const N = 16;
     for (let i = 0; i < N; i++) {
       const e = document.createElement('span'); e.className = 'edge';
       e.style.transform = `translateZ(calc(var(--thick) * ${(i / (N - 1) * .94 - .47).toFixed(3)}))`;
-      sflip.prepend(e);
+      el.prepend(e);
     }
-    const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let ang = 0, busy = false, timer = null;
-    const turn = () => {
-      if (busy) return; busy = true; clearTimeout(timer);
+    let ang = 0, busy = false;
+    return () => {
+      if (busy) return; busy = true;
       const from = ang; ang += 180;
       const y = (d) => `rotateY(${from + d}deg)`;
-      const done = () => { sflip.style.transform = `rotateY(${ang % 360}deg)`; ang %= 360; busy = false; timer = setTimeout(auto, 4200); };
+      const done = () => { ang %= 360; el.style.transform = `rotateY(${ang}deg)`; busy = false; onDone && onDone(); };
       if (!motion) { done(); return; }
-      sflip.animate([
+      el.animate([
         { transform: `translate3d(0,0,0) rotateX(0deg) ${y(0)} rotateZ(0deg)` },
         { transform: `translate3d(0,-7%,60px) rotateX(14deg) ${y(70)} rotateZ(-4deg)`, offset: .3 },
         { transform: `translate3d(0,-8%,70px) rotateX(8deg) ${y(130)} rotateZ(3deg)`, offset: .52 },
@@ -81,9 +81,67 @@
         { transform: `translate3d(0,0,0) rotateX(0deg) ${y(180)} rotateZ(0deg)` }
       ], { duration: 2400, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done);
     };
+  };
+
+  // Moneda de una serie con las dos caras: se da vuelta sola cada tanto o al hacer click.
+  const sflip = document.getElementById('sflip');
+  if (sflip) {
+    let timer = null;
     const auto = () => { if (document.visibilityState === 'visible') turn(); else timer = setTimeout(auto, 4200); };
-    sflip.parentElement.addEventListener('click', turn);
+    const turn = flipper(sflip, () => { timer = setTimeout(auto, 4200); });
+    sflip.parentElement.addEventListener('click', () => { clearTimeout(timer); turn(); });
     if (motion) timer = setTimeout(auto, 2500);
+  }
+
+  // Carrusel de piezas destacadas: miniaturas, flechas, teclado y deslizar.
+  const car = document.getElementById('pzCar');
+  if (car) {
+    const track = car.querySelector('#pzTrack');
+    const slides = [...track.querySelectorAll('.pz-slide')];
+    const tabs = [...car.querySelectorAll('.pz-tab')];
+    const prev = car.querySelector('#pzPrev'), next = car.querySelector('#pzNext');
+    let cur = -1;
+    slides.forEach((sl) => {
+      const turn = flipper(sl.querySelector('.sflip'));
+      sl.querySelector('.pz-coin').addEventListener('click', turn);
+    });
+    const mark = (i) => {
+      if (i === cur) return; cur = i;
+      slides.forEach((sl, k) => { sl.classList.toggle('on', k === i); sl.toggleAttribute('inert', k !== i); });
+      tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); });
+      const bar = tabs[i].parentElement;
+      bar.scrollTo({ left: tabs[i].offsetLeft - bar.offsetLeft - (bar.clientWidth - tabs[i].offsetWidth) / 2, behavior: motion ? 'smooth' : 'auto' });
+      car.querySelector('#pzNum').textContent = String(i + 1).padStart(2, '0');
+      car.querySelector('#pzBar').style.width = `${((i + 1) / slides.length) * 100}%`;
+      prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+    };
+    const go = (i) => {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: motion ? 'smooth' : 'auto' });
+      mark(i);
+    };
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => mark(Math.round(track.scrollLeft / track.clientWidth)));
+    }, { passive: true });
+    tabs.forEach((t, k) => t.addEventListener('click', () => go(k)));
+    prev.addEventListener('click', () => go(cur - 1));
+    next.addEventListener('click', () => go(cur + 1));
+    car.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    });
+    // arrastrar con el mouse
+    let dx = null, sx = 0;
+    track.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.target.closest('button')) { dx = e.clientX; sx = track.scrollLeft; track.style.scrollSnapType = 'none'; } });
+    window.addEventListener('pointermove', (e) => { if (dx !== null) track.scrollLeft = sx - (e.clientX - dx); });
+    window.addEventListener('pointerup', (e) => {
+      if (dx === null) return;
+      const d = e.clientX - dx; dx = null; track.style.scrollSnapType = '';
+      go(Math.abs(d) > 60 ? cur + (d < 0 ? 1 : -1) : cur);
+    });
+    mark(0);
   }
 
   // Glosario: filtra y resalta lo buscado.

@@ -14,10 +14,12 @@ PIEZAS = [
         "titulo": "Guerra contra el Hambre",
         "bajada": "La única moneda boliviana del programa mundial de la FAO.",
         "texto": [
-            "Se acuñaron apenas 25.000 ejemplares en Stuttgart, con grabados de Wolfgang Theodore Döehm.",
-            "Unas 10.000 fueron a los paneles oficiales de la FAO; el resto nunca llegó a circular en los mercados bolivianos.",
+            "La moneda \"Guerra contra el Hambre\" de 1 Peso Boliviano (emitida en 1968 bajo el programa de la FAO) es extremadamente escasa debido principalmente a su bajísima tirada de producción y a su distribución limitada, lo que la convierte en una de las piezas más codiciadas de la numismática contemporánea en Bolivia.",
+            "A diferencia de las monedas comunes de circulación masiva de esa época, la moneda de la FAO de 1968 solo se acuñaron 25,000 ejemplares con los grabados del eximio talla Wolfgang Theodore Döehm en la ceca de Stuttgart, Alemania.",
+            "De ese total, unas 10,000 piezas fueron destinadas exclusivamente a los álbumes internacionales y paneles monetarios oficiales de la FAO (FAO Money Panels), quedando solo una fracción muy pequeña (unas 15,000) para distribución en Bolivia. Estas piezas nunca llegaron a circular de mano en mano en los mercados bolivianos.",
+            "Esta fue la única ocasión en la que Bolivia acuñó una moneda específica integrándose activamente a este programa global de la Food and Agriculture Organization.",
         ],
-        "fuente": "Círculo Numismático Cochabamba",
+        "fuente": "Autor: Círculo Numismático Cochabamba",
     },
     {
         "slug": "cincuenta-1937",
@@ -26,10 +28,12 @@ PIEZAS = [
         "titulo": "Una joya Art Déco",
         "bajada": "Considerada una de las monedas mejor diseñadas del país.",
         "texto": [
-            "El anverso reúne el Cerro Rico, una alpaca, una palmera y un sol con rostro; el reverso, una mano que empuña una antorcha.",
-            "La grabó Richard Placht, director del grabado de la Ceca de Viena desde 1916.",
+            "Acuñada en 1937, en el ocaso del Art Déco (1920–1939), es considerada una de las monedas mejor diseñadas de Bolivia: figura en el top 10 de la numismática boliviana y entre las grandes monedas Art Déco del mundo.",
+            "El anverso muestra REPÚBLICA DE BOLIVIA en letras cilíndricas, rectas y triangulares, nueve estrellas y, dentro de un ribete de puntos, el Cerro Rico, una capilla, una alpaca, una espiga de trigo, una palmera y un sol con rostro humano.",
+            "El reverso alude a los gobiernos socialistas de David Toro y Germán Busch: una mano empuña una antorcha entre tenazas, rodeada por CINCUENTA CENTAVOS. Ambas caras están en altorrelieve, y sus letras P, A y C son idénticas a las que usaría Pac-Man en 1980.",
+            "Su grabador fue Richard Placht, alemán de los Sudetes nacido en Bohemia, formado en Gablonz, Praga y Viena, y director del grabado de la Ceca de Viena desde 1916.",
         ],
-        "fuente": "William Camacho Mendoza – Token King",
+        "fuente": "Autor: William Camacho Mendoza – Token King",
     },
     {
         "slug": "veinte-1907",
@@ -38,10 +42,12 @@ PIEZAS = [
         "titulo": "Los 20 centavos de 1907",
         "bajada": "De 41.905 acuñadas, sobrevive poco más de una decena.",
         "texto": [
-            "Su tirada fue un misterio hasta la investigación de Brian R. Stickney sobre la plata boliviana de 1870 a 1909.",
+            "Una de las grandes rarezas de la numismática boliviana: de las 41.905 monedas de 20 centavos acuñadas en Potosí en 1907, solo sobrevive poco más de una decena.",
+            "Durante años su tirada fue un misterio, hasta que la investigación de Brian R. Stickney (Bolivian Silver Coinage 1870–1909) la reveló. El catálogo Monedas de Bolivia 1825 – actualidad, de Tito Ronald Medrano Araúz, será el primero en publicarla.",
+            "Este ejemplar, en un estado de conservación excepcional, muestra además un repinte en el reverso. Pocos monetarios en Bolivia incluyen esta pieza, y cuando aparece una a la venta alcanza precios muy elevados.",
             "Plata · 4,6 g · 24 mm · canto estriado · giro moneda.",
         ],
-        "fuente": "Círculo Numismático Cochabamba · Brian R. Stickney",
+        "fuente": "Colección: Círculo Numismático Cochabamba · Fuente: Brian R. Stickney",
     },
     {
         "slug": "soles-1827",
@@ -50,10 +56,13 @@ PIEZAS = [
         "titulo": "La primera moneda con Bolívar",
         "bajada": "La primera del mundo con su efigie y de las primeras propiamente bolivianas.",
         "texto": [
-            "Venezuela recién pondría a Bolívar en una moneda en 1873. Sucre pidió cambiar el manto real por el uniforme y recoger el laurel con un lazo.",
-            "Plata · 27 g · canto con la leyenda AYACUCHO SUCRE 1824. Salió a circular en febrero de 1827.",
+            "El 8 soles de 1827 es la primera moneda del mundo con la efigie de Simón Bolívar. Venezuela, su patria, recién lo pondría en una moneda en 1873, casi medio siglo después. También es una de las primeras monedas propiamente bolivianas: hasta entonces Potosí seguía acuñando reales con el busto de Fernando VII.",
+            "La ley del 20 de noviembre de 1826 ordenó acuñar desde enero de 1827 con el busto del Libertador a la heroica. Como no existía un retrato oficial, Sucre pidió cambiar el manto real por el uniforme militar, con corona de laurel recogida por un pequeño lazo y el nombre BOLÍVAR integrado al pie del busto.",
+            "El Talla Mayor Pedro Venavides y sus ayudantes terminaron los punzones y matrices el 19 de diciembre de 1826. Antes había grabado ensayos de 8 y 4 soles con un busto imaginario que no fueron aprobados.",
+            "Anverso: LIBRE POR LA CONSTITUCION. Reverso: el árbol de la libertad entre dos llamas, REPUBLICA BOLIVIANA y estrellas que representan a los departamentos. En el canto, la leyenda AYACUCHO SUCRE 1824, grabada en hueco para que se leyera mejor con el uso.",
+            "Plata de 10 dineros 20 granos · 27 g. Las primeras piezas salieron a circular en febrero de 1827.",
         ],
-        "fuente": "Víctor Torrealba · Arnaldo Cunietti-Ferrando",
+        "fuente": "Fuentes: Víctor Torrealba, Monedas de Venezuela · Arnaldo Cunietti-Ferrando, La Casa de la Moneda de Potosí durante las Guerras de la Independencia (2016)",
     },
     {
         "slug": "reales-1825",
@@ -62,10 +71,12 @@ PIEZAS = [
         "titulo": "Una república con cara de rey",
         "bajada": "Las primeras monedas de la república llevaban el busto de Fernando VII.",
         "texto": [
-            "La ley de 1825 que creaba los soles no llegó a cumplirse: la guerra había dejado a la Casa de Moneda sin quien abriera cuños nuevos.",
-            "Potosí siguió acuñando con el rey de España y el año 1825 inmovilizado hasta comienzos de 1827.",
+            "La ley del 17 de agosto de 1825 creó los soles con el Cerro de Potosí, un sol naciente, el árbol de la libertad y dos alpacas. Nunca llegó a cumplirse: la guerra había vaciado la Casa de Moneda de funcionarios con experiencia y no había quien abriera cuños nuevos.",
+            "En enero de 1826 el prefecto Pérez de Urdininea informó a Sucre que no se había cambiado el sello ni el año. Así, Potosí siguió acuñando con el busto de Fernando VII y la fecha 1825 inmovilizada: las primeras monedas de la república llevaban la cara del rey de España.",
+            "Una ley de julio de 1826 quiso poner a Bolívar en el oro y a Sucre en la plata. Sucre se negó a aparecer en las monedas, y recién el 20 de noviembre se aprobó la ley que puso a Bolívar en todas las piezas desde 1827.",
+            "Las monedas menores siguieron saliendo con Fernando VII y 1825 hasta mediados de enero de 1827, cuando por fin estuvieron listos sus cuños republicanos.",
         ],
-        "fuente": "Arnaldo Cunietti-Ferrando",
+        "fuente": "Fuente: Arnaldo Cunietti-Ferrando, La Casa de la Moneda de Potosí durante las Guerras de la Independencia (2016)",
     },
 ]
 
