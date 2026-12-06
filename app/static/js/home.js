@@ -52,7 +52,8 @@
         "Durante años su tirada fue un misterio, hasta que la investigación de Brian R. Stickney (Bolivian Silver Coinage 1870–1909) la reveló. El catálogo Monedas de Bolivia 1825 – actualidad, de Tito Ronald Medrano Araúz, será el primero en publicarla.",
         "Este ejemplar, en un estado de conservación excepcional, muestra además un repinte en el reverso. Pocos monetarios en Bolivia incluyen esta pieza, y cuando aparece una a la venta alcanza precios muy elevados.",
         "Plata · 4,6 g · 24 mm · canto estriado · giro moneda."
-      ] }
+      ] },
+    { img: 'soles1827_8_b', back: 'soles1827_8_a', alt: '8 Soles 1827, anverso con el busto de Bolívar', altBack: '8 Soles 1827, reverso con el árbol y las llamas', den: '8 Soles', year: '1827', mint: 'Potosí', note: 'Primer sol' }
   ];
   const die = $('#die'), blank = $('#blank'), img = $('#coinImg'), back = $('#coinBack'), flash = $('#flash'), ring = $('#ring');
   const mover = $('#mover'), flip = $('#flip'), shine = $('#press .shine'), shadow = $('#press .anvil');
