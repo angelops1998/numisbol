@@ -398,7 +398,8 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
   var busy = false, y0 = null, x0 = 0, handled = false, onStage = false;
-  function pressTop() { return Math.max(0, Math.round(press.getBoundingClientRect().top + window.scrollY - 76)); }
+  function docTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
+  function pressTop() { return Math.max(0, docTop(press) - 76); }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function animateTo(target) {
     var from = window.scrollY, dist = target - from;
@@ -424,7 +425,7 @@
     if (busy || handled) { if (e.cancelable) e.preventDefault(); return; }
     var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0, y = window.scrollY, pt = pressTop();
     if (Math.abs(dy) < 4 || Math.abs(dy) < Math.abs(dx) || onStage) return;
-    if (dy < 0 && y < pt - 8) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(pt); }
+    if (dy < 0 && y < pt - 60) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(pt); }
     else if (dy > 0 && y > 8 && y <= pt + 24) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(0); }
   }, { passive: false });
 })();
