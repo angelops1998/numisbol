@@ -105,7 +105,7 @@ body.page-home { background: #2b3039; }
 @media (max-width: 640px) {
   .cm .cm-hero .wrap > div:first-child { text-align: center; align-items: center; }
   .cm .cm-hero .lede { margin-inline: auto; }
-  .cm .cm-hero .ctas { flex-direction: column; align-items: stretch; max-width: 320px; margin-inline: auto; }
+  .cm .cm-hero .ctas { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; margin-inline: auto; }
   .cm .cm-hero .ctas .cm-btn { justify-content: center; text-align: center; }
 }
 /* Prensa de volante */
