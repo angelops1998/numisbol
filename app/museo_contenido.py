@@ -43,6 +43,30 @@ PIEZAS = [
         ],
         "fuente": "Círculo Numismático Cochabamba · Brian R. Stickney",
     },
+    {
+        "slug": "soles-1827",
+        "a": "img/home/soles1827_8_b.webp", "r": "img/home/soles1827_8_a.webp",
+        "den": "8 Soles", "anio": "1827", "ceca": "Potosí",
+        "titulo": "La primera moneda con Bolívar",
+        "bajada": "La primera del mundo con su efigie y de las primeras propiamente bolivianas.",
+        "texto": [
+            "Venezuela recién pondría a Bolívar en una moneda en 1873. Sucre pidió cambiar el manto real por el uniforme y recoger el laurel con un lazo.",
+            "Plata · 27 g · canto con la leyenda AYACUCHO SUCRE 1824. Salió a circular en febrero de 1827.",
+        ],
+        "fuente": "Víctor Torrealba · Arnaldo Cunietti-Ferrando",
+    },
+    {
+        "slug": "reales-1825",
+        "a": "img/home/reales1825_a.webp", "r": "img/home/reales1825_r.webp",
+        "den": "8 Reales", "anio": "1825", "ceca": "Potosí",
+        "titulo": "Una república con cara de rey",
+        "bajada": "Las primeras monedas de la república llevaban el busto de Fernando VII.",
+        "texto": [
+            "La ley de 1825 que creaba los soles no llegó a cumplirse: la guerra había dejado a la Casa de Moneda sin quien abriera cuños nuevos.",
+            "Potosí siguió acuñando con el rey de España y el año 1825 inmovilizado hasta comienzos de 1827.",
+        ],
+        "fuente": "Arnaldo Cunietti-Ferrando",
+    },
 ]
 
 # Escala de rareza que usa el catálogo (va en la nota de cada variante).
