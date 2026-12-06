@@ -400,14 +400,16 @@
   var root = document.documentElement;
   var busy = false, y0 = null, x0 = 0, handled = false, onStage = false;
   function docTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
+  /* cada parada: [scroll destino, borde superior real del bloque] */
   function stops() {
-    var s = [0, Math.max(0, docTop(press) - 76)];
-    if (ticker) s.push(Math.max(0, docTop(ticker) - 66));
+    var s = [[0, 0]];
+    function add(el, off) { if (el) { var t = docTop(el); s.push([Math.max(0, t - off), t]); } }
+    add(press, 76);
+    add(ticker, 66);
     var ev = ticker && ticker.nextElementSibling && ticker.nextElementSibling.nextElementSibling;
-    if (ev && ev.tagName === 'SECTION') s.push(Math.max(0, docTop(ev) - 90));
-    var cat = document.getElementById('catalogo');
-    if (cat) s.push(Math.max(0, docTop(cat)));
-    return s.sort(function (a, b) { return a - b; });
+    if (ev && ev.tagName === 'SECTION') add(ev, 90);
+    add(document.getElementById('catalogo'), 0);
+    return s.sort(function (a, b) { return a[0] - b[0]; });
   }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function animateTo(target) {
@@ -436,9 +438,14 @@
     if (Math.abs(dy) < 4 || Math.abs(dy) < Math.abs(dx) || onStage) return;
     var st = stops(), target = null, i;
     if (dy < 0) {                                  // scroll hacia abajo: siguiente parada cercana
-      for (i = 0; i < st.length; i++) if (st[i] > y + 60) { if (st[i] - y < innerHeight * 1.1) target = st[i]; break; }
+      // solo salta si el bloque siguiente ya asoma en pantalla: así no se saltea contenido del bloque actual
+      for (i = 0; i < st.length; i++) if (st[i][0] > y + 60) { if (st[i][1] - y <= innerHeight + 48) target = st[i][0]; break; }
     } else {                                       // scroll hacia arriba: parada anterior si estamos justo en una
-      for (i = st.length - 1; i > 0; i--) if (y <= st[i] + 24 && y > st[i - 1] + 8) { target = st[i - 1]; break; }
+      for (i = st.length - 1; i > 0; i--) if (y <= st[i][0] + 24 && y > st[i - 1][0] + 8) {
+        // al subir, si el bloque anterior es más alto que la pantalla, ir a su final y no a su inicio
+        target = st[i][1] - st[i - 1][0] > innerHeight + 48 ? st[i][1] - innerHeight : st[i - 1][0];
+        break;
+      }
     }
     if (target !== null) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(target); }
   }, { passive: false });
