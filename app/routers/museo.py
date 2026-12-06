@@ -148,9 +148,12 @@ async def museo_serie(serie_id: int, request: Request, db: Session = Depends(get
         raise HTTPException(404)
     s = series[idx]
     variantes = [{"v": v, "r": rareza(v.nota), "nota": sin_rareza(v.nota) if rareza(v.nota) else (v.nota or "")} for v in s.variantes]
+    top = min((x["r"] for x in variantes if x["r"]), key=_NIVEL.get, default=None)
+    dificiles = [" · ".join(p for p in (str(x["v"].anio or ""), (x["v"].ensayador or "").split(" — ")[0].strip()) if p)
+                 for x in variantes if top and x["r"] == top]
     cols = {k: any(getattr(v, k) for v in s.variantes) for k in ("ensayador", "ceca", "mintage")}
     return templates.TemplateResponse(request, "museo/serie.html", _ctx(
-        request, db, serie=s, ficha=fichas[idx], variantes=variantes, cols=cols,
+        request, db, serie=s, ficha=fichas[idx], variantes=variantes, cols=cols, dificiles=dificiles,
         prev=fichas[idx - 1] if idx > 0 else None,
         next=fichas[idx + 1] if idx + 1 < len(fichas) else None,
     ))

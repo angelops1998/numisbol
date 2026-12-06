@@ -265,6 +265,7 @@ body.page-museo { background: #16171b; }
 .mu .serie-facts { display: flex; flex-wrap: wrap; align-items: end; gap: 24px 40px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
 .mu .serie-facts div { display: grid; gap: 8px; justify-items: start; }
 .mu .serie-facts b { font: 600 42px/1 var(--f-serif); }
+.mu .serie-facts b.dif { font-size: 24px; line-height: 1.15; }
 .mu .serie-facts span:not(.rar) { font: 500 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 
 .mu .franja { display: flex; gap: 3px; height: 12px; margin-bottom: 28px; }

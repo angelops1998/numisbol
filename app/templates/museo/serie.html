@@ -27,7 +27,7 @@
       {% endif %}
       <div class="serie-facts reveal" style="--d:220ms">
         <div><b>{{ ficha.n }}</b><span>variante{{ '' if ficha.n == 1 else 's' }}</span></div>
-        {% if ficha.top %}<div><span class="lbl">La más difícil</span>{{ rar(ficha.top, rarezas) }}</div>{% endif %}
+        {% if dificiles %}<div><span class="lbl">La más difícil de conseguir</span><b class="dif">{{ dificiles|join(' · ') if dificiles|length > 1 else dificiles[0] }}</b></div>{% endif %}
       </div>
     </div>
   </div>
