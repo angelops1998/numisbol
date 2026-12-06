@@ -83,7 +83,8 @@ body.page-home { background: #2b3039; }
 .cm .cm-hero { padding-block: var(--s5) var(--s6); position: relative; min-height: calc(100vh - 152px); min-height: calc(100svh - 152px); display: flex; align-items: center; }
 .cm .cm-hero > .wrap { width: 100%; }
 .cm .cm-hero .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s7); align-items: center; }
-.cm .cm-hero h1 { font-size: clamp(30px, min(4.1vw, 6.2vh), 58px); line-height: .95; margin-block: var(--s4); }
+.cm .cm-hero .wrap > div:first-child { container-type: inline-size; }
+.cm .cm-hero h1 { font-size: clamp(24px, min(7.6cqi, 6.2vh), 58px); line-height: .95; margin-block: var(--s4); }
 .cm .line { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
 .cm .line > span { display: inline-block; }
 .cm.anim .line > span { animation: lineUp 900ms var(--ease-out) both; animation-delay: calc(150ms + var(--i) * 90ms); }
