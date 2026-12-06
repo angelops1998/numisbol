@@ -295,11 +295,11 @@
       eTop = 0; for (let el = epochsEl; el; el = el.offsetParent) eTop += el.offsetTop;
     };
     let lastBest = -1;
+    // Pausa al inicio y al final: el bloque queda quieto un rato antes de girar.
+    const HOLD = 0.12;
     const epochFx = () => {
       if (!pinned) return;
       const top = eTop - scrollY;
-      // Pausa al inicio y al final: el bloque queda quieto un rato antes de girar.
-      const HOLD = 0.12;
       const p = Math.max(0, Math.min(1, (-top / total - HOLD) / (1 - 2 * HOLD)));
       if (top > innerHeight || top < -total - innerHeight) return;
       const x = -p * maxX;
@@ -316,6 +316,15 @@
         if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
       });
       if (best !== lastBest) { rbtns.forEach((b, i) => b.classList.toggle('on', i === best)); lastBest = best; }
+    };
+    // Paradas por moneda para el swipe del móvil: cada una deja la tarjeta centrada.
+    window.__epochStops = () => {
+      measure();
+      const mid = innerWidth / 2;
+      return ecards.slice(1).map((c, j) => {
+        const p = Math.max(0, Math.min(1, (base + geo[j + 1] - mid) / maxX));
+        return Math.round(eTop + (HOLD + (1 - 2 * HOLD) * p) * total);
+      });
     };
     rbtns.forEach((b, i) => b.addEventListener('click', () => {
       if (!pinned) { ecards[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); return; }
@@ -431,6 +440,7 @@
     var ev = ticker && ticker.nextElementSibling && ticker.nextElementSibling.nextElementSibling;
     if (ev && ev.tagName === 'SECTION') add(ev, 90);
     add(document.getElementById('catalogo'), 0);
+    if (window.__epochStops) window.__epochStops().forEach(function (t) { s.push([t, t]); });
     return s.sort(function (a, b) { return a[0] - b[0]; });
   }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }

@@ -308,6 +308,12 @@ body.page-home { background: #2b3039; }
   .cm .epoch .facts { margin-top: 12px; padding-top: 10px; }
   .cm .epoch .facts b { font-size: 22px; }
   .cm .epoch .yrs { font-size: 90px; bottom: -18px; }
+  .cm .epochs-head { justify-content: center; text-align: center; }
+  .cm .epochs-head .eyebrow { justify-content: center; }
+  .cm .epoch { text-align: center; justify-items: center; }
+  .cm .epoch .medal { justify-self: center; }
+  .cm .epoch p { margin-inline: auto; }
+  .cm .epoch .facts { justify-content: center; width: 100%; }
 }
 @media (max-width: 760px) and (max-height: 700px) {
   .cm .epoch p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
