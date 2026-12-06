@@ -93,55 +93,81 @@
     if (motion) timer = setTimeout(auto, 2500);
   }
 
-  // Carrusel de piezas destacadas: miniaturas, flechas, teclado y deslizar.
+  // Carrusel de piezas destacadas: avanza solo (pausa al pasar el mouse o leer),
+  // con miniaturas, flechas, teclado y deslizar.
   const car = document.getElementById('pzCar');
   if (car) {
+    const DUR = 14000;
     const track = car.querySelector('#pzTrack');
     const slides = [...track.querySelectorAll('.pz-slide')];
     const tabs = [...car.querySelectorAll('.pz-tab')];
-    const prev = car.querySelector('#pzPrev'), next = car.querySelector('#pzNext');
-    let cur = -1;
-    slides.forEach((sl) => {
+    const bar = car.querySelector('#pzBar'), play = car.querySelector('#pzPlay');
+    const turns = slides.map((sl) => {
       const turn = flipper(sl.querySelector('.sflip'));
-      sl.querySelector('.pz-coin').addEventListener('click', turn);
+      sl.querySelector('.pz-coin').addEventListener('click', () => { hold(); turn(); });
+      return turn;
     });
+    let cur = -1, t = 0, flipped = false, stopped = !motion, hovering = false, visible = false, holdUntil = 0, last = 0;
     const mark = (i) => {
-      if (i === cur) return; cur = i;
+      if (i === cur) return; cur = i; t = 0; flipped = false;
       slides.forEach((sl, k) => { sl.classList.toggle('on', k === i); sl.toggleAttribute('inert', k !== i); });
-      tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); });
-      const bar = tabs[i].parentElement;
-      bar.scrollTo({ left: tabs[i].offsetLeft - bar.offsetLeft - (bar.clientWidth - tabs[i].offsetWidth) / 2, behavior: motion ? 'smooth' : 'auto' });
+      slides[i].querySelector('.pz-copy').scrollTop = 0;
+      tabs.forEach((tb, k) => { tb.classList.toggle('on', k === i); tb.setAttribute('aria-selected', k === i); });
+      const row = tabs[i].parentElement;
+      row.scrollTo({ left: tabs[i].offsetLeft - row.offsetLeft - (row.clientWidth - tabs[i].offsetWidth) / 2, behavior: motion ? 'smooth' : 'auto' });
       car.querySelector('#pzNum').textContent = String(i + 1).padStart(2, '0');
-      car.querySelector('#pzBar').style.width = `${((i + 1) / slides.length) * 100}%`;
-      prev.disabled = i === 0; next.disabled = i === slides.length - 1;
     };
     const go = (i) => {
-      i = Math.max(0, Math.min(slides.length - 1, i));
+      i = (i + slides.length) % slides.length;
       track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: motion ? 'smooth' : 'auto' });
       mark(i);
+    };
+    const hold = () => { holdUntil = performance.now() + 10000; };
+    const setPlay = () => {
+      play.textContent = stopped ? '▶' : '❚❚';
+      play.setAttribute('aria-label', stopped ? 'Reproducir' : 'Pausar');
+      play.setAttribute('aria-pressed', stopped);
+    };
+    const tick = (now) => {
+      const dt = last ? Math.min(now - last, 100) : 0; last = now;
+      const paused = stopped || hovering || !visible || document.visibilityState !== 'visible' || now < holdUntil;
+      if (!paused) {
+        t += dt;
+        if (!flipped && t > DUR * .4) { flipped = true; turns[cur](); }
+        if (t >= DUR) go(cur + 1);
+      }
+      bar.style.width = `${Math.min(t / DUR, 1) * 100}%`;
+      requestAnimationFrame(tick);
     };
     let raf = 0;
     track.addEventListener('scroll', () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => mark(Math.round(track.scrollLeft / track.clientWidth)));
     }, { passive: true });
-    tabs.forEach((t, k) => t.addEventListener('click', () => go(k)));
-    prev.addEventListener('click', () => go(cur - 1));
-    next.addEventListener('click', () => go(cur + 1));
+    tabs.forEach((tb, k) => tb.addEventListener('click', () => { go(k); }));
+    car.querySelector('#pzPrev').addEventListener('click', () => go(cur - 1));
+    car.querySelector('#pzNext').addEventListener('click', () => go(cur + 1));
+    play.addEventListener('click', () => { stopped = !stopped; holdUntil = 0; setPlay(); });
     car.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
     });
+    track.addEventListener('mouseenter', () => { hovering = true; });
+    track.addEventListener('mouseleave', () => { hovering = false; });
+    track.addEventListener('touchstart', hold, { passive: true });
+    slides.forEach((sl) => sl.querySelector('.pz-copy').addEventListener('wheel', hold, { passive: true }));
+    new IntersectionObserver(([e]) => { visible = e.intersectionRatio > .5; }, { threshold: [0, .5, 1] }).observe(track);
     // arrastrar con el mouse
     let dx = null, sx = 0;
-    track.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.target.closest('button')) { dx = e.clientX; sx = track.scrollLeft; track.style.scrollSnapType = 'none'; } });
+    track.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.target.closest('button, .pz-copy')) { dx = e.clientX; sx = track.scrollLeft; track.style.scrollSnapType = 'none'; } });
     window.addEventListener('pointermove', (e) => { if (dx !== null) track.scrollLeft = sx - (e.clientX - dx); });
     window.addEventListener('pointerup', (e) => {
       if (dx === null) return;
       const d = e.clientX - dx; dx = null; track.style.scrollSnapType = '';
       go(Math.abs(d) > 60 ? cur + (d < 0 ? 1 : -1) : cur);
     });
-    mark(0);
+    mark(0); setPlay();
+    requestAnimationFrame(tick);
   }
 
   // Glosario: filtra y resalta lo buscado.

@@ -88,7 +88,8 @@
       <div class="pz-ctrl">
         <button type="button" class="pz-arrow" id="pzPrev" aria-label="Pieza anterior">←</button>
         <span class="pz-count"><b id="pzNum">01</b> / {{ '%02d' % piezas|length }}</span>
-        <span class="pz-bar" aria-hidden="true"><i id="pzBar" style="width: {{ 100 / piezas|length }}%"></i></span>
+        <span class="pz-bar" aria-hidden="true"><i id="pzBar"></i></span>
+        <button type="button" class="pz-arrow pz-play" id="pzPlay" aria-label="Pausar" aria-pressed="false">❚❚</button>
         <button type="button" class="pz-arrow" id="pzNext" aria-label="Pieza siguiente">→</button>
       </div>
     </div>
