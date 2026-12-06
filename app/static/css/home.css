@@ -433,3 +433,8 @@ body.page-home { background: #2b3039; }
 @media (prefers-reduced-motion: reduce) {
   .cm *, .cm *::before, .cm *::after { animation: none !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
 }
+/* Móvil: el scroll se acomoda solo al inicio de cada sección (proximity: no atrapa secciones largas; las de "capítulos" quedan libres porque se animan con el scroll) */
+@media (max-width: 760px) and (pointer: coarse) {
+  html:has(.cm) { scroll-snap-type: y proximity; scroll-padding-top: 64px; }
+  .cm .cm-hero, .cm section.section, .cm .closing, .footer { scroll-snap-align: start; }
+}
