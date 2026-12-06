@@ -403,6 +403,8 @@
   function stops() {
     var s = [0, Math.max(0, docTop(press) - 76)];
     if (ticker) s.push(Math.max(0, docTop(ticker) - 66));
+    var ev = ticker && ticker.nextElementSibling && ticker.nextElementSibling.nextElementSibling;
+    if (ev && ev.tagName === 'SECTION') s.push(Math.max(0, docTop(ev) - 90));
     return s;
   }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
