@@ -104,6 +104,11 @@ body.page-home { background: #2b3039; }
 }
 @media (max-width: 640px) {
   .cm .cm-hero .wrap > div:first-child { text-align: center; align-items: center; }
+  .cm .cm-hero h1 { margin-block: var(--s5); }
+  .cm .cm-hero .lede { font-size: 21px; line-height: 1.6; }
+  .cm .cm-hero .ctas { gap: var(--s4); margin-top: var(--s7); }
+  .cm .cm-hero .ctas .cm-btn { min-height: 60px; font-size: 17px; }
+  .cm .cm-hero .wrap > div:first-child { padding-bottom: 48px; }
   .cm .cm-hero .lede { margin-inline: auto; }
   .cm .cm-hero .ctas { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; margin-inline: auto; }
   .cm .cm-hero .ctas .cm-btn { justify-content: center; text-align: center; }
