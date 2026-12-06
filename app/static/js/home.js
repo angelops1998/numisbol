@@ -285,24 +285,35 @@
   if (etrack) {
     const ecards = [...etrack.children], rbtns = [...rail.children];
     const pinned = motion;
+    // Medidas cacheadas: leer rects en cada frame forzaba layout y daba tirones.
+    let total = 0, maxX = 0, base = 0, geo = [], eTop = 0;
+    const measure = () => {
+      total = epochsEl.offsetHeight - innerHeight;
+      maxX = etrack.scrollWidth - etrack.parentElement.clientWidth;
+      base = etrack.parentElement.getBoundingClientRect().left;
+      geo = ecards.map(c => c.offsetLeft + c.offsetWidth / 2);
+      eTop = 0; for (let el = epochsEl; el; el = el.offsetParent) eTop += el.offsetTop;
+    };
+    let lastBest = -1;
     const epochFx = () => {
       if (!pinned) return;
-      const r = epochsEl.getBoundingClientRect(), total = epochsEl.offsetHeight - innerHeight;
-      const p = Math.max(0, Math.min(1, -r.top / total));
-      const maxX = etrack.scrollWidth - etrack.parentElement.clientWidth;
-      etrack.style.transform = `translate3d(${(-p * maxX).toFixed(1)}px, 0, 0)`;
+      const top = eTop - scrollY;
+      const p = Math.max(0, Math.min(1, -top / total));
+      if (top > innerHeight || top < -total - innerHeight) return;
+      const x = -p * maxX;
+      etrack.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
       rail.style.setProperty('--p', p.toFixed(4));
       const mid = innerWidth / 2;
       let best = 0, bestD = Infinity;
       ecards.forEach((c, i) => {
-        const b = c.getBoundingClientRect(), d = (b.left + b.width / 2 - mid) / innerWidth, ad = Math.min(1, Math.abs(d));
+        const d = (base + x + geo[i] - mid) / innerWidth, ad = Math.min(1, Math.abs(d));
         c.style.setProperty('--es', (1 - ad * 0.08).toFixed(3));
         c.style.setProperty('--eo', (1 - ad * 0.45).toFixed(3));
         c.style.setProperty('--er', (d * 50).toFixed(1) + 'deg');
         c.style.setProperty('--ex', (d * -120).toFixed(1) + 'px');
         if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
       });
-      rbtns.forEach((b, i) => b.classList.toggle('on', i === best));
+      if (best !== lastBest) { rbtns.forEach((b, i) => b.classList.toggle('on', i === best)); lastBest = best; }
     };
     rbtns.forEach((b, i) => b.addEventListener('click', () => {
       if (!pinned) { ecards[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); return; }
@@ -311,7 +322,12 @@
       const p = Math.min(1, ecards[i].offsetLeft / maxX);
       scrollTo({ top: epochsEl.getBoundingClientRect().top + scrollY + p * total, behavior: 'smooth' });
     }));
-    if (pinned) { addEventListener('scroll', () => requestAnimationFrame(epochFx), { passive: true }); addEventListener('resize', epochFx); epochFx(); }
+    if (pinned) {
+      let ticking = false;
+      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; epochFx(); }); } }, { passive: true });
+      addEventListener('resize', () => { measure(); epochFx(); });
+      measure(); epochFx();
+    }
   }
 
   /* ── Pila de tarjetas ─────────────────────── */
@@ -326,7 +342,11 @@
       c.style.setProperty('--br', (1 - p * 0.25).toFixed(3));
     });
   }
-  if (motion) { addEventListener('scroll', () => requestAnimationFrame(stackFx), { passive: true }); stackFx(); }
+  if (motion) {
+    let ticking = false;
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; stackFx(); }); } }, { passive: true });
+    stackFx();
+  }
 
   /* ── Escala de rareza ─────────────────────── */
   const scale = $('#scale');

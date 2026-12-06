@@ -292,7 +292,9 @@ body.page-home { background: #2b3039; }
   .cm .epochs-sticky { gap: var(--s4); padding-top: 64px; }
   .cm .epochs-head p { display: none; }
   .cm .epoch { grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s5); width: 84vw; min-height: 0; }
-  .cm .epoch .medal { max-width: 150px; justify-self: start; }
+  .cm .epoch .medal { max-width: 150px; justify-self: start; filter: none; will-change: transform; }
+  .cm .epoch { will-change: transform, opacity; }
+  .cm .card { filter: none; }
   .cm .epoch .when { font-size: 30px; }
   .cm .rail button span { display: none; }
 }
