@@ -286,12 +286,13 @@
     const ecards = [...etrack.children], rbtns = [...rail.children];
     const pinned = motion;
     // Medidas cacheadas: leer rects en cada frame forzaba layout y daba tirones.
-    let total = 0, maxX = 0, base = 0, geo = [], eTop = 0;
+    let total = 0, maxX = 0, base = 0, geo = [], eTop = 0, curX = 0;
     const measure = () => {
       total = epochsEl.offsetHeight - innerHeight;
       maxX = etrack.scrollWidth - etrack.parentElement.clientWidth;
-      base = etrack.parentElement.getBoundingClientRect().left + etrack.offsetLeft - etrack.parentElement.offsetLeft;
       geo = ecards.map(c => c.offsetLeft - etrack.offsetLeft + c.offsetWidth / 2);
+      const b0 = ecards[0].getBoundingClientRect();
+      base = b0.left + b0.width / 2 - curX - geo[0];
       eTop = 0; for (let el = epochsEl; el; el = el.offsetParent) eTop += el.offsetTop;
     };
     let lastBest = -1;
@@ -302,7 +303,7 @@
       const top = eTop - scrollY;
       const p = Math.max(0, Math.min(1, (-top / total - HOLD) / (1 - 2 * HOLD)));
       if (top > innerHeight || top < -total - innerHeight) return;
-      const x = -p * maxX;
+      const x = -p * maxX; curX = x;
       etrack.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
       rail.style.setProperty('--p', p.toFixed(4));
       const mid = innerWidth / 2;
