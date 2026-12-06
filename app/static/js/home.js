@@ -390,25 +390,38 @@
   }
 })();
 
-/* Móvil: al bajar desde el primer pantallazo, la página va sola a la prensa (y vuelve al subir). */
+/* Móvil: un deslizamiento desde el hero lleva a la prensa (y viceversa) con animación propia, sin pelear con el impulso del dedo. */
 (function () {
   var mq = matchMedia('(max-width: 920px) and (pointer: coarse)');
   var press = document.getElementById('press');
-  var hero = document.querySelector('.cm-hero');
-  if (!press || !hero) return;
-  var lastY = window.scrollY, locked = false, startY = null;
+  if (!press) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+  var busy = false, y0 = null, handled = false;
   function pressTop() { return Math.max(0, Math.round(press.getBoundingClientRect().top + window.scrollY - 76)); }
-  function go(y) {
-    locked = true;
-    window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
-    setTimeout(function () { locked = false; lastY = window.scrollY; }, 900);
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function animateTo(target) {
+    var from = window.scrollY, dist = target - from;
+    if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, target); return; }
+    busy = true;
+    var prevSnap = root.style.scrollSnapType, prevBeh = root.style.scrollBehavior;
+    root.style.scrollSnapType = 'none'; root.style.scrollBehavior = 'auto';
+    var dur = Math.min(900, 520 + Math.abs(dist) * .25), t0 = performance.now();
+    (function step(now) {
+      var t = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, from + dist * ease(t));
+      if (t < 1) requestAnimationFrame(step);
+      else { root.style.scrollSnapType = prevSnap; root.style.scrollBehavior = prevBeh; setTimeout(function () { busy = false; }, 120); }
+    })(t0);
   }
-  window.addEventListener('scroll', function () {
-    if (!mq.matches || locked) { lastY = window.scrollY; return; }
-    var y = window.scrollY, d = y - lastY, pt = pressTop();
-    lastY = y;
-    if (d > 2 && y > 8 && y < pt - 40) go(pt);           // bajando desde el hero
-    else if (d < -2 && y > 40 && y < pt - 8) go(0);       // subiendo entre prensa y hero
+  document.addEventListener('touchstart', function (e) {
+    y0 = e.touches.length === 1 ? e.touches[0].clientY : null; handled = false;
   }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!mq.matches || y0 === null) return;
+    if (busy || handled) { if (e.cancelable) e.preventDefault(); return; }
+    var dy = e.touches[0].clientY - y0, y = window.scrollY, pt = pressTop();
+    if (dy < -28 && y < pt - 8) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(pt); }
+    else if (dy > 28 && y > 8 && y <= pt + 24) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(0); }
+  }, { passive: false });
 })();
