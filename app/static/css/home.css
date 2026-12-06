@@ -526,3 +526,16 @@ body.page-home { background: #2b3039; }
   .cm .counters-epocas li { flex-direction: column; align-items: flex-start; gap: 2px; border-radius: 14px; padding: 6px 12px; min-width: 0; }
   .cm .counters-epocas b { font-size: 12px; line-height: 1.2; }
 }
+
+/* Índice de herramientas: solo en móvil, completa la pantalla de "Para coleccionistas" */
+.cm .tools-index { display: none; }
+@media (max-width: 760px) {
+  .cm #herramientas .head { min-height: calc(100svh - 64px); align-content: center; margin-bottom: 0; padding-block: 16px; }
+  .cm .tools-index { display: grid; gap: 10px; list-style: none; margin: 8px 0 0; padding: 0; }
+  .cm .tools-index a { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(150deg, var(--panel-2), var(--panel)); color: var(--ink); text-decoration: none; }
+  .cm .tools-index b { font: 800 22px/1 var(--f-display); font-stretch: 125%; color: var(--gold); }
+  .cm .tools-index span { flex: 1; font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .cm .tools-index strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 2px; }
+  .cm .tools-index i { font-style: normal; color: var(--gold); }
+  .cm .card { scroll-margin-top: 80px; }
+}

@@ -443,6 +443,9 @@
     if (ev && ev.tagName === 'SECTION') add(ev, 90);
     add(document.getElementById('catalogo'), 0);
     if (window.__epochStops) window.__epochStops().forEach(function (t) { s.push([t, t]); });
+    var cat = document.getElementById('catalogo'), herr = document.querySelector('#herramientas .head');
+    // De la última moneda a "Para coleccionistas": el tramo entre ambos es solo la pausa del catálogo.
+    if (cat && herr) s.push([Math.max(0, docTop(herr) - 64), docTop(cat) + cat.offsetHeight - window.innerHeight]);
     return s.sort(function (a, b) { return a[0] - b[0]; });
   }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
