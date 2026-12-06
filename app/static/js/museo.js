@@ -79,7 +79,7 @@
         { transform: `translate3d(0,1.5%,0) rotateX(-6deg) ${y(188)} rotateZ(0deg)`, offset: .8 },
         { transform: `translate3d(0,-.6%,0) rotateX(2deg) ${y(177)} rotateZ(0deg)`, offset: .91 },
         { transform: `translate3d(0,0,0) rotateX(0deg) ${y(180)} rotateZ(0deg)` }
-      ], { duration: 1000, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done);
+      ], { duration: 2400, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done);
     };
   };
 
@@ -87,10 +87,10 @@
   const sflip = document.getElementById('sflip');
   if (sflip) {
     let timer = null;
-    const auto = () => { if (document.visibilityState === 'visible') turn(); else timer = setTimeout(auto, 4200); };
-    const turn = flipper(sflip, () => { timer = setTimeout(auto, 4200); });
+    const auto = () => { if (document.visibilityState === 'visible') turn(); else timer = setTimeout(auto, 2000); };
+    const turn = flipper(sflip, () => { timer = setTimeout(auto, 2000); });
     sflip.parentElement.addEventListener('click', () => { clearTimeout(timer); turn(); });
-    if (motion) timer = setTimeout(auto, 2500);
+    if (motion) timer = setTimeout(auto, 1200);
   }
 
   // Carrusel de piezas destacadas: miniaturas, flechas, teclado y deslizar.
