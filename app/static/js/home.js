@@ -431,6 +431,17 @@
     handled = false;
     onStage = !!(e.target.closest && e.target.closest('.stage, .coin-info, input, select, textarea'));
   }, { passive: true });
+  // al soltar el dedo bajando, si el bloque siguiente ya ocupa buena parte de la pantalla, terminar de llevarlo arriba
+  document.addEventListener('touchend', function (e) {
+    if (!mq.matches || y0 === null || handled || busy || onStage) return;
+    var dy = e.changedTouches[0].clientY - y0;
+    if (dy > -12) return;
+    var y = window.scrollY, st = stops();
+    for (var i = 0; i < st.length; i++) {
+      var rel = st[i][1] - y;
+      if (st[i][0] > y + 8 && rel > 0 && rel < innerHeight * 0.75) { animateTo(st[i][0]); break; }
+    }
+  }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!mq.matches || y0 === null) return;
     if (busy || handled) { if (e.cancelable) e.preventDefault(); return; }
