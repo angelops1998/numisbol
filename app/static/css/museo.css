@@ -234,8 +234,12 @@ body.page-museo { background: #16171b; }
 .mu .vit { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 28px 22px 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
   background: radial-gradient(260px 200px at 50% 0%, rgba(255,240,210,.08), transparent 70%), var(--panel); transition: border-color .3s, transform .4s var(--ease); }
 .mu .vit:hover { border-color: var(--gold-2); transform: translateY(-4px); }
-.mu .vit-coin { width: 132px; margin: 0 auto 16px; filter: drop-shadow(0 16px 18px rgba(0,0,0,.55)); transition: transform 2.4s cubic-bezier(.25,.6,.3,1); }
-.mu .vit:hover .vit-coin { transform: rotateY(360deg) scale(1.04); }
+.mu .vit-coin { display: block; position: relative; width: 132px; aspect-ratio: 1; margin: 0 auto 16px; perspective: 700px; --thick: 9px; filter: drop-shadow(0 16px 18px rgba(0,0,0,.55)); }
+.mu .vit-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.4s cubic-bezier(.45,0,.2,1); }
+.mu .vit-flip .face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(calc(var(--thick) / 2)); }
+.mu .vit-flip .face.r { transform: rotateY(180deg) translateZ(calc(var(--thick) / 2)); }
+@media (hover: hover) { .mu .vit:hover .vit-flip { transform: rotateY(180deg) rotateX(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .mu .vit-flip { transition: none; } }
 .mu .vit-when { font: 500 12px/1 var(--f-mono); color: var(--gold-2); letter-spacing: .08em; }
 .mu .vit h3 { font-size: 22px; line-height: 1.15; }
 .mu .vit-foot { margin-top: auto; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font: 400 12px/1 var(--f-mono); color: var(--faint); }
@@ -255,7 +259,7 @@ body.page-museo { background: #16171b; }
 .mu .sflip { position: absolute; inset: 0; transform-style: preserve-3d; }
 .mu .sflip .face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(calc(var(--thick) / 2)); }
 .mu .sflip .face.r { transform: rotateY(180deg) translateZ(calc(var(--thick) / 2)); }
-.mu .sflip .edge { position: absolute; inset: 1%; border-radius: 50%; pointer-events: none; background: linear-gradient(180deg, #c9ced4, #8e949c 40%, #5c6269 75%, #33373d); }
+.mu .sflip .edge, .mu .vit-flip .edge { position: absolute; inset: 1%; border-radius: 50%; pointer-events: none; background: linear-gradient(180deg, #c9ced4, #8e949c 40%, #5c6269 75%, #33373d); }
 .mu .serie-copy h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.02; margin: 16px 0 20px; }
 .mu .serie-desc { display: grid; gap: 12px; color: var(--muted); max-width: 62ch; }
 .mu .serie-facts { display: flex; flex-wrap: wrap; align-items: end; gap: 24px 40px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }

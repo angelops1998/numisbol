@@ -19,7 +19,11 @@
     <div class="vitrinas">
       {% for f in sala.series %}
       <a class="vit reveal" style="--d:{{ (loop.index0 % 3) * 70 }}ms" href="/museo/serie/{{ f.id }}">
-        <span class="vit-coin">{{ medalla(f.medalla, 's' ~ f.id) }}</span>
+        <span class="vit-coin"><span class="vit-flip">
+          {%- for i in range(10) %}<span class="edge" style="transform:translateZ(calc(var(--thick) * {{ '%.3f' % (i / 9 * 0.94 - 0.47) }}))"></span>{% endfor -%}
+          {% if f.reverso %}<img class="face a" src="{{ static_v(f.medalla) }}" alt="" loading="lazy" draggable="false"><img class="face r" src="{{ static_v(f.reverso) }}" alt="" loading="lazy" draggable="false">
+          {%- else %}<span class="face a">{{ medalla(f.medalla, 's' ~ f.id) }}</span><span class="face r">{{ medalla(f.medalla, 'b' ~ f.id) }}</span>{% endif -%}
+        </span></span>
         <span class="vit-when">{{ anios(f) }}</span>
         <h3>{{ f.nombre }}</h3>
         <span class="vit-foot">
