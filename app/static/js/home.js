@@ -397,7 +397,7 @@
   if (!press) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
-  var busy = false, y0 = null, handled = false;
+  var busy = false, y0 = null, x0 = 0, handled = false, onStage = false;
   function pressTop() { return Math.max(0, Math.round(press.getBoundingClientRect().top + window.scrollY - 76)); }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function animateTo(target) {
@@ -415,13 +415,16 @@
     })(t0);
   }
   document.addEventListener('touchstart', function (e) {
-    y0 = e.touches.length === 1 ? e.touches[0].clientY : null; handled = false;
+    if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } else y0 = null;
+    handled = false;
+    onStage = !!(e.target.closest && e.target.closest('.stage, .coin-info, button, a, input, select, textarea'));
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!mq.matches || y0 === null) return;
     if (busy || handled) { if (e.cancelable) e.preventDefault(); return; }
-    var dy = e.touches[0].clientY - y0, y = window.scrollY, pt = pressTop();
-    if (dy < -28 && y < pt - 8) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(pt); }
-    else if (dy > 28 && y > 8 && y <= pt + 24) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(0); }
+    var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0, y = window.scrollY, pt = pressTop();
+    if (Math.abs(dy) < 4 || Math.abs(dy) < Math.abs(dx) || onStage) return;
+    if (dy < 0 && y < pt - 8) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(pt); }
+    else if (dy > 0 && y > 8 && y <= pt + 24) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(0); }
   }, { passive: false });
 })();
