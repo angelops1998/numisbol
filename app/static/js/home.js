@@ -441,9 +441,10 @@
       // solo salta si el bloque siguiente ya asoma en pantalla: así no se saltea contenido del bloque actual
       for (i = 0; i < st.length; i++) if (st[i][0] > y + 60) { if (st[i][1] - y <= innerHeight + 48) target = st[i][0]; break; }
     } else {                                       // scroll hacia arriba: parada anterior si estamos justo en una
-      for (i = st.length - 1; i > 0; i--) if (y <= st[i][0] + 24 && y > st[i - 1][0] + 8) {
+      for (i = st.length - 1; i > 0; i--) if (Math.abs(y - st[i][0]) <= 24) {
         // al subir, si el bloque anterior es más alto que la pantalla, ir a su final y no a su inicio
         target = st[i][1] - st[i - 1][0] > innerHeight + 48 ? st[i][1] - innerHeight : st[i - 1][0];
+        if (target >= y - 8) target = null;   // ya estamos ahí: scroll libre
         break;
       }
     }
