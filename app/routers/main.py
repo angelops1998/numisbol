@@ -28,7 +28,7 @@ def _pg_estimate(db: Session, table: str) -> int:
 _EPOCAS = [
     ("reales", "Reales bolivianos",
      "La historia numismática boliviana empieza con monedas que todavía llevan el busto de Fernando VII y el escudo de España.",
-     {"medal": ["REALES", "1825", "FERNANDO VII"]}),
+     {"img": "img/home/reales1825_a.webp", "alt": "8 Reales 1825, Fernando VII"}),
     ("primeros", "Los primeros soles",
      "La primera Ley Monetaria de la República sale de la Asamblea Constituyente del 17 de agosto de 1825. En 1830 llegan las monedas febles, con el año y los ensayadores congelados: se siguieron acuñando hasta 1853.",
      {"medal": ["8 S", "1827", "REPUBLICA BOLIVIANA"]}),

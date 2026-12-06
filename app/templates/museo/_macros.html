@@ -1,5 +1,6 @@
 {# Medalla de plata dibujada para las series sin foto. m = [valor, año, leyenda] #}
 {% macro medalla(m, i) -%}
+{% if m is string %}<img class="medal" src="{{ static_v(m) }}" alt="" loading="lazy">{% else %}
 <svg class="medal" viewBox="0 0 200 200" aria-hidden="true">
   <defs>
     <radialGradient id="mg{{ i }}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6f7f9"/><stop offset=".55" stop-color="#b9c0ca"/><stop offset="1" stop-color="#666e7a"/></radialGradient>
@@ -12,7 +13,7 @@
   <text x="100" y="110" text-anchor="middle" font-family="Archivo, sans-serif" font-stretch="125%" font-size="{{ 24 if m[0]|length > 4 else 36 }}" font-weight="900" fill="#3e444e">{{ m[0] }}</text>
   <text x="100" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#4a515c">{{ m[1] }}</text>
   <text x="100" y="172" text-anchor="middle" font-size="11" fill="#5d6571">★ ★ ★</text>
-</svg>
+</svg>{% endif %}
 {%- endmacro %}
 
 {% macro rar(code, rarezas) -%}

@@ -56,7 +56,11 @@ def _anios(nombre: str) -> list[int]:
 
 
 def _medalla(nombre: str) -> list[str]:
-    """Texto para la medalla dibujada: ['8 S', '1827', 'REPUBLICA BOLIVIANA']."""
+    """Texto para la medalla dibujada: ['8 S', '1827', 'REPUBLICA BOLIVIANA'],
+    o la ruta de una foto si la serie ya la tiene."""
+    up = nombre.upper()
+    if up.startswith("REALES") and "1825" in up:
+        return "img/home/reales1825_a.webp"
     m = re.match(r"\s*(\d+(?:/\d+)?)\s+([A-ZÁÉÍÓÚ]+)", nombre.upper())
     den = f"{m.group(1)} {m.group(2)[:3] if m.group(2).startswith('CENT') else m.group(2)[0]}" if m else nombre.split()[0][:6]
     a = _anios(nombre)
