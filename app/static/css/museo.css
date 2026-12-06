@@ -152,8 +152,7 @@ body.page-museo { background: #16171b; }
 .mu .pz-count { font: 500 13px/1 var(--f-mono); color: var(--faint); letter-spacing: .1em; }
 .mu .pz-count b { color: var(--gold); font-weight: 500; }
 .mu .pz-bar { flex: 1; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.mu .pz-bar i { display: block; height: 100%; width: 0; background: var(--gold); }
-.mu .pz-play { font-size: 14px; }
+.mu .pz-bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .5s var(--ease); }
 @media (prefers-reduced-motion: reduce) { .mu .pz-slide .pz-copy > * { transition: none; } .mu .pz-track { scroll-behavior: auto; } }
 
 /* Salas */

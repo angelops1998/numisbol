@@ -93,29 +93,27 @@
     if (motion) timer = setTimeout(auto, 2500);
   }
 
-  // Carrusel de piezas destacadas: avanza solo (pausa al pasar el mouse o leer),
-  // con miniaturas, flechas, teclado y deslizar.
+  // Carrusel de piezas destacadas: miniaturas, flechas, teclado y deslizar.
   const car = document.getElementById('pzCar');
   if (car) {
-    const DUR = 14000;
     const track = car.querySelector('#pzTrack');
     const slides = [...track.querySelectorAll('.pz-slide')];
     const tabs = [...car.querySelectorAll('.pz-tab')];
-    const bar = car.querySelector('#pzBar'), play = car.querySelector('#pzPlay');
-    const turns = slides.map((sl) => {
+    const bar = car.querySelector('#pzBar');
+    slides.forEach((sl) => {
       const turn = flipper(sl.querySelector('.sflip'));
-      sl.querySelector('.pz-coin').addEventListener('click', () => { hold(); turn(); });
-      return turn;
+      sl.querySelector('.pz-coin').addEventListener('click', turn);
     });
-    let cur = -1, t = 0, flipped = false, stopped = !motion, hovering = false, visible = false, holdUntil = 0, last = 0;
+    let cur = -1;
     const mark = (i) => {
-      if (i === cur) return; cur = i; t = 0; flipped = false;
+      if (i === cur) return; cur = i;
       slides.forEach((sl, k) => { sl.classList.toggle('on', k === i); sl.toggleAttribute('inert', k !== i); });
       slides[i].querySelector('.pz-copy').scrollTop = 0;
       tabs.forEach((tb, k) => { tb.classList.toggle('on', k === i); tb.setAttribute('aria-selected', k === i); });
       const row = tabs[i].parentElement;
       row.scrollTo({ left: tabs[i].offsetLeft - row.offsetLeft - (row.clientWidth - tabs[i].offsetWidth) / 2, behavior: motion ? 'smooth' : 'auto' });
       car.querySelector('#pzNum').textContent = String(i + 1).padStart(2, '0');
+      bar.style.width = `${((i + 1) / slides.length) * 100}%`;
     };
     let auto = 0;  // mientras el carrusel se desliza por código, el scroll no cambia la pieza
     const go = (i) => {
@@ -123,23 +121,6 @@
       clearTimeout(auto); auto = setTimeout(() => { auto = 0; }, 900);
       track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: motion ? 'smooth' : 'auto' });
       mark(i);
-    };
-    const hold = () => { holdUntil = performance.now() + 10000; };
-    const setPlay = () => {
-      play.textContent = stopped ? '▶' : '❚❚';
-      play.setAttribute('aria-label', stopped ? 'Reproducir' : 'Pausar');
-      play.setAttribute('aria-pressed', stopped);
-    };
-    const tick = (now) => {
-      const dt = last ? Math.min(now - last, 100) : 0; last = now;
-      const paused = stopped || hovering || !visible || document.visibilityState !== 'visible' || now < holdUntil;
-      if (!paused) {
-        t += dt;
-        if (!flipped && t > DUR * .4) { flipped = true; turns[cur](); }
-        if (t >= DUR) go(cur + 1);
-      }
-      bar.style.width = `${Math.min(t / DUR, 1) * 100}%`;
-      requestAnimationFrame(tick);
     };
     let raf = 0;
     track.addEventListener('scroll', () => {
@@ -150,16 +131,10 @@
     tabs.forEach((tb, k) => tb.addEventListener('click', () => { go(k); }));
     car.querySelector('#pzPrev').addEventListener('click', () => go(cur - 1));
     car.querySelector('#pzNext').addEventListener('click', () => go(cur + 1));
-    play.addEventListener('click', () => { stopped = !stopped; holdUntil = 0; setPlay(); });
     car.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
     });
-    track.addEventListener('mouseenter', () => { hovering = true; });
-    track.addEventListener('mouseleave', () => { hovering = false; });
-    track.addEventListener('touchstart', hold, { passive: true });
-    slides.forEach((sl) => sl.querySelector('.pz-copy').addEventListener('wheel', hold, { passive: true }));
-    new IntersectionObserver(([e]) => { visible = e.intersectionRatio > .5; }, { threshold: [0, .5, 1] }).observe(track);
     // arrastrar con el mouse
     let dx = null, sx = 0;
     track.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.target.closest('button, .pz-copy')) { dx = e.clientX; sx = track.scrollLeft; track.style.scrollSnapType = 'none'; } });
@@ -169,8 +144,7 @@
       const d = e.clientX - dx; dx = null; track.style.scrollSnapType = '';
       go(Math.abs(d) > 60 ? cur + (d < 0 ? 1 : -1) : cur);
     });
-    mark(0); setPlay();
-    requestAnimationFrame(tick);
+    mark(0);
   }
 
   // Glosario: filtra y resalta lo buscado.
