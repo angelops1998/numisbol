@@ -297,6 +297,20 @@ body.page-home { background: #2b3039; }
   .cm .card { filter: none; }
   .cm .epoch .when { font-size: 30px; }
   .cm .rail button span { display: none; }
+  /* Que el bloque entre entero en la pantalla visible del celular */
+  .cm .epochs-sticky { height: 100svh; justify-content: flex-start; padding: 80px 0 16px; gap: 14px; }
+  .cm .epochs-head h2 { font-size: clamp(22px, 3.6vh, 30px); margin-top: 8px; }
+  .cm .epoch { gap: 10px; padding: 18px; align-content: start; }
+  .cm .epoch .medal { max-width: clamp(72px, 13vh, 120px); }
+  .cm .epoch .when { font-size: clamp(24px, 3.6vh, 30px); }
+  .cm .epoch h3 { font-size: 17px; margin-top: 6px; }
+  .cm .epoch p { font-size: 14px; line-height: 1.45; margin-top: 8px; }
+  .cm .epoch .facts { margin-top: 12px; padding-top: 10px; }
+  .cm .epoch .facts b { font-size: 22px; }
+  .cm .epoch .yrs { font-size: 90px; bottom: -18px; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .cm .epoch p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cm .epochs { height: auto; }
