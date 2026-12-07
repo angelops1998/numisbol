@@ -124,7 +124,7 @@
     const bar = car.querySelector('#pzBar');
     slides.forEach((sl) => {
       const turn = flipper(sl.querySelector('.sflip'));
-      sl.querySelector('.pz-coin').addEventListener('click', turn);
+      sl.querySelector('.pz-coin').addEventListener('click', () => turn());
     });
     let cur = -1;
     const mark = (i) => {
