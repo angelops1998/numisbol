@@ -63,22 +63,24 @@
   if (vcoin) {
     const faces = vcoin.querySelectorAll('.face');
     const placas = mu.querySelectorAll('.placa-i');
-    const dots = mu.querySelectorAll('.pdot');
+    const n = placas.length, num = document.getElementById('vNum');
     let cur = 0, timer = null;
     const show = (i) => {
       cur = i;
       faces.forEach((f) => f.classList.toggle('on', +f.dataset.i === i));
       placas.forEach((p) => p.classList.toggle('on', +p.dataset.i === i));
-      dots.forEach((d) => d.classList.toggle('on', +d.dataset.i === i));
+      num.textContent = String(i + 1).padStart(2, '0');
     };
     // Ciclo: anverso → reverso → vuelve al anverso → siguiente pieza.
     const turn = flipper(document.getElementById('vflip'), () => {
-      if (!turn.back()) show((cur + 1) % dots.length);
+      if (!turn.back()) show((cur + 1) % n);
       schedule();
     });
-    const schedule = () => { clearTimeout(timer); if (motion && dots.length) timer = setTimeout(() => { if (document.visibilityState === 'visible') turn(); else schedule(); }, 3200); };
+    const schedule = () => { clearTimeout(timer); if (motion && n) timer = setTimeout(() => { if (document.visibilityState === 'visible') turn(); else schedule(); }, 3200); };
     vcoin.addEventListener('click', () => { clearTimeout(timer); turn(); });
-    dots.forEach((d) => d.addEventListener('click', () => { if (turn.reset()) { show(+d.dataset.i); schedule(); } }));
+    const go = (d) => { if (turn.reset()) { show((cur + d + n) % n); schedule(); } };
+    document.getElementById('vPrev').addEventListener('click', () => go(-1));
+    document.getElementById('vNext').addEventListener('click', () => go(1));
     schedule();
   }
 

@@ -42,8 +42,10 @@
         </div>
         {% endfor %}
         <div class="placa-nav">
-          {% for p in piezas %}<button type="button" class="pdot{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}" aria-label="Ver {{ p.titulo }}"></button>{% endfor %}
+          <button type="button" class="pz-arrow" id="vPrev" aria-label="Moneda anterior">←</button>
+          <span class="pz-count"><b id="vNum">01</b> / {{ '%02d' % piezas|length }}</span>
           <span class="placa-hint">Toca la moneda para darla vuelta</span>
+          <button type="button" class="pz-arrow" id="vNext" aria-label="Moneda siguiente">→</button>
         </div>
       </figcaption>
     </figure>
