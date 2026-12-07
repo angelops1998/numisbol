@@ -25,12 +25,12 @@
     <figure class="vitrina reveal" style="--d:200ms" id="vitrina" aria-label="Pieza destacada">
       <div class="spot" aria-hidden="true"></div>
       <button class="vcoin" type="button" id="vcoin" aria-label="Dar vuelta la moneda">
-        <span class="vflip" id="vflip">
+        <span class="vbob"><span class="vflip" id="vflip">
           {% for p in piezas %}
           <img class="face a{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}" src="{{ static_v(p.a) }}" alt="{{ p.den }} {{ p.anio }}, anverso" width="320" height="320">
           <img class="face r{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}" src="{{ static_v(p.r) }}" alt="{{ p.den }} {{ p.anio }}, reverso" width="320" height="320">
           {% endfor %}
-        </span>
+        </span></span>
       </button>
       <div class="pedestal" aria-hidden="true"></div>
       <figcaption class="placa">

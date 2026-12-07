@@ -14,34 +14,6 @@
     mu.classList.add('no-js');
   }
 
-  // Vitrina principal: tocar da vuelta la moneda; los puntos cambian de pieza.
-  const vcoin = document.getElementById('vcoin');
-  if (vcoin) {
-    const faces = vcoin.querySelectorAll('.face');
-    const placas = mu.querySelectorAll('.placa-i');
-    const dots = mu.querySelectorAll('.pdot');
-    let cur = 0, timer = null;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const show = (i) => {
-      cur = i;
-      vcoin.classList.remove('flipped');
-      faces.forEach((f) => f.classList.toggle('on', +f.dataset.i === i));
-      placas.forEach((p) => p.classList.toggle('on', +p.dataset.i === i));
-      dots.forEach((d) => d.classList.toggle('on', +d.dataset.i === i));
-    };
-    // Ciclo: anverso → reverso → siguiente pieza.
-    const tick = () => {
-      if (!vcoin.classList.contains('flipped')) vcoin.classList.add('flipped');
-      else show((cur + 1) % dots.length);
-    };
-    const start = () => { if (!reduce && dots.length) { clearInterval(timer); timer = setInterval(tick, 4200); } };
-
-    vcoin.addEventListener('click', () => { vcoin.classList.toggle('flipped'); start(); });
-    dots.forEach((d) => d.addEventListener('click', () => { show(+d.dataset.i); start(); }));
-    start();
-  }
-
   // Inclinación suave de la moneda de una serie al mover el mouse.
   const tilt = mu.querySelector('.tilt');
   if (tilt && window.matchMedia('(hover: hover)').matches) {
@@ -66,7 +38,7 @@
       el.prepend(e);
     }
     let ang = 0, busy = false;
-    return () => {
+    const turn = () => {
       if (busy) return; busy = true;
       const from = ang; ang += 180;
       const y = (d) => `rotateY(${from + d}deg)`;
@@ -81,7 +53,34 @@
         { transform: `translate3d(0,0,0) rotateX(0deg) ${y(180)} rotateZ(0deg)` }
       ], { duration: 2400, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done);
     };
+    turn.back = () => ang % 360 === 180;
+    turn.reset = () => { if (busy) return false; ang = 0; el.style.transform = ''; return true; };
+    return turn;
   };
+
+  // Vitrina principal: moneda con grosor que se levanta y da vuelta (como la prensa del inicio); los puntos cambian de pieza.
+  const vcoin = document.getElementById('vcoin');
+  if (vcoin) {
+    const faces = vcoin.querySelectorAll('.face');
+    const placas = mu.querySelectorAll('.placa-i');
+    const dots = mu.querySelectorAll('.pdot');
+    let cur = 0, timer = null;
+    const show = (i) => {
+      cur = i;
+      faces.forEach((f) => f.classList.toggle('on', +f.dataset.i === i));
+      placas.forEach((p) => p.classList.toggle('on', +p.dataset.i === i));
+      dots.forEach((d) => d.classList.toggle('on', +d.dataset.i === i));
+    };
+    // Ciclo: anverso → reverso → vuelve al anverso → siguiente pieza.
+    const turn = flipper(document.getElementById('vflip'), () => {
+      if (!turn.back()) show((cur + 1) % dots.length);
+      schedule();
+    });
+    const schedule = () => { clearTimeout(timer); if (motion && dots.length) timer = setTimeout(() => { if (document.visibilityState === 'visible') turn(); else schedule(); }, 3200); };
+    vcoin.addEventListener('click', () => { clearTimeout(timer); turn(); });
+    dots.forEach((d) => d.addEventListener('click', () => { if (turn.reset()) { show(+d.dataset.i); schedule(); } }));
+    schedule();
+  }
 
   // Moneda de una serie con las dos caras: se da vuelta sola cada tanto o al hacer click.
   const sflip = document.getElementById('sflip');

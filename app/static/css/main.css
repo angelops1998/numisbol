@@ -1582,3 +1582,5 @@ input[type=number] { -moz-appearance: textfield; }
   html { scroll-snap-type: y proximity; scroll-padding-top: 64px; }
   .page-header, .main-content > section, .footer { scroll-snap-align: start; }
 }
+html { -webkit-tap-highlight-color: transparent; }  /* sin el recuadro azul al tocar en móvil */
+:focus:not(:focus-visible) { outline: none; }
