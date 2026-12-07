@@ -539,3 +539,12 @@ body.page-home { background: #2b3039; }
   .cm .tools-index i { font-style: normal; color: var(--gold); }
   .cm .card { scroll-margin-top: 80px; }
 }
+/* Tarjetas de herramientas compactas en móvil: cada una entra en la pantalla visible */
+@media (max-width: 760px) {
+  .cm .card { padding: 18px; gap: 14px; top: calc(70px + var(--k) * 8px); }
+  .cm .card h3 { font-size: clamp(20px, 3.4vh, 26px); margin-top: 8px; }
+  .cm .card p { font-size: 14px; line-height: 1.45; margin-top: 8px; }
+  .cm .card .more { margin-top: 12px; }
+  .cm .mock { padding: 14px; }
+  .cm .total { font-size: 28px; margin-top: 6px; }
+}
