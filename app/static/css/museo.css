@@ -458,12 +458,12 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .gp-die { animation: gp-die 3.2s infinite; }
 .mu .gp-blank { animation: gp-blank 3.2s infinite; }
 .mu .gp-acu { opacity: 0; animation: gp-acu 3.2s infinite; }
-.mu .gp-ram { animation: gp-ram 1.6s infinite; }
-.mu .gp-crank { transform-box: fill-box; transform-origin: center; animation: gp-wheel 1.6s linear infinite; }
-.mu .gp-blank2 { animation: gp-blank2 1.6s infinite; }
-.mu .gp-out { opacity: 0; animation: gp-out 1.6s infinite; }
-.mu .gp-spark2 { animation: gp-spark2 1.6s infinite; }
-.mu .gp-wheel { transform-box: fill-box; transform-origin: center; animation: gp-wheel 1.6s linear infinite; }
+.mu .gp-ram { animation: gp-ram 0.8s infinite; }
+.mu .gp-crank { transform-box: fill-box; transform-origin: center; animation: gp-wheel 0.8s linear infinite; }
+.mu .gp-blank2 { animation: gp-blank2 0.8s infinite; }
+.mu .gp-out { opacity: 0; animation: gp-out 0.8s infinite; }
+.mu .gp-spark2 { animation: gp-spark2 0.8s infinite; }
+.mu .gp-wheel { transform-box: fill-box; transform-origin: center; animation: gp-wheel 0.8s linear infinite; }
 @keyframes gp-hammer { 0%, 26% { transform: rotate(26deg); animation-timing-function: ease-in; } 45%, 52% { transform: rotate(0); animation-timing-function: ease-out; } 72%, 100% { transform: rotate(26deg); } }
 @keyframes gp-spark { 0%, 44% { opacity: 0; } 46% { opacity: 1; } 56%, 100% { opacity: 0; } }
 @keyframes gp-die { 0%, 10% { transform: translateY(-16px); } 18%, 55% { transform: translateY(0); } 62%, 100% { transform: translateY(-16px); } }
