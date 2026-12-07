@@ -35,29 +35,117 @@
 </figure>
 {% elif nombre == "fabricacion" %}
 <figure class="diag diag-svg">
-  <svg viewBox="0 0 640 250" role="img" aria-label="Fabricación de una moneda: cospel, golpe entre dos cuños y moneda terminada">
-    <g fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="90" cy="110" r="50" fill="rgba(227,192,126,.12)"/>
-      <rect x="260" y="40" width="100" height="36" rx="4" fill="rgba(227,192,126,.18)"/>
-      <rect x="270" y="98" width="80" height="14" rx="3" fill="rgba(227,192,126,.35)"/>
-      <rect x="260" y="134" width="100" height="36" rx="4" fill="rgba(227,192,126,.18)"/>
-      <path d="M310 20 v14 M302 28 l8 8 l8 -8"/>
-      <circle cx="550" cy="110" r="50" fill="rgba(227,192,126,.12)"/>
-      <circle cx="550" cy="110" r="42" stroke-dasharray="2 4"/>
-      <path d="M528 128 l22 -28 l22 28 z"/>
-      <path d="M160 110 h60 M212 102 l8 8 l-8 8"/>
-      <path d="M420 110 h60 M472 102 l8 8 l-8 8"/>
-    </g>
-    <g font-family="JetBrains Mono,monospace" font-size="13" fill="currentColor" text-anchor="middle">
-      <text x="90" y="198">1 · COSPEL</text><text x="310" y="198">2 · GOLPE ENTRE CUÑOS</text><text x="550" y="198">3 · MONEDA</text>
-      <text x="310" y="60" font-size="11">cuño del anverso</text><text x="310" y="157" font-size="11">cuño del reverso</text><text x="310" y="108" font-size="11" fill="#14161a">cospel</text>
+  <svg class="d-wide" viewBox="0 0 800 300" role="img" aria-label="Fabricación de una moneda: cospel liso, golpe entre dos cuños y moneda terminada">
+    <defs>
+      <linearGradient id="fmet" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f1d9a4"/><stop offset="1" stop-color="#b8975a"/></linearGradient>
+      <linearGradient id="facero" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a909b"/><stop offset="1" stop-color="#4b505a"/></linearGradient>
+      <radialGradient id="fcara" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e4b8"/><stop offset="1" stop-color="#b8975a"/></radialGradient>
+    </defs>
+    <g font-family="JetBrains Mono,monospace" fill="currentColor">
+      <g stroke="currentColor" stroke-width="1.5" fill="none">
+        <circle cx="90" cy="26" r="12"/><circle cx="400" cy="26" r="12"/><circle cx="725" cy="26" r="12"/>
+      </g>
+      <g font-size="13" text-anchor="middle"><text x="90" y="31">1</text><text x="400" y="31">2</text><text x="725" y="31">3</text></g>
+
+      <!-- 1 · cospel: disco liso en perspectiva -->
+      <path d="M32 138 v16 a58 20 0 0 0 116 0 v-16" fill="#8f7440" stroke="#5e4b28" stroke-width="1.5"/>
+      <ellipse cx="90" cy="138" rx="58" ry="20" fill="url(#fcara)" stroke="#5e4b28" stroke-width="1.5"/>
+      <ellipse cx="74" cy="132" rx="22" ry="5" fill="#fff" opacity=".28"/>
+
+      <!-- 2 · golpe: cuño superior, cospel, cuño inferior, collar -->
+      <path d="M380 58 h40 v-6 h-40 z" fill="url(#facero)"/>
+      <path d="M365 64 h70 v46 h-70 z" fill="url(#facero)" stroke="#33363e" stroke-width="1.5"/>
+      <path d="M371 110 h58 l-4 6 h-50 z" fill="#2c2f36"/>
+      <path d="M382 114 l18 -8 l18 8 z" fill="#d7dbe2" opacity=".55"/>
+      <rect x="360" y="124" width="80" height="12" rx="2" fill="url(#fmet)" stroke="#5e4b28" stroke-width="1.2"/>
+      <path d="M340 122 h20 v16 h-20 z M440 122 h20 v16 h-20 z" fill="#3a3e47" stroke="#555a65" stroke-width="1"/>
+      <path d="M371 144 h58 l4 6 h-66 z" fill="#2c2f36"/>
+      <path d="M382 146 l18 8 l18 -8 z" fill="#d7dbe2" opacity=".55"/>
+      <path d="M365 150 h70 v46 h-70 z" fill="url(#facero)" stroke="#33363e" stroke-width="1.5"/>
+      <rect x="352" y="196" width="96" height="8" rx="2" fill="#2c2f36"/>
+      <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M400 8 v0"/>
+        <path d="M400 44 v-18" opacity="0"/>
+        <path d="M388 44 l12 10 l12 -10"/>
+        <path d="M370 36 l-10 -8 M430 36 l10 -8" opacity=".6"/>
+      </g>
+
+      <!-- etiquetas del paso 2 -->
+      <g font-size="12" stroke="currentColor" stroke-width="1" stroke-opacity=".6">
+        <line x1="440" y1="86" x2="492" y2="86"/><line x1="462" y1="130" x2="492" y2="130"/><line x1="440" y1="174" x2="492" y2="174"/>
+        <line x1="340" y1="130" x2="300" y2="130" stroke-dasharray="3 3"/>
+      </g>
+      <g font-size="12">
+        <text x="498" y="90">cuño del anverso</text><text x="498" y="134">cospel</text><text x="498" y="178">cuño del reverso</text>
+        <text x="296" y="134" text-anchor="end">collar</text>
+      </g>
+
+      <!-- 3 · moneda terminada -->
+      <circle cx="725" cy="150" r="54" fill="url(#fcara)" stroke="#5e4b28" stroke-width="2"/>
+      <circle cx="725" cy="150" r="46" fill="none" stroke="#5e4b28" stroke-width="1.4" stroke-dasharray="2 4"/>
+      <path d="M700 172 l25 -34 l25 34 z" fill="none" stroke="#5e4b28" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="725" cy="158" r="7" fill="none" stroke="#5e4b28" stroke-width="2"/>
+      <path d="M690 118 a44 44 0 0 1 36 -22" fill="none" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+
+      <!-- flechas entre pasos -->
+      <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M190 150 h56 M236 142 l10 8 l-10 8"/>
+        <path d="M572 150 h56 M618 142 l10 8 l-10 8" opacity="0"/>
+      </g>
+      <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M620 150 h28 M640 142 l10 8 l-10 8" opacity="0"/>
+        <path d="M606 150 h26"/><path d="M624 142 l8 8 l-8 8"/>
+      </g>
+
+      <!-- nombres -->
+      <g font-size="13" text-anchor="middle" letter-spacing=".12em">
+        <text x="90" y="250">COSPEL</text><text x="400" y="250">GOLPE ENTRE CUÑOS</text><text x="725" y="250">MONEDA</text>
+      </g>
+      <g font-size="11" text-anchor="middle" opacity=".7">
+        <text x="90" y="270">disco de metal liso</text><text x="400" y="270">el metal copia el diseño</text><text x="725" y="270">marcada en ambas caras</text>
+      </g>
     </g>
   </svg>
-  <figcaption>Un disco de metal liso se golpea entre dos cuños grabados y queda marcado en ambas caras.</figcaption>
+    <svg class="d-narrow" viewBox="0 0 360 750" role="img" aria-label="Fabricación de una moneda: cospel liso, golpe entre dos cuños y moneda terminada">
+    <defs>
+      <linearGradient id="nmet" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f1d9a4"/><stop offset="1" stop-color="#b8975a"/></linearGradient>
+      <linearGradient id="nacero" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a909b"/><stop offset="1" stop-color="#4b505a"/></linearGradient>
+      <radialGradient id="ncara" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e4b8"/><stop offset="1" stop-color="#b8975a"/></radialGradient>
+    </defs>
+    <g font-family="JetBrains Mono,monospace" fill="currentColor">
+      <g font-size="15" letter-spacing=".1em"><text x="20" y="26">1 · COSPEL</text><text x="20" y="266">2 · GOLPE ENTRE CUÑOS</text><text x="20" y="580">3 · MONEDA</text></g>
+      <g font-size="13" opacity=".75"><text x="20" y="46">disco de metal liso</text><text x="20" y="286">el metal copia el diseño</text><text x="20" y="600">marcada en ambas caras</text></g>
+      <path d="M110 118 v14 a60 20 0 0 0 120 0 v-14" fill="#8f7440" stroke="#5e4b28" stroke-width="1.5"/>
+      <ellipse cx="170" cy="118" rx="60" ry="20" fill="url(#ncara)" stroke="#5e4b28" stroke-width="1.5"/>
+      <ellipse cx="152" cy="112" rx="22" ry="5" fill="#fff" opacity=".28"/>
+      <g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M170 170 v32 M158 192 l12 12 l12 -12"/><path d="M170 500 v32 M158 522 l12 12 l12 -12"/></g>
+      <path d="M150 312 h40 v-6 h-40 z" fill="url(#nacero)"/>
+      <path d="M135 318 h70 v46 h-70 z" fill="url(#nacero)" stroke="#33363e" stroke-width="1.5"/>
+      <path d="M141 364 h58 l-4 6 h-50 z" fill="#2c2f36"/>
+      <path d="M152 368 l18 -8 l18 8 z" fill="#d7dbe2" opacity=".55"/>
+      <rect x="130" y="378" width="80" height="12" rx="2" fill="url(#nmet)" stroke="#5e4b28" stroke-width="1.2"/>
+      <path d="M110 376 h20 v16 h-20 z M210 376 h20 v16 h-20 z" fill="#3a3e47" stroke="#555a65" stroke-width="1"/>
+      <path d="M141 398 h58 l4 6 h-66 z" fill="#2c2f36"/>
+      <path d="M152 400 l18 8 l18 -8 z" fill="#d7dbe2" opacity=".55"/>
+      <path d="M135 404 h70 v46 h-70 z" fill="url(#nacero)" stroke="#33363e" stroke-width="1.5"/>
+      <rect x="122" y="450" width="96" height="8" rx="2" fill="#2c2f36"/>
+      <g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M158 298 l12 10 l12 -10"/></g>
+      <g font-size="14" stroke="currentColor" stroke-width="1" stroke-opacity=".6">
+        <line x1="205" y1="340" x2="232" y2="340"/><line x1="232" y1="384" x2="232" y2="384"/><line x1="232" y1="384" x2="238" y2="384"/><line x1="205" y1="428" x2="232" y2="428"/>
+      </g>
+      <g font-size="12.5"><text x="236" y="345">cuño del anverso</text><text x="236" y="389">cospel</text><text x="236" y="433">cuño del reverso</text><text x="104" y="372" text-anchor="end" font-size="13">collar</text></g>
+      <circle cx="170" cy="682" r="56" fill="url(#ncara)" stroke="#5e4b28" stroke-width="2"/>
+      <circle cx="170" cy="682" r="47" fill="none" stroke="#5e4b28" stroke-width="1.4" stroke-dasharray="2 4"/>
+      <path d="M145 704 l25 -34 l25 34 z" fill="none" stroke="#5e4b28" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="170" cy="690" r="7" fill="none" stroke="#5e4b28" stroke-width="2"/>
+      <path d="M135 650 a44 44 0 0 1 36 -22" fill="none" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+    </g>
+  </svg>
+<figcaption>Un disco de metal liso se golpea entre dos cuños grabados y queda marcado en ambas caras.</figcaption>
 </figure>
 {% elif nombre == "ley" %}
 <figure class="diag diag-svg">
-  <svg viewBox="0 0 640 230" role="img" aria-label="Ley de la plata: proporción de plata fina sobre 12 dineros">
+  <svg class="d-wide" viewBox="0 0 640 230" role="img" aria-label="Ley de la plata: proporción de plata fina sobre 12 dineros">
     {% for nombre_b, d, y in [("Plata pura", 12, 20), ("Primera ley", 11.1, 84), ("Segunda ley", 9.6, 148)] %}
     <text x="0" y="{{ y + 18 }}" font-family="JetBrains Mono,monospace" font-size="13" fill="currentColor">{{ nombre_b|upper }}</text>
     <rect x="150" y="{{ y }}" width="420" height="30" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/>
@@ -67,11 +155,20 @@
     <g stroke="currentColor" stroke-opacity=".35">{% for i in range(1, 12) %}<line x1="{{ 150 + 35 * i }}" x2="{{ 150 + 35 * i }}" y1="10" y2="190"/>{% endfor %}</g>
     <text x="150" y="215" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">cada marca es 1 dinero; el hueco es la liga</text>
   </svg>
-  <figcaption>Proporción de plata fina en una escala de 12 dineros.</figcaption>
+    <svg class="d-narrow" viewBox="0 0 360 250" role="img" aria-label="Ley de la plata: proporción de plata fina sobre 12 dineros">
+    {% for nombre_b, d, y in [("Plata pura", 12, 10), ("Primera ley", 11.1, 80), ("Segunda ley", 9.6, 150)] %}
+    <text x="10" y="{{ y + 16 }}" font-family="JetBrains Mono,monospace" font-size="15" fill="currentColor">{{ nombre_b|upper }} · {{ d|string|replace('.', ',') }}</text>
+    <rect x="10" y="{{ y + 26 }}" width="340" height="30" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+    <rect x="10" y="{{ y + 26 }}" width="{{ (340 * d / 12)|round(1) }}" height="30" rx="3" fill="rgba(227,192,126,.75)"/>
+    {% endfor %}
+    <g stroke="currentColor" stroke-opacity=".35">{% for i in range(1, 12) %}<line x1="{{ 10 + (340 / 12 * i)|round(1) }}" x2="{{ 10 + (340 / 12 * i)|round(1) }}" y1="36" y2="206"/>{% endfor %}</g>
+    <text x="10" y="236" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">cada marca es 1 dinero; el hueco es la liga</text>
+  </svg>
+<figcaption>Proporción de plata fina en una escala de 12 dineros.</figcaption>
 </figure>
 {% elif nombre == "series" %}
 <figure class="diag diag-svg">
-  <svg viewBox="0 0 640 230" role="img" aria-label="Línea de tiempo de las series de monedas bolivianas, 1825 a 1910">
+  <svg class="d-wide" viewBox="0 0 640 230" role="img" aria-label="Línea de tiempo de las series de monedas bolivianas, 1825 a 1910">
     {% set x0 = 20 %}{% set k = 600 / 85 %}
     <line x1="20" x2="620" y1="170" y2="170" stroke="currentColor" stroke-opacity=".5"/>
     {% for yr in [1825, 1850, 1875, 1900] %}
@@ -83,7 +180,19 @@
     <text x="{{ x0 + (a - 1825) * k + 4 }}" y="{{ y - 6 }}" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">{{ nom }} {{ a }}{% if b != a %}–{{ b }}{% endif %}</text>
     {% endfor %}
   </svg>
-  <figcaption>Las cuatro series de la época republicana temprana.</figcaption>
+    <svg class="d-narrow" viewBox="0 0 360 330" role="img" aria-label="Línea de tiempo de las series de monedas bolivianas, 1825 a 1910">
+    {% set k = 330 / 85 %}
+    {% for nom, a, b, y in [("SOLES", 1827, 1863, 10), ("BOLIVIANO", 1864, 1869, 70), ("MELGAREJOS", 1865, 1865, 130), ("PESO", 1870, 1908, 190)] %}
+    <text x="15" y="{{ y + 16 }}" font-family="JetBrains Mono,monospace" font-size="15" fill="currentColor">{{ nom }} {{ a }}{% if b != a %}–{{ b }}{% endif %}</text>
+    <rect x="{{ 15 + (a - 1825) * k }}" y="{{ y + 24 }}" width="{{ [(b - a + 1) * k, 6]|max }}" height="22" rx="3" fill="rgba(227,192,126,.7)"/>
+    {% endfor %}
+    <line x1="15" x2="345" y1="262" y2="262" stroke="currentColor" stroke-opacity=".5"/>
+    {% for yr in [1825, 1850, 1875, 1900] %}
+    <line x1="{{ 15 + (yr - 1825) * k }}" x2="{{ 15 + (yr - 1825) * k }}" y1="258" y2="268" stroke="currentColor"/>
+    <text x="{{ 15 + (yr - 1825) * k }}" y="290" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" fill="currentColor">{{ yr }}</text>
+    {% endfor %}
+  </svg>
+<figcaption>Las cuatro series de la época republicana temprana.</figcaption>
 </figure>
 {% elif nombre == "grados" %}
 <figure class="diag diag-grados">
