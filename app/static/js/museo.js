@@ -213,7 +213,8 @@
       if (t < 1) requestAnimationFrame(step);
       else {
         // corrección final: el navbar o imágenes que cargan pueden mover la página durante el salto
-        if (el) { var hh = document.querySelector('.navbar'); var fin = Math.max(0, docTop(el) - (hh ? hh.offsetHeight : HDR)); if (Math.abs(fin - window.scrollY) > 2) window.scrollTo(0, fin); }
+        function fix() { if (!el || y0 !== null) return; var hh = document.querySelector('.navbar'); var fin = Math.max(0, docTop(el) - (hh ? hh.offsetHeight : HDR)); if (Math.abs(fin - window.scrollY) > 2) window.scrollTo(0, fin); }
+        fix(); setTimeout(fix, 450);   // el navbar se achica con transición: volver a ajustar cuando termina
         root.style.scrollSnapType = ps; root.style.scrollBehavior = pb; root.style.overflowAnchor = ''; setTimeout(function () { busy = false; }, 120);
       }
     })(t0);
@@ -223,6 +224,7 @@
     handled = false;
     skip = !!(e.target.closest && e.target.closest('.pz-track, .pz-tabs, input, select, textarea'));
   }, { passive: true });
+  document.addEventListener('touchend', function () { y0 = null; }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!mq.matches || y0 === null) return;
     if (busy || handled) { if (e.cancelable) e.preventDefault(); return; }
