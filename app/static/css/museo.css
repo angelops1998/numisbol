@@ -311,3 +311,22 @@ body.page-museo { background: #16171b; }
 .mu .grado .es { font: 400 11px/1 var(--f-mono); color: var(--faint); }
 .mu .grado strong { font: 600 17px/1.1 var(--f-serif); margin-top: 4px; }
 .mu .grado p { font-size: 12.5px; line-height: 1.45; color: var(--faint); }
+
+/* Hero móvil: centrado y compacto para que los botones entren en pantalla */
+@media (max-width: 959px) {
+  .mu-hero { padding: 28px 0 48px; }
+  .mu-hero-copy { text-align: center; }
+  .mu-hero .kicker { justify-content: center; }
+  .mu-hero h1 { font-size: clamp(34px, 10vw, 56px); margin: 12px 0 14px; }
+  .mu-hero .lede { font-size: 16px; line-height: 1.5; margin-inline: auto; max-width: 34em; }
+  .mu-hero-stats { justify-content: center; gap: 12px clamp(14px, 5vw, 32px); margin: 20px 0; padding-top: 18px; }
+  .mu-hero-stats b { font-size: 30px; }
+  .mu-hero-stats span { font-size: 10px; letter-spacing: .1em; }
+  .mu-ctas { justify-content: center; flex-direction: column; align-items: stretch; gap: 10px; max-width: 360px; margin-inline: auto; }
+  .mu .mu-ctas .mu-btn { justify-content: center; height: 46px; }
+}
+@media (max-width: 959px) and (max-height: 700px) {
+  .mu-hero { padding-top: 16px; }
+  .mu-hero .lede { font-size: 15px; }
+  .mu-hero-stats { margin: 14px 0; padding-top: 12px; }
+}
