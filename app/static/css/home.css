@@ -577,3 +577,12 @@ body.page-home { background: #2b3039; }
   .cm .inv-row { padding: 5px 8px; }
   .cm .inv-row:nth-child(n+3) { display: none; }
 }
+
+/* Ejemplos de las tarjetas en móvil: la etiqueta no se encima y el texto no se estira */
+@media (max-width: 760px) {
+  .cm .mock .ex { position: static; display: block; text-align: right; margin-bottom: 10px; }
+  .cm .listing { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .cm .listing img, .cm .listing img.photo { width: 88px; height: 88px; }
+  .cm .listing .price { font-size: 26px; }
+  .cm .listing .seller { font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
