@@ -204,14 +204,14 @@
     if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, target); return; }
     busy = true;
     var ps = root.style.scrollSnapType, pb = root.style.scrollBehavior;
-    root.style.scrollSnapType = 'none'; root.style.scrollBehavior = 'auto';
+    root.style.scrollSnapType = 'none'; root.style.scrollBehavior = 'auto'; root.style.overflowAnchor = 'none';
     var dur = Math.min(900, 520 + Math.abs(dist) * .25), t0 = performance.now();
     (function step(now) {
       var t = Math.min(1, (now - t0) / dur);
-      if (el) dist = Math.max(0, docTop(el) - HDR) - from;   // la página puede reacomodarse mientras anima
+      if (el) { var h = document.querySelector('.navbar'); dist = Math.max(0, docTop(el) - (h ? h.offsetHeight : HDR)) - from; }   // la página puede reacomodarse mientras anima
       window.scrollTo(0, from + dist * ease(t));
       if (t < 1) requestAnimationFrame(step);
-      else { root.style.scrollSnapType = ps; root.style.scrollBehavior = pb; setTimeout(function () { busy = false; }, 120); }
+      else { root.style.scrollSnapType = ps; root.style.scrollBehavior = pb; root.style.overflowAnchor = ''; setTimeout(function () { busy = false; }, 120); }
     })(t0);
   }
   document.addEventListener('touchstart', function (e) {
