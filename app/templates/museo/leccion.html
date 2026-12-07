@@ -1,6 +1,53 @@
 {% extends "museo/_layout.html" %}
 {% block title %}{{ leccion.titulo }} — Escuela NumisBol{% endblock %}
 
+{% macro f_defs(p) %}
+<defs>
+  <linearGradient id="{{p}}met" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f1d9a4"/><stop offset="1" stop-color="#b8975a"/></linearGradient>
+  <linearGradient id="{{p}}acero" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9aa0ab"/><stop offset="1" stop-color="#4b505a"/></linearGradient>
+  <radialGradient id="{{p}}cara" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e4b8"/><stop offset="1" stop-color="#b8975a"/></radialGradient>
+</defs>
+{% endmacro %}
+{% macro f_cospel(p) %}
+<path d="M-58 -2 v16 a58 20 0 0 0 116 0 v-16" fill="#8f7440" stroke="#5e4b28" stroke-width="1.5"/>
+<ellipse cx="0" cy="-2" rx="58" ry="20" fill="url(#{{p}}cara)" stroke="#5e4b28" stroke-width="1.5"/>
+<ellipse cx="-16" cy="-8" rx="22" ry="5" fill="#fff" opacity=".28"/>
+{% endmacro %}
+{% macro f_antes(p) %}
+<g stroke="#33363e" stroke-width="1.5">
+  <rect x="-14" y="-100" width="28" height="22" fill="url(#{{p}}acero)"/>
+  <rect x="-36" y="-78" width="72" height="46" fill="url(#{{p}}acero)"/>
+  <rect x="-36" y="32" width="72" height="46" fill="url(#{{p}}acero)"/>
+</g>
+<path d="M-36 -32 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 z" fill="#2c2f36"/>
+<path d="M-36 32 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 z" fill="#2c2f36"/>
+<rect x="-36" y="-8" width="72" height="12" rx="2" fill="url(#{{p}}met)" stroke="#5e4b28" stroke-width="1.2"/>
+<path d="M-52 -14 h16 v24 h-16 z M36 -14 h16 v24 h-16 z" fill="#3a3e47" stroke="#555a65"/>
+<rect x="-50" y="78" width="100" height="10" rx="2" fill="#2c2f36"/>
+<g stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -146 v36 M-10 -120 l10 10 l10 -10"/></g>
+<text x="16" y="-126" font-size="12" fill="currentColor" font-family="JetBrains Mono,monospace">fuerza</text>
+{% endmacro %}
+{% macro f_golpe(p) %}
+<g stroke="#33363e" stroke-width="1.5">
+  <rect x="-14" y="-78" width="28" height="22" fill="url(#{{p}}acero)"/>
+  <rect x="-36" y="-56" width="72" height="46" fill="url(#{{p}}acero)"/>
+  <rect x="-36" y="16" width="72" height="46" fill="url(#{{p}}acero)"/>
+</g>
+<path d="M-36 -10 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 z" fill="#2c2f36"/>
+<path d="M-36 16 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 z" fill="#2c2f36"/>
+<path d="M-36 -3 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 V9 l-9 -7 l-9 7 l-9 -7 l-9 7 l-9 -7 l-9 7 l-9 -7 l-9 7 l-9 -7 z" fill="url(#{{p}}met)" stroke="#5e4b28" stroke-width="1" stroke-linejoin="round"/>
+<path d="M-52 -8 h16 v22 h-16 z M36 -8 h16 v22 h-16 z" fill="#3a3e47" stroke="#555a65"/>
+<rect x="-50" y="62" width="100" height="10" rx="2" fill="#2c2f36"/>
+<g stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -124 v36 M-10 -98 l10 10 l10 -10"/></g>
+<g stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".8">
+  <path d="M60 -10 l12 -8 M62 3 l14 0 M60 16 l12 8 M-60 -10 l-12 -8 M-62 3 l-14 0 M-60 16 l-12 8"/>
+</g>
+{% endmacro %}
+{% macro f_moneda(p) %}
+<g transform="translate(-44 0)"><circle r="40" fill="url(#{{p}}cara)" stroke="#5e4b28" stroke-width="2"/><circle r="33" fill="none" stroke="#5e4b28" stroke-width="1.3" stroke-dasharray="2 3"/><path d="M-14 12 l14 -22 l14 22 z" fill="none" stroke="#5e4b28" stroke-width="2.4" stroke-linejoin="round"/><circle cy="6" r="4" fill="none" stroke="#5e4b28" stroke-width="1.8"/></g>
+<g transform="translate(44 0)"><circle r="40" fill="url(#{{p}}cara)" stroke="#5e4b28" stroke-width="2"/><circle r="33" fill="none" stroke="#5e4b28" stroke-width="1.3" stroke-dasharray="2 3"/><text y="10" text-anchor="middle" font-size="30" font-weight="700" fill="#5e4b28" font-family="Cormorant Garamond,serif">1</text></g>
+<g font-size="11" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono,monospace"><text x="-44" y="62">ANVERSO</text><text x="44" y="62">REVERSO</text></g>
+{% endmacro %}
 {% macro diagrama(nombre) %}
 {% if nombre == "partes" %}
 <figure class="diag diag-partes">
@@ -35,113 +82,43 @@
 </figure>
 {% elif nombre == "fabricacion" %}
 <figure class="diag diag-svg">
-  <svg class="d-wide" viewBox="0 0 800 300" role="img" aria-label="Fabricación de una moneda: cospel liso, golpe entre dos cuños y moneda terminada">
-    <defs>
-      <linearGradient id="fmet" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f1d9a4"/><stop offset="1" stop-color="#b8975a"/></linearGradient>
-      <linearGradient id="facero" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a909b"/><stop offset="1" stop-color="#4b505a"/></linearGradient>
-      <radialGradient id="fcara" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e4b8"/><stop offset="1" stop-color="#b8975a"/></radialGradient>
-    </defs>
+  <svg class="d-wide" viewBox="0 0 900 335" role="img" aria-label="Fabricación de una moneda en cuatro pasos: cospel liso, cospel entre dos cuños, golpe y moneda con relieve en ambas caras">
+    {{ f_defs("w") }}
     <g font-family="JetBrains Mono,monospace" fill="currentColor">
-      <g stroke="currentColor" stroke-width="1.5" fill="none">
-        <circle cx="90" cy="26" r="12"/><circle cx="400" cy="26" r="12"/><circle cx="725" cy="26" r="12"/>
+      <g transform="translate(105 165)">{{ f_cospel("w") }}</g>
+      <g transform="translate(325 165)">{{ f_antes("w") }}
+        <g font-size="12"><text x="62" y="-52">cuño superior</text><text x="62" y="2">cospel</text><text x="62" y="58">cuño inferior</text></g>
+        <g stroke="currentColor" stroke-opacity=".5"><line x1="40" y1="-56" x2="58" y2="-56"/><line x1="54" y1="-2" x2="58" y2="-2"/><line x1="40" y1="54" x2="58" y2="54"/></g>
       </g>
-      <g font-size="13" text-anchor="middle"><text x="90" y="31">1</text><text x="400" y="31">2</text><text x="725" y="31">3</text></g>
-
-      <!-- 1 · cospel: disco liso en perspectiva -->
-      <path d="M32 138 v16 a58 20 0 0 0 116 0 v-16" fill="#8f7440" stroke="#5e4b28" stroke-width="1.5"/>
-      <ellipse cx="90" cy="138" rx="58" ry="20" fill="url(#fcara)" stroke="#5e4b28" stroke-width="1.5"/>
-      <ellipse cx="74" cy="132" rx="22" ry="5" fill="#fff" opacity=".28"/>
-
-      <!-- 2 · golpe: cuño superior, cospel, cuño inferior, collar -->
-      <path d="M380 58 h40 v-6 h-40 z" fill="url(#facero)"/>
-      <path d="M365 64 h70 v46 h-70 z" fill="url(#facero)" stroke="#33363e" stroke-width="1.5"/>
-      <path d="M371 110 h58 l-4 6 h-50 z" fill="#2c2f36"/>
-      <path d="M382 114 l18 -8 l18 8 z" fill="#d7dbe2" opacity=".55"/>
-      <rect x="360" y="124" width="80" height="12" rx="2" fill="url(#fmet)" stroke="#5e4b28" stroke-width="1.2"/>
-      <path d="M340 122 h20 v16 h-20 z M440 122 h20 v16 h-20 z" fill="#3a3e47" stroke="#555a65" stroke-width="1"/>
-      <path d="M371 144 h58 l4 6 h-66 z" fill="#2c2f36"/>
-      <path d="M382 146 l18 8 l18 -8 z" fill="#d7dbe2" opacity=".55"/>
-      <path d="M365 150 h70 v46 h-70 z" fill="url(#facero)" stroke="#33363e" stroke-width="1.5"/>
-      <rect x="352" y="196" width="96" height="8" rx="2" fill="#2c2f36"/>
-      <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M400 8 v0"/>
-        <path d="M400 44 v-18" opacity="0"/>
-        <path d="M388 44 l12 10 l12 -10"/>
-        <path d="M370 36 l-10 -8 M430 36 l10 -8" opacity=".6"/>
+      <g transform="translate(580 165)">{{ f_golpe("w") }}</g>
+      <g transform="translate(795 165)">{{ f_moneda("w") }}</g>
+      <g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M178 165 h56 M224 157 l10 8 l-10 8"/><path d="M490 165 h28 M510 157 l10 8 l-10 8"/><path d="M664 165 h34 M688 157 l10 8 l-10 8"/>
       </g>
-
-      <!-- etiquetas del paso 2 -->
-      <g font-size="12" stroke="currentColor" stroke-width="1" stroke-opacity=".6">
-        <line x1="440" y1="86" x2="492" y2="86"/><line x1="462" y1="130" x2="492" y2="130"/><line x1="440" y1="174" x2="492" y2="174"/>
-        <line x1="340" y1="130" x2="300" y2="130" stroke-dasharray="3 3"/>
-      </g>
-      <g font-size="12">
-        <text x="498" y="90">cuño del anverso</text><text x="498" y="134">cospel</text><text x="498" y="178">cuño del reverso</text>
-        <text x="296" y="134" text-anchor="end">collar</text>
-      </g>
-
-      <!-- 3 · moneda terminada -->
-      <circle cx="725" cy="150" r="54" fill="url(#fcara)" stroke="#5e4b28" stroke-width="2"/>
-      <circle cx="725" cy="150" r="46" fill="none" stroke="#5e4b28" stroke-width="1.4" stroke-dasharray="2 4"/>
-      <path d="M700 172 l25 -34 l25 34 z" fill="none" stroke="#5e4b28" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="725" cy="158" r="7" fill="none" stroke="#5e4b28" stroke-width="2"/>
-      <path d="M690 118 a44 44 0 0 1 36 -22" fill="none" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/>
-
-      <!-- flechas entre pasos -->
-      <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M190 150 h56 M236 142 l10 8 l-10 8"/>
-        <path d="M572 150 h56 M618 142 l10 8 l-10 8" opacity="0"/>
-      </g>
-      <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M620 150 h28 M640 142 l10 8 l-10 8" opacity="0"/>
-        <path d="M606 150 h26"/><path d="M624 142 l8 8 l-8 8"/>
-      </g>
-
-      <!-- nombres -->
-      <g font-size="13" text-anchor="middle" letter-spacing=".12em">
-        <text x="90" y="250">COSPEL</text><text x="400" y="250">GOLPE ENTRE CUÑOS</text><text x="725" y="250">MONEDA</text>
-      </g>
-      <g font-size="11" text-anchor="middle" opacity=".7">
-        <text x="90" y="270">disco de metal liso</text><text x="400" y="270">el metal copia el diseño</text><text x="725" y="270">marcada en ambas caras</text>
-      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="none"><circle cx="105" cy="278" r="12"/><circle cx="325" cy="278" r="12"/><circle cx="580" cy="278" r="12"/><circle cx="795" cy="278" r="12"/></g>
+      <g font-size="13" text-anchor="middle"><text x="105" y="283">1</text><text x="325" y="283">2</text><text x="580" y="283">3</text><text x="795" y="283">4</text></g>
+      <g font-size="13" text-anchor="middle" letter-spacing=".1em"><text x="105" y="308">COSPEL</text><text x="325" y="308">ANTES DEL GOLPE</text><text x="580" y="308">EL GOLPE</text><text x="795" y="308">MONEDA</text></g>
+      <g font-size="11" text-anchor="middle" opacity=".7"><text x="105" y="326">disco de metal liso</text><text x="325" y="326">dentro del collar, entre cuños</text><text x="580" y="326">el metal llena los huecos</text><text x="795" y="326">relieve en ambas caras</text></g>
     </g>
   </svg>
-    <svg class="d-narrow" viewBox="0 0 360 750" role="img" aria-label="Fabricación de una moneda: cospel liso, golpe entre dos cuños y moneda terminada">
-    <defs>
-      <linearGradient id="nmet" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f1d9a4"/><stop offset="1" stop-color="#b8975a"/></linearGradient>
-      <linearGradient id="nacero" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a909b"/><stop offset="1" stop-color="#4b505a"/></linearGradient>
-      <radialGradient id="ncara" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e4b8"/><stop offset="1" stop-color="#b8975a"/></radialGradient>
-    </defs>
+  <svg class="d-narrow" viewBox="0 0 360 1190" role="img" aria-label="Fabricación de una moneda en cuatro pasos">
+    {{ f_defs("n") }}
     <g font-family="JetBrains Mono,monospace" fill="currentColor">
-      <g font-size="15" letter-spacing=".1em"><text x="20" y="26">1 · COSPEL</text><text x="20" y="266">2 · GOLPE ENTRE CUÑOS</text><text x="20" y="580">3 · MONEDA</text></g>
-      <g font-size="13" opacity=".75"><text x="20" y="46">disco de metal liso</text><text x="20" y="286">el metal copia el diseño</text><text x="20" y="600">marcada en ambas caras</text></g>
-      <path d="M110 118 v14 a60 20 0 0 0 120 0 v-14" fill="#8f7440" stroke="#5e4b28" stroke-width="1.5"/>
-      <ellipse cx="170" cy="118" rx="60" ry="20" fill="url(#ncara)" stroke="#5e4b28" stroke-width="1.5"/>
-      <ellipse cx="152" cy="112" rx="22" ry="5" fill="#fff" opacity=".28"/>
-      <g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M170 170 v32 M158 192 l12 12 l12 -12"/><path d="M170 500 v32 M158 522 l12 12 l12 -12"/></g>
-      <path d="M150 312 h40 v-6 h-40 z" fill="url(#nacero)"/>
-      <path d="M135 318 h70 v46 h-70 z" fill="url(#nacero)" stroke="#33363e" stroke-width="1.5"/>
-      <path d="M141 364 h58 l-4 6 h-50 z" fill="#2c2f36"/>
-      <path d="M152 368 l18 -8 l18 8 z" fill="#d7dbe2" opacity=".55"/>
-      <rect x="130" y="378" width="80" height="12" rx="2" fill="url(#nmet)" stroke="#5e4b28" stroke-width="1.2"/>
-      <path d="M110 376 h20 v16 h-20 z M210 376 h20 v16 h-20 z" fill="#3a3e47" stroke="#555a65" stroke-width="1"/>
-      <path d="M141 398 h58 l4 6 h-66 z" fill="#2c2f36"/>
-      <path d="M152 400 l18 8 l18 -8 z" fill="#d7dbe2" opacity=".55"/>
-      <path d="M135 404 h70 v46 h-70 z" fill="url(#nacero)" stroke="#33363e" stroke-width="1.5"/>
-      <rect x="122" y="450" width="96" height="8" rx="2" fill="#2c2f36"/>
-      <g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M158 298 l12 10 l12 -10"/></g>
-      <g font-size="14" stroke="currentColor" stroke-width="1" stroke-opacity=".6">
-        <line x1="205" y1="340" x2="232" y2="340"/><line x1="232" y1="384" x2="232" y2="384"/><line x1="232" y1="384" x2="238" y2="384"/><line x1="205" y1="428" x2="232" y2="428"/>
+      {% for y0, tit, sub in [(0, "1 · COSPEL", "disco de metal liso"), (330, "2 · ANTES DEL GOLPE", "dentro del collar, entre cuños"), (660, "3 · EL GOLPE", "el metal llena los huecos"), (990, "4 · MONEDA", "relieve en ambas caras")] %}
+      <text x="20" y="{{ y0 + 28 }}" font-size="15" letter-spacing=".1em">{{ tit }}</text>
+      <text x="20" y="{{ y0 + 48 }}" font-size="13" opacity=".75">{{ sub }}</text>
+      {% if not loop.last %}<g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M180 {{ y0 + 304 }} v18 M170 {{ y0 + 312 }} l10 10 l10 -10"/></g>{% endif %}
+      {% endfor %}
+      <g transform="translate(180 215)">{{ f_cospel("n") }}</g>
+      <g transform="translate(150 535)">{{ f_antes("n") }}
+        <g font-size="12.5"><text x="62" y="-52">cuño superior</text><text x="62" y="2">cospel</text><text x="62" y="58">cuño inferior</text></g>
+        <g stroke="currentColor" stroke-opacity=".5"><line x1="40" y1="-56" x2="58" y2="-56"/><line x1="54" y1="-2" x2="58" y2="-2"/><line x1="40" y1="54" x2="58" y2="54"/></g>
       </g>
-      <g font-size="12.5"><text x="236" y="345">cuño del anverso</text><text x="236" y="389">cospel</text><text x="236" y="433">cuño del reverso</text><text x="104" y="372" text-anchor="end" font-size="13">collar</text></g>
-      <circle cx="170" cy="682" r="56" fill="url(#ncara)" stroke="#5e4b28" stroke-width="2"/>
-      <circle cx="170" cy="682" r="47" fill="none" stroke="#5e4b28" stroke-width="1.4" stroke-dasharray="2 4"/>
-      <path d="M145 704 l25 -34 l25 34 z" fill="none" stroke="#5e4b28" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="170" cy="690" r="7" fill="none" stroke="#5e4b28" stroke-width="2"/>
-      <path d="M135 650 a44 44 0 0 1 36 -22" fill="none" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+      <g transform="translate(180 865)">{{ f_golpe("n") }}</g>
+      <g transform="translate(180 1090)">{{ f_moneda("n") }}</g>
     </g>
   </svg>
-<figcaption>Un disco de metal liso se golpea entre dos cuños grabados y queda marcado en ambas caras.</figcaption>
+  <figcaption>Un disco de metal liso se coloca entre dos cuños grabados; al golpearlo, el metal llena los huecos y queda el relieve en ambas caras.</figcaption>
 </figure>
 {% elif nombre == "ley" %}
 <figure class="diag diag-svg">
