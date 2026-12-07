@@ -320,6 +320,7 @@ _LECCIONES = [
             ("diagrama", "golpe"),
             ("h", "El canto"),
             ("p", "El borde se trabaja aparte o en el mismo golpe, con un collar que sujeta el disco. Puede quedar liso, estriado o con una leyenda. Un canto trabajado dificultaba recortar plata de la pieza y también hace más difícil copiarla."),
+            ("diagrama", "canto"),
             ("h", "Qué puede salir mal"),
             ("p", "Un cospel mal centrado, un cuño gastado o dos cuños que no correspondían entre sí dejan piezas con defectos. Cuando el defecto es llamativo, el coleccionista lo busca y lo llama error o variedad."),
             ("fig", {"rect": True, "imgs": [{"src": "img/fab/descentrada_1987.webp", "alt": "10 centavos de 1987 acuñado fuera de centro"}], "pie": "10 centavos de 1987 acuñados fuera de centro: el golpe salió corrido y parte del diseño quedó fuera del disco."}),

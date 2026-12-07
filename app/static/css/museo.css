@@ -474,4 +474,31 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 @keyframes gp-out { 0%, 47% { opacity: 0; transform: translate(0, 0); } 48%, 66% { opacity: 1; transform: translate(0, 0); } 92% { opacity: 1; transform: translate(104px, 52px); } 96%, 100% { opacity: 0; transform: translate(104px, 52px); } }
 @keyframes gp-spark2 { 0%, 44% { opacity: 0; } 46% { opacity: 1; } 56%, 100% { opacity: 0; } }
 @keyframes gp-wheel { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .mu .gp-hammer, .mu .gp-spark, .mu .gp-die, .mu .gp-blank, .mu .gp-acu, .mu .gp-ram, .mu .gp-wheel, 
+@media (prefers-reduced-motion: reduce) { .mu .gp-hammer, .mu .gp-spark, .mu .gp-die, .mu .gp-blank, .mu .gp-acu, .mu .gp-ram, .mu .gp-wheel, .mu .gp-crank, .mu .gp-blank2, .mu .gp-out, .mu .gp-spark2 { animation: none; } }
+/* El canto: formación, tipos y por qué */
+.mu .canto-set { display: grid; gap: 18px; }
+.mu .canto-set svg { width: 100%; max-width: 540px; height: auto; margin-inline: auto; color: var(--gold); border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.015); }
+.mu .canto-set [class^="cn-"] { transform-box: fill-box; transform-origin: center; }
+.mu .cn-blank { animation: cn-blank 4s infinite; }
+.mu .cn-coin  { animation: cn-coin 4s infinite; }
+.mu .cn-flash { animation: cn-flash 4s infinite; }
+.mu .cn-s1 { animation: cn-s1 4s infinite; } .mu .cn-s2 { animation: cn-s2 4s infinite; } .mu .cn-s3 { animation: cn-s3 4s infinite; }
+.mu .cn-scroll { transform-box: view-box; animation: cn-scroll 6s linear infinite; }
+.mu .cn-shear { animation: cn-shear 5s infinite; }
+.mu .canto-set .cn-bl1 { transform-origin: 25% 94.6%; animation: cn-bl1 5s infinite; }
+.mu .canto-set .cn-bl2 { transform-origin: 75% 94.6%; animation: cn-bl2 5s infinite; }
+.mu .cn-sliver { animation: cn-sliver 5s infinite; }
+.mu .cn-mark, .mu .cn-res { animation: cn-res 5s infinite; }
+@keyframes cn-blank { 0% { opacity: 0; transform: scale(1.15); } 8%, 30% { opacity: 1; transform: scale(1); } 32%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes cn-coin { 0%, 31% { opacity: 0; transform: scale(.875); } 32% { opacity: 1; transform: scale(.875); } 40%, 84% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes cn-flash { 0%, 29% { opacity: 0; transform: scale(.8); } 32% { opacity: .9; transform: scale(1); } 42%, 100% { opacity: 0; transform: scale(1.15); } }
+@keyframes cn-s1 { 0%, 28% { opacity: 1; } 30%, 100% { opacity: .3; } }
+@keyframes cn-s2 { 0%, 29% { opacity: .3; } 31%, 55% { opacity: 1; } 57%, 100% { opacity: .3; } }
+@keyframes cn-s3 { 0%, 55% { opacity: .3; } 57%, 92% { opacity: 1; } 96%, 100% { opacity: .3; } }
+@keyframes cn-scroll { from { transform: translateX(0); } to { transform: translateX(-240px); } }
+@keyframes cn-shear { 0% { opacity: 0; } 6%, 34% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes cn-bl1 { 0%, 8% { transform: rotate(10deg); } 28%, 100% { transform: rotate(0); } }
+@keyframes cn-bl2 { 0%, 8% { transform: rotate(-10deg); } 28%, 100% { transform: rotate(0); } }
+@keyframes cn-sliver { 0%, 30% { opacity: 1; transform: translate(0, 0) rotate(0); } 55%, 100% { opacity: 0; transform: translate(26px, 60px) rotate(35deg); } }
+@keyframes cn-res { 0%, 50% { opacity: 0; } 58%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mu .canto-set [class^="cn-"] { animation: none !important; } }
