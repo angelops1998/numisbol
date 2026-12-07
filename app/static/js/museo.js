@@ -174,3 +174,62 @@
     });
   }
 })();
+
+/* Móvil (portada del museo): un deslizamiento corto lleva al bloque siguiente o al anterior, igual que la home. */
+(function () {
+  var vit = document.getElementById('vitrina');
+  if (!vit) return;
+  var mq = matchMedia('(max-width: 920px) and (pointer: coarse)');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement, HDR = 64;
+  var busy = false, y0 = null, x0 = 0, handled = false, skip = false;
+  function docTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
+  function stops() {
+    var s = [[0, 0]];
+    [vit].concat([].slice.call(document.querySelectorAll('.mu .mu-sec'))).forEach(function (el) {
+      var t = docTop(el); s.push([Math.max(0, t - HDR), t]);
+    });
+    var f = document.querySelector('.footer');
+    if (f) { var t = docTop(f); s.push([Math.max(0, Math.min(t - HDR, root.scrollHeight - innerHeight)), t]); }
+    return s.sort(function (a, b) { return a[0] - b[0]; });
+  }
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function animateTo(target) {
+    var from = window.scrollY, dist = target - from;
+    if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, target); return; }
+    busy = true;
+    var ps = root.style.scrollSnapType, pb = root.style.scrollBehavior;
+    root.style.scrollSnapType = 'none'; root.style.scrollBehavior = 'auto';
+    var dur = Math.min(900, 520 + Math.abs(dist) * .25), t0 = performance.now();
+    (function step(now) {
+      var t = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, from + dist * ease(t));
+      if (t < 1) requestAnimationFrame(step);
+      else { root.style.scrollSnapType = ps; root.style.scrollBehavior = pb; setTimeout(function () { busy = false; }, 120); }
+    })(t0);
+  }
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } else y0 = null;
+    handled = false;
+    skip = !!(e.target.closest && e.target.closest('.pz-track, .pz-tabs, input, select, textarea'));
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!mq.matches || y0 === null) return;
+    if (busy || handled) { if (e.cancelable) e.preventDefault(); return; }
+    var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0, y = window.scrollY;
+    if (Math.abs(dy) < 4 || Math.abs(dy) < Math.abs(dx) || skip) return;
+    var st = stops(), target = null, i;
+    if (dy < 0) {
+      // bajar: saltar solo si el bloque siguiente ya asoma (no se saltea contenido de un bloque largo)
+      for (i = 0; i < st.length; i++) if (st[i][0] > y + 60) { if (st[i][1] - y <= innerHeight + 48) target = st[i][0]; break; }
+    } else {
+      // subir: solo si estamos al inicio de un bloque; si el anterior es largo, ir a su final
+      for (i = st.length - 1; i > 0; i--) if (Math.abs(y - st[i][0]) <= 24) {
+        target = i > 1 && st[i][1] - st[i - 1][0] > innerHeight + 48 ? st[i][1] - innerHeight : st[i - 1][0];
+        if (target >= y - 8) target = null;
+        break;
+      }
+    }
+    if (target !== null) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(target); }
+  }, { passive: false });
+})();
