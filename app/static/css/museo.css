@@ -458,16 +458,20 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .gp-die { animation: gp-die 3.2s infinite; }
 .mu .gp-blank { animation: gp-blank 3.2s infinite; }
 .mu .gp-acu { opacity: 0; animation: gp-acu 3.2s infinite; }
-.mu .gp-ram { animation: gp-ram .8s infinite; }
-.mu .gp-wheel { transform-box: fill-box; transform-origin: center; animation: gp-wheel .8s linear infinite; }
-.mu .gp-coin { opacity: 0; animation: gp-coin 2.4s infinite linear; }
-.mu .gp-c0 { animation-delay: .32s; } .mu .gp-c1 { animation-delay: 1.12s; } .mu .gp-c2 { animation-delay: 1.92s; }
+.mu .gp-ram { animation: gp-ram 1.6s infinite; }
+.mu .gp-crank { transform-box: fill-box; transform-origin: center; animation: gp-wheel 1.6s linear infinite; }
+.mu .gp-blank2 { animation: gp-blank2 1.6s infinite; }
+.mu .gp-out { opacity: 0; animation: gp-out 1.6s infinite; }
+.mu .gp-spark2 { animation: gp-spark2 1.6s infinite; }
+.mu .gp-wheel { transform-box: fill-box; transform-origin: center; animation: gp-wheel 1.6s linear infinite; }
 @keyframes gp-hammer { 0%, 26% { transform: rotate(26deg); animation-timing-function: ease-in; } 45%, 52% { transform: rotate(0); animation-timing-function: ease-out; } 72%, 100% { transform: rotate(26deg); } }
 @keyframes gp-spark { 0%, 44% { opacity: 0; } 46% { opacity: 1; } 56%, 100% { opacity: 0; } }
 @keyframes gp-die { 0%, 10% { transform: translateY(-16px); } 18%, 55% { transform: translateY(0); } 62%, 100% { transform: translateY(-16px); } }
 @keyframes gp-blank { 0% { transform: translateX(-95px); opacity: 0; } 2% { opacity: 1; } 10%, 55% { transform: translateX(0); opacity: 1; } 56%, 100% { transform: translateX(0); opacity: 0; } }
 @keyframes gp-acu { 0%, 55% { opacity: 0; transform: translate(0, 0); } 56%, 62% { opacity: 1; transform: translate(0, 0); } 75% { transform: translate(72px, 0); } 83% { opacity: 1; transform: translate(99px, 60px); } 86%, 100% { opacity: 0; transform: translate(99px, 60px); } }
-@keyframes gp-ram { 0% { transform: translateY(0); animation-timing-function: ease-in; } 40%, 50% { transform: translateY(26px); animation-timing-function: ease-out; } 100% { transform: translateY(0); } }
+@keyframes gp-ram { 0%, 22% { transform: translateY(0); animation-timing-function: ease-in; } 45%, 52% { transform: translateY(30px); animation-timing-function: ease-out; } 75%, 100% { transform: translateY(0); } }
+@keyframes gp-blank2 { 0% { transform: translateX(-36px); opacity: 1; } 20%, 47% { transform: translateX(0); opacity: 1; } 48%, 100% { transform: translateX(0); opacity: 0; } }
+@keyframes gp-out { 0%, 47% { opacity: 0; transform: translate(0, 0); } 48%, 66% { opacity: 1; transform: translate(0, 0); } 92% { opacity: 1; transform: translate(104px, 52px); } 96%, 100% { opacity: 0; transform: translate(104px, 52px); } }
+@keyframes gp-spark2 { 0%, 44% { opacity: 0; } 46% { opacity: 1; } 56%, 100% { opacity: 0; } }
 @keyframes gp-wheel { to { transform: rotate(360deg); } }
-@keyframes gp-coin { 0% { opacity: 1; transform: translate(0, 0); } 40% { transform: translate(90px, 17px); } 48% { transform: translate(104px, 30px); opacity: 1; } 52%, 100% { transform: translate(104px, 30px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .mu .gp-hammer, .mu .gp-spark, .mu .gp-die, .mu .gp-blank, .mu .gp-acu, .mu .gp-ram, .mu .gp-wheel, .mu .gp-coin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mu .gp-hammer, .mu .gp-spark, .mu .gp-die, .mu .gp-blank, .mu .gp-acu, .mu .gp-ram, .mu .gp-wheel, 

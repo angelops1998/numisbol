@@ -239,27 +239,62 @@
         </g>
       </g>
     </svg>
-    <svg viewBox="0 0 300 320" role="img" aria-label="Prensa mecánica: el pistón baja y sube sin parar y las monedas salen una tras otra">
+    <svg viewBox="0 0 300 320" role="img" aria-label="Prensa mecánica: un motor mueve el volante, el pistón baja y sube sin parar, el alimentador pone cada cospel y la moneda sale a la bandeja">
       <defs>
-        <linearGradient id="gac2" x1="0" x2="1"><stop offset="0" stop-color="#9aa0ab"/><stop offset="1" stop-color="#4b505a"/></linearGradient>
-        <radialGradient id="gpl2" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6f7f9"/><stop offset="1" stop-color="#8c939e"/></radialGradient>
+        <linearGradient id="gfe" x1="0" x2="1"><stop offset="0" stop-color="#4a4f59"/><stop offset=".5" stop-color="#3a3e47"/><stop offset="1" stop-color="#25282e"/></linearGradient>
+        <linearGradient id="gfe2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4f5560"/><stop offset="1" stop-color="#2a2d33"/></linearGradient>
+        <linearGradient id="gac2" x1="0" x2="1"><stop offset="0" stop-color="#b3b9c3"/><stop offset=".5" stop-color="#8a909b"/><stop offset="1" stop-color="#4b505a"/></linearGradient>
+        <linearGradient id="gpl2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f2f4f7"/><stop offset="1" stop-color="#8c939e"/></linearGradient>
       </defs>
-      <g font-family="JetBrains Mono,monospace" fill="currentColor"><text x="150" y="24" text-anchor="middle" font-size="14" letter-spacing=".1em">PRENSA MECÁNICA</text><text x="150" y="42" text-anchor="middle" font-size="11.5" opacity=".7">golpe parejo, miles por hora</text></g>
-      <g transform="translate(0 50)">
-      <path d="M34 218 V62 h150 v22 H58 v116 h120 v18 z" fill="#3a3e47" stroke="#555a65"/>
-      <g class="gp-wheel"><circle cx="210" cy="72" r="24" fill="none" stroke="#6b717c" stroke-width="5"/><path d="M210 50 v44 M188 72 h44 M195 57 l30 30 M225 57 l-30 30" stroke="#6b717c" stroke-width="2.5"/></g>
-      <line x1="184" y1="72" x2="210" y2="72" stroke="#555a65" stroke-width="6"/>
+      <g font-family="JetBrains Mono,monospace" fill="currentColor"><text x="150" y="26" text-anchor="middle" font-size="14" letter-spacing=".1em">PRENSA MECÁNICA</text><text x="150" y="44" text-anchor="middle" font-size="11.5" opacity=".7">golpe parejo, miles por hora</text></g>
+
+      <!-- motor y correa -->
+      <rect x="14" y="246" width="42" height="34" rx="4" fill="url(#gfe2)" stroke="#555a65"/>
+      <path d="M18 254 h34 M18 262 h34 M18 270 h34" stroke="#25282e"/>
+      <circle cx="35" cy="246" r="7" fill="#2a2d33" stroke="#6b717c" stroke-width="2"/>
+      <path d="M28 246 L12 110 M42 246 L58 110" stroke="#2b2e34" stroke-width="3"/>
+      <!-- volante -->
+      <g class="gp-wheel"><circle cx="35" cy="110" r="24" fill="none" stroke="#6b717c" stroke-width="5"/><circle cx="35" cy="110" r="5" fill="#6b717c"/><path d="M35 88 v44 M13 110 h44 M19.5 94.5 l31 31 M50.5 94.5 l-31 31" stroke="#6b717c" stroke-width="2.4"/></g>
+      <!-- eje -->
+      <rect x="35" y="106" width="105" height="8" fill="#555a65"/>
+
+      <!-- bastidor de hierro -->
+      <rect x="60" y="262" width="160" height="26" rx="3" fill="url(#gfe2)" stroke="#555a65"/>
+      <path d="M60 288 h20 v6 h-20 z M200 288 h20 v6 h-20 z" fill="#25282e"/>
+      <rect x="66" y="118" width="18" height="146" fill="url(#gfe)" stroke="#555a65"/>
+      <rect x="196" y="118" width="18" height="146" fill="url(#gfe)" stroke="#555a65"/>
+      <g class="gp-ram"><rect x="136" y="84" width="8" height="56" fill="#7c828d" stroke="#33363e"/></g>
+      <rect x="56" y="94" width="168" height="28" rx="6" fill="url(#gfe2)" stroke="#555a65"/>
+      <path d="M84 132 h4 v80 h-4 M196 132 h-4 v80 h4" fill="none" stroke="#6b717c" stroke-width="1.5"/>
+      <!-- cigüeñal -->
+      <g class="gp-crank"><circle cx="140" cy="108" r="13" fill="#2f3239" stroke="#6b717c" stroke-width="2"/><circle cx="140" cy="97" r="3.5" fill="#9aa0ab"/></g>
+
+      <!-- yunque y cuño inferior -->
+      <rect x="120" y="230" width="40" height="32" fill="url(#gfe)" stroke="#555a65"/>
+      <rect x="130" y="222" width="20" height="8" fill="url(#gac2)" stroke="#33363e"/>
+
+      <!-- alimentador con cospeles apilados -->
+      <rect x="92" y="140" width="14" height="78" rx="2" fill="rgba(255,255,255,.05)" stroke="#6b717c"/>
+      {% for y in range(146, 212, 7) %}<rect x="94" y="{{ y }}" width="10" height="5" rx="1" fill="url(#gpl2)" stroke="#4f5560" stroke-width=".8"/>{% endfor %}
+      <path d="M104 223 h26" stroke="#555a65" stroke-width="2"/>
+      <g class="gp-blank2"><rect x="131" y="216" width="18" height="6" rx="1" fill="url(#gpl2)" stroke="#4f5560"/></g>
+
+      <!-- pistón con biela y cuño superior -->
       <g class="gp-ram">
-        <rect x="113" y="84" width="16" height="40" fill="url(#gac2)" stroke="#33363e"/>
-        <rect x="104" y="122" width="34" height="24" fill="url(#gac2)" stroke="#33363e"/>
+        <rect x="116" y="138" width="48" height="34" rx="2" fill="url(#gac2)" stroke="#33363e"/>
+        <path d="M120 146 h40 M120 164 h40" stroke="#4b505a"/>
+        <rect x="128" y="172" width="24" height="8" fill="#6b717c" stroke="#33363e"/>
+        <rect x="131" y="180" width="18" height="6" fill="url(#gac2)" stroke="#33363e"/>
       </g>
-      <rect x="104" y="176" width="34" height="24" fill="url(#gac2)" stroke="#33363e"/>
-      <rect x="106" y="171" width="30" height="5" rx="1" fill="#c9ced6" stroke="#4f5560"/>
-      <path d="M138 196 L236 214" stroke="#555a65" stroke-width="3"/>
-      <path d="M228 210 v16 a6 6 0 0 0 6 6 h44 a6 6 0 0 0 6 -6 v-16" fill="none" stroke="#6b717c" stroke-width="3"/>
-      <g fill="url(#gpl2)" stroke="#4f5560"><ellipse cx="248" cy="226" rx="11" ry="4"/><ellipse cx="266" cy="226" rx="11" ry="4"/><ellipse cx="257" cy="221" rx="11" ry="4"/></g>
-      {% for i in range(3) %}<g class="gp-coin gp-c{{ i }}"><ellipse cx="146" cy="196" rx="10" ry="4" fill="url(#gpl2)" stroke="#4f5560"/></g>{% endfor %}
-      </g>
+
+      <!-- moneda acuñada que sale por el canal -->
+      <path d="M150 224 L244 264" stroke="#6b717c" stroke-width="3"/>
+      <path d="M232 264 v14 a5 5 0 0 0 5 5 h44 a5 5 0 0 0 5 -5 v-14" fill="none" stroke="#6b717c" stroke-width="3"/>
+      <g fill="url(#gpl2)" stroke="#4f5560"><ellipse cx="250" cy="277" rx="10" ry="3.5"/><ellipse cx="268" cy="277" rx="10" ry="3.5"/><ellipse cx="259" cy="272" rx="10" ry="3.5"/></g>
+      <g class="gp-out"><rect x="131" y="216" width="18" height="6" rx="1" fill="#e3e7ec" stroke="#4f5560"/><path d="M133 215 h3 M138 215 h4 M144 215 h3" stroke="#4f5560" stroke-width="1.2"/></g>
+      <g class="gp-spark2" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M124 214 l-8 -5 M122 220 l-10 0 M156 214 l8 -5 M158 220 l10 0"/></g>
+
+      <g font-family="JetBrains Mono,monospace" fill="currentColor" font-size="10"><text x="35" y="78" text-anchor="middle">volante</text><text x="35" y="298" text-anchor="middle">motor</text><text x="99" y="134" text-anchor="middle">cospeles</text></g>
     </svg>
   </div>
   <figcaption>A la izquierda, la acuñación antigua: cada golpe de martillo hacía una moneda. A la derecha, una prensa mecánica: golpea siempre con la misma fuerza y no se detiene.</figcaption>
