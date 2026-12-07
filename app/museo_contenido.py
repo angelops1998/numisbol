@@ -123,9 +123,11 @@ _LECCIONES = [
         "minutos": 3,
         "bloques": [
             ("p", "Notafilia viene del latín nota, documento, y del griego philos, el que ama. Es el estudio y el coleccionismo del papel moneda: billetes, vales, bonos, pruebas de impresión y otros papeles que alguna vez sirvieron para pagar."),
+            ("fig", {"rect": True, "imgs": [{"src": "img/notas/bn1892_a.webp", "alt": "Billete de 1 boliviano del Banco Nacional de Bolivia, 1892, anverso"}, {"src": "img/notas/bn1892_r.webp", "alt": "Mismo billete, reverso"}], "pie": "1 boliviano del Banco Nacional de Bolivia, Sucre, 1892. En el anverso se leen la serie (TT), el número, la fecha y las firmas; el billete lo imprimió la American Bank Note Co. de Nueva York."}),
             ("p", "Un billete vale mucho más que la cifra impresa. Sus retratos, paisajes y escudos muestran a quién quería recordar un país en ese momento, y sus cambios acompañan las crisis, las devaluaciones y los cambios de moneda."),
             ("h", "Qué mira un notafilista"),
             ("p", "El diseño y el grabado, las firmas de las autoridades que lo emitieron, la serie y el número, el papel, la marca de agua, los hilos y tintas de seguridad. Dos billetes del mismo valor pueden ser piezas distintas si cambia una firma o una letra de serie."),
+            ("fig", {"rect": True, "imgs": [{"src": "img/notas/bc1928_a.webp", "alt": "Billete de 1 boliviano del Banco Central de Bolivia, 1928"}], "pie": "1 boliviano del Banco Central de Bolivia, ley del 20 de julio de 1928, serie V3: retrato de Bolívar y vista de Potosí con el Cerro Rico."}),
             ("h", "Más allá del billete"),
             ("p", "También entran los bonos y títulos de valor, los vales que emitían empresas o municipios cuando faltaba circulante, los bocetos y las muestras que se imprimían para aprobar un diseño antes de producirlo."),
             ("h", "¿Es lo mismo que la numismática?"),
