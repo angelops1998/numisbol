@@ -330,3 +330,16 @@ body.page-museo { background: #16171b; }
   .mu-hero .lede { font-size: 15px; }
   .mu-hero-stats { margin: 14px 0; padding-top: 12px; }
 }
+
+/* Móvil: el texto del hero ocupa su propia pantalla; la vitrina queda en otra sección, con salto suave (igual que la home) */
+@media (max-width: 959px) {
+  .mu-hero { padding-top: 0; }
+  .mu-hero-grid { gap: 0; }
+  .mu-hero-copy { min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; padding-block: 16px; }
+  .mu-hero-copy .mu-ctas { width: 100%; }
+  .mu-hero .vitrina { min-height: calc(100svh - 64px); align-content: center; }
+}
+@media (max-width: 760px) and (pointer: coarse) {
+  html:has(.mu) { scroll-snap-type: y proximity; scroll-padding-top: 64px; }
+  .mu-hero-copy, .mu-hero .vitrina, .mu .mu-sec, .footer { scroll-snap-align: start; }
+}
