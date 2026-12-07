@@ -234,7 +234,7 @@
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } else y0 = null;
     handled = false;
-    skip = !!(e.target.closest && e.target.closest('.pz-track, .pz-tabs, input, select, textarea'));
+    skip = !!(e.target.closest && e.target.closest('.pz-track, .pz-tabs, .pz-dlg, input, select, textarea'));
   }, { passive: true });
   document.addEventListener('touchend', function () { y0 = null; }, { passive: true });
   document.addEventListener('touchmove', function (e) {
