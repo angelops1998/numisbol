@@ -309,29 +309,6 @@ LECCIONES = [
             ("tip", "No confundas «quiero tenerla certificada» con «conviene certificarla». Si cuesta casi lo mismo que la moneda, ese dinero rinde más en otra pieza."),
         ],
     },
-    {
-        "slug": "enviar-y-costo-certificacion",
-        "num": "10",
-        "titulo": "Cómo enviar una moneda a certificar y cuánto cuesta",
-        "bajada": "Del formulario a la caja: preparar, proteger y calcular el costo real antes de enviar.",
-        "minutos": 5,
-        "bloques": [
-            ("p", "Aunque cada empresa tiene sus reglas, el proceso se parece. Revisa siempre los requisitos vigentes de la que elijas: membresías, tarifas, empaques, seguros y formas de envío cambian."),
-            ("h", "El proceso, paso a paso"),
-            ("p", "Primero identifica la moneda: país, valor, año, ceca, variante si la conoces y valor aproximado. Una identificación equivocada trae problemas con el servicio y la clasificación."),
-            ("p", "Luego elige la empresa y el servicio. El nivel de servicio suele depender del valor declarado de la pieza y de qué tan rápido la quieras de vuelta. No declares un valor al azar: influye en el nivel de servicio y en la cobertura del seguro durante el proceso."),
-            ("p", "Después viene el formulario, el empaque y el envío. Cuando la empresa recibe la moneda, la evalúa, la sella con su etiqueta y la devuelve. Al recibirla, revisa la cápsula, la etiqueta, el número de certificación, la identificación, el grado y el estado, y verifica el número en la plataforma de la empresa si lo permite."),
-            ("h", "Preparar la moneda"),
-            ("p", "No la limpies ni la pulas antes de enviarla; una pieza sin limpiar conserva rasgos que ayudan a evaluarla. Colócala en un soporte sin PVC, siguiendo las indicaciones de la empresa, y nunca la pegues con cinta ni la pongas suelta en una caja."),
-            ("h", "Proteger el envío"),
-            ("p", "La moneda y su soporte no deben moverse. Usa una caja rígida de tamaño ajustado, con amortiguación suficiente para fijar el contenido; demasiado relleno que deje juego es tan malo como poco, porque cada movimiento es un golpe. Incluye el formulario y revisa antes de cerrar los datos, el servicio, el valor declarado, la cantidad y tu contacto."),
-            ("p", "Usa una mensajería confiable y conserva el comprobante, el número de rastreo, la copia del formulario y el comprobante del valor declarado. Antes de cerrar, toma fotos de la moneda, del soporte y del paquete terminado: no reemplazan un seguro, pero sirven como evidencia."),
-            ("h", "Cuánto cuesta de verdad"),
-            ("p", "La tarifa de la empresa es solo una parte. El costo total suma el envío de ida, el de vuelta, el seguro, la membresía o el intermediario si hacen falta, y los servicios adicionales; en envíos internacionales, también impuestos y aranceles. Las tarifas se cobran por moneda y varían con el valor declarado y la rapidez, así que consulta las vigentes."),
-            ("p", "Desde Bolivia, el transporte internacional y el seguro pueden costar más que la propia certificación. Calcula todo junto y compáralo con el valor de la pieza y con lo que la certificación aporta en seguridad o facilidad de venta."),
-            ("tip", "No preguntes solo cuánto cuesta certificarla; pregunta cuánto te costará todo el proceso y qué valor o tranquilidad te devuelve."),
-        ],
-    },
 ]
 
 GRADOS = [
