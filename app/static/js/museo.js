@@ -211,7 +211,11 @@
       if (el) { var h = document.querySelector('.navbar'); dist = Math.max(0, docTop(el) - (h ? h.offsetHeight : HDR)) - from; }   // la página puede reacomodarse mientras anima
       window.scrollTo(0, from + dist * ease(t));
       if (t < 1) requestAnimationFrame(step);
-      else { root.style.scrollSnapType = ps; root.style.scrollBehavior = pb; root.style.overflowAnchor = ''; setTimeout(function () { busy = false; }, 120); }
+      else {
+        // corrección final: el navbar o imágenes que cargan pueden mover la página durante el salto
+        if (el) { var hh = document.querySelector('.navbar'); var fin = Math.max(0, docTop(el) - (hh ? hh.offsetHeight : HDR)); if (Math.abs(fin - window.scrollY) > 2) window.scrollTo(0, fin); }
+        root.style.scrollSnapType = ps; root.style.scrollBehavior = pb; root.style.overflowAnchor = ''; setTimeout(function () { busy = false; }, 120);
+      }
     })(t0);
   }
   document.addEventListener('touchstart', function (e) {
