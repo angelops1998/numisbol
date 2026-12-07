@@ -370,3 +370,10 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
   .mu-hero .placa-leer { margin-top: 6px; }
   .mu-hero .placa-nav { margin-top: 10px; padding-top: 10px; }
 }
+/* Título de la vitrina */
+.mu .vit-head { position: relative; z-index: 1; display: grid; justify-items: center; gap: 8px; text-align: center; margin-bottom: 14px; }
+.mu .vit-head h2 { font: 600 clamp(26px, 7vw, 34px)/1.1 var(--f-serif); margin: 0; }
+@media (max-width: 959px) {
+  .mu-hero .vcoin { width: clamp(120px, min(70vw, calc(100svh - 560px)), 320px); }
+}
+@media (min-width: 960px) { .mu .vit-head { display: none; } }
