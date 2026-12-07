@@ -78,6 +78,17 @@
     });
     const schedule = () => { clearTimeout(timer); if (motion && n) timer = setTimeout(() => { if (document.visibilityState === 'visible') turn(); else schedule(); }, 3200); };
     vcoin.addEventListener('click', () => { clearTimeout(timer); turn(); });
+    // tocar la placa abre la historia completa de la pieza
+    const dlg = document.getElementById('pzDlg');
+    if (dlg) {
+      placas.forEach((pl) => pl.addEventListener('click', () => {
+        clearTimeout(timer);
+        dlg.querySelectorAll('.pz-dlg-i').forEach((a) => { a.hidden = +a.dataset.i !== cur; });
+        dlg.showModal(); dlg.scrollTop = 0;
+      }));
+      dlg.addEventListener('close', schedule);
+      dlg.addEventListener('click', (e) => { const r = dlg.getBoundingClientRect(); if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close(); });   // tocar fuera cierra
+    }
     const go = (d) => { if (turn.reset()) { show((cur + d + n) % n); schedule(); } };
     document.getElementById('vPrev').addEventListener('click', () => go(-1));
     document.getElementById('vNext').addEventListener('click', () => go(1));

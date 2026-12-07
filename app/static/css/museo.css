@@ -92,7 +92,21 @@ body.page-museo { background: #16171b; }
 .mu .placa-i.on { display: block; animation: fadeUp .5s var(--ease); }
 .mu .placa-meta { display: block; font: 500 11px/1.6 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-2); }
 .mu .placa strong { display: block; font: 600 26px/1.15 var(--f-serif); margin: 6px 0 6px; }
-.mu .placa p { color: var(--muted); font-size: 15px; }
+.mu .placa p, .mu .placa-baj { display: block; color: var(--muted); font-size: 15px; }
+.mu button.placa-i { width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.mu button.placa-i:not(.on) { display: none; }
+.mu .placa-leer { display: inline-flex; gap: 6px; margin-top: 10px; font: 600 14px/1 var(--f-body); color: var(--gold); }
+.mu button.placa-i:hover .placa-leer span { translate: 3px 0; }
+.mu .placa-leer span { transition: translate .2s; }
+.pz-dlg { width: min(640px, calc(100% - 24px)); max-height: min(86svh, 760px); padding: 28px 24px 20px; border: 1px solid var(--line); border-radius: 10px; background: #1e2025; color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+.pz-dlg::backdrop { background: rgba(8,9,11,.72); backdrop-filter: blur(3px); }
+.pz-dlg[open] { animation: fadeUp .35s var(--ease); }
+.pz-dlg h3 { font: 600 30px/1.1 var(--f-serif); margin: 8px 0 12px; }
+.pz-dlg .pz-lead { font: italic 400 20px/1.4 var(--f-serif); color: var(--ink); }
+.pz-dlg p { color: var(--muted); line-height: 1.65; margin: 0 0 14px; }
+.pz-dlg small { display: block; color: var(--faint); font-size: 12px; margin-top: 8px; }
+.pz-dlg form { position: sticky; bottom: -20px; padding: 14px 0 0; background: linear-gradient(transparent, #1e2025 30%); text-align: center; }
+.pz-dlg .pz-dlg-x { height: 44px; }
 .mu .placa-nav { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .mu .pdot { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 1px solid var(--gold-2); background: transparent; cursor: pointer; transition: background-color .2s, transform .2s; }
 .mu .pdot.on { background: var(--gold); transform: scale(1.2); }

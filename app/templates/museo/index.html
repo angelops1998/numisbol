@@ -35,11 +35,12 @@
       <div class="pedestal" aria-hidden="true"></div>
       <figcaption class="placa">
         {% for p in piezas %}
-        <div class="placa-i{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}">
+        <button type="button" class="placa-i{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}" aria-haspopup="dialog">
           <span class="placa-meta">{{ p.den }} · {{ p.anio }} · {{ p.ceca }}</span>
           <strong>{{ p.titulo }}</strong>
-          <p>{{ p.bajada }}</p>
-        </div>
+          <span class="placa-baj">{{ p.bajada }}</span>
+          <span class="placa-leer">Leer su historia <span aria-hidden="true">→</span></span>
+        </button>
         {% endfor %}
         <div class="placa-nav">
           <button type="button" class="pz-arrow" id="vPrev" aria-label="Moneda anterior">←</button>
@@ -52,50 +53,19 @@
   </div>
 </section>
 
-{# ── Piezas destacadas, con su historia ───────────────── #}
-<section class="mu-sec mu-piezas">
-  <div class="wrap">
-    <header class="mu-head reveal">
-      <span class="kicker">Piezas destacadas</span>
-      <h2>Monedas con historia propia</h2>
-    </header>
-    <div class="pz-car reveal" id="pzCar" aria-roledescription="carrusel" aria-label="Piezas destacadas">
-      <div class="pz-tabs" role="tablist" aria-label="Elegir pieza">
-        {% for p in piezas %}
-        <button type="button" class="pz-tab{% if loop.first %} on{% endif %}" role="tab" data-i="{{ loop.index0 }}" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-controls="pz-{{ p.slug }}">
-          <img src="{{ static_v(p.a) }}" alt="" loading="lazy"><span><b>{{ p.anio }}</b>{{ p.den }}</span>
-        </button>
-        {% endfor %}
-      </div>
-      <div class="pz-track" id="pzTrack" tabindex="0">
-        {% for p in piezas %}
-        <article class="pz-slide" id="pz-{{ p.slug }}" role="tabpanel" aria-roledescription="pieza" aria-label="{{ loop.index }} de {{ loop.length }}: {{ p.titulo }}">
-          <div class="pz-stage">
-            <button class="sflip-btn pz-coin" type="button" aria-label="Dar vuelta la moneda"><span class="sflip">
-              <img class="face a" src="{{ static_v(p.a) }}" alt="{{ p.den }} {{ p.anio }}, anverso" loading="lazy" draggable="false">
-              <img class="face r" src="{{ static_v(p.r) }}" alt="{{ p.den }} {{ p.anio }}, reverso" loading="lazy" draggable="false">
-            </span></button>
-            <span class="pz-hint">Toca la moneda para darla vuelta</span>
-          </div>
-          <div class="pz-copy">
-            <span class="placa-meta">{{ p.den }} · {{ p.anio }} · {{ p.ceca }}</span>
-            <h3>{{ p.titulo }}</h3>
-            <p class="pz-lead">{{ p.bajada }}</p>
-            {% for t in p.texto %}<p>{{ t }}</p>{% endfor %}
-            <small>{{ p.fuente }}</small>
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-      <div class="pz-ctrl">
-        <button type="button" class="pz-arrow" id="pzPrev" aria-label="Pieza anterior">←</button>
-        <span class="pz-count"><b id="pzNum">01</b> / {{ '%02d' % piezas|length }}</span>
-        <span class="pz-bar" aria-hidden="true"><i id="pzBar"></i></span>
-        <button type="button" class="pz-arrow" id="pzNext" aria-label="Pieza siguiente">→</button>
-      </div>
-    </div>
-  </div>
-</section>
+{# ── Historia completa de cada pieza (se abre desde la placa de la vitrina) ── #}
+<dialog class="pz-dlg" id="pzDlg" aria-label="Historia de la pieza">
+  {% for p in piezas %}
+  <article class="pz-dlg-i" data-i="{{ loop.index0 }}" hidden>
+    <span class="placa-meta">{{ p.den }} · {{ p.anio }} · {{ p.ceca }}</span>
+    <h3>{{ p.titulo }}</h3>
+    <p class="pz-lead">{{ p.bajada }}</p>
+    {% for x in p.texto %}<p>{{ x }}</p>{% endfor %}
+    <small>{{ p.fuente }}</small>
+  </article>
+  {% endfor %}
+  <form method="dialog"><button class="mu-btn ghost pz-dlg-x" aria-label="Cerrar">Cerrar</button></form>
+</dialog>
 
 {# ── Recorrido por las salas ──────────────────────────── #}
 <section class="mu-sec" id="recorrido">
