@@ -231,7 +231,7 @@
     } else {
       // subir: solo si estamos al inicio de un bloque; si el anterior es largo, ir a su final
       for (i = st.length - 1; i > 0; i--) if (Math.abs(y - st[i][0]) <= 24) {
-        if (i > 1 && st[i][1] - st[i - 1][0] > innerHeight + 48) target = st[i][1] - innerHeight; else { target = st[i - 1][0]; tel = st[i - 1][2]; }
+        if (i > 1 && st[i][1] - st[i - 1][0] > innerHeight + 140) target = st[i][1] - innerHeight; else { target = st[i - 1][0]; tel = st[i - 1][2]; }
         if (target >= y - 8) target = null;
         break;
       }
