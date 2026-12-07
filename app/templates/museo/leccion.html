@@ -204,6 +204,51 @@
   </svg>
   <figcaption>Un disco de metal liso se coloca entre dos cuños grabados; al golpearlo, el metal llena los huecos y queda el relieve en ambas caras.</figcaption>
 </figure>
+{% elif nombre == "golpe" %}
+<figure class="diag diag-svg">
+  <div class="duo">
+    <svg viewBox="0 0 300 260" role="img" aria-label="Acuñación a martillo: un martillo golpea el cuño de mano sobre el cospel apoyado en el cuño inferior">
+      <defs>
+        <linearGradient id="gac1" x1="0" x2="1"><stop offset="0" stop-color="#9aa0ab"/><stop offset="1" stop-color="#4b505a"/></linearGradient>
+        <linearGradient id="gpl1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#eef1f5"/><stop offset="1" stop-color="#8c939e"/></linearGradient>
+      </defs>
+      <g font-family="JetBrains Mono,monospace" fill="currentColor"><text x="150" y="24" text-anchor="middle" font-size="14" letter-spacing=".1em">A MARTILLO</text><text x="150" y="42" text-anchor="middle" font-size="11.5" opacity=".7">una moneda por golpe, a mano</text></g>
+      <rect x="85" y="192" width="130" height="50" rx="3" fill="#5a4632" stroke="#3b2e20"/>
+      <path d="M95 205 h110 M95 220 h110" stroke="#3b2e20" opacity=".6"/>
+      <rect x="130" y="174" width="40" height="20" fill="url(#gac1)" stroke="#33363e"/>
+      <rect x="132" y="168" width="36" height="6" rx="1" fill="url(#gpl1)" stroke="#4f5560"/>
+      <rect x="137" y="112" width="26" height="56" fill="url(#gac1)" stroke="#33363e"/>
+      <rect x="133" y="108" width="34" height="8" rx="2" fill="#6b717c" stroke="#33363e"/>
+      <g class="gp-spark" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M126 100 l-10 -6 M124 110 l-12 0 M174 100 l10 -6 M176 110 l12 0"/></g>
+      <g class="gp-hammer">
+        <line x1="170" y1="98" x2="262" y2="112" stroke="#8a6a44" stroke-width="7" stroke-linecap="round"/>
+        <rect x="140" y="86" width="34" height="22" rx="3" fill="url(#gac1)" stroke="#33363e"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" fill="currentColor" font-size="11"><text x="80" y="140" text-anchor="end">cuño de mano</text><text x="80" y="186" text-anchor="end">cospel</text><line x1="84" y1="136" x2="134" y2="136" stroke="currentColor" stroke-opacity=".5"/><line x1="84" y1="182" x2="130" y2="171" stroke="currentColor" stroke-opacity=".5"/></g>
+    </svg>
+    <svg viewBox="0 0 300 260" role="img" aria-label="Prensa mecánica: el pistón baja y sube sin parar y las monedas salen una tras otra">
+      <defs>
+        <linearGradient id="gac2" x1="0" x2="1"><stop offset="0" stop-color="#9aa0ab"/><stop offset="1" stop-color="#4b505a"/></linearGradient>
+        <radialGradient id="gpl2" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6f7f9"/><stop offset="1" stop-color="#8c939e"/></radialGradient>
+      </defs>
+      <g font-family="JetBrains Mono,monospace" fill="currentColor"><text x="150" y="24" text-anchor="middle" font-size="14" letter-spacing=".1em">PRENSA MECÁNICA</text><text x="150" y="42" text-anchor="middle" font-size="11.5" opacity=".7">golpe parejo, miles por hora</text></g>
+      <path d="M34 218 V62 h150 v22 H58 v116 h120 v18 z" fill="#3a3e47" stroke="#555a65"/>
+      <g class="gp-wheel"><circle cx="210" cy="72" r="24" fill="none" stroke="#6b717c" stroke-width="5"/><path d="M210 50 v44 M188 72 h44 M195 57 l30 30 M225 57 l-30 30" stroke="#6b717c" stroke-width="2.5"/></g>
+      <line x1="184" y1="72" x2="210" y2="72" stroke="#555a65" stroke-width="6"/>
+      <g class="gp-ram">
+        <rect x="113" y="84" width="16" height="40" fill="url(#gac2)" stroke="#33363e"/>
+        <rect x="104" y="122" width="34" height="24" fill="url(#gac2)" stroke="#33363e"/>
+      </g>
+      <rect x="104" y="176" width="34" height="24" fill="url(#gac2)" stroke="#33363e"/>
+      <rect x="106" y="171" width="30" height="5" rx="1" fill="#c9ced6" stroke="#4f5560"/>
+      <path d="M138 196 L236 214" stroke="#555a65" stroke-width="3"/>
+      <path d="M228 210 v16 a6 6 0 0 0 6 6 h44 a6 6 0 0 0 6 -6 v-16" fill="none" stroke="#6b717c" stroke-width="3"/>
+      <g fill="url(#gpl2)" stroke="#4f5560"><ellipse cx="248" cy="226" rx="11" ry="4"/><ellipse cx="266" cy="226" rx="11" ry="4"/><ellipse cx="257" cy="221" rx="11" ry="4"/></g>
+      {% for i in range(3) %}<g class="gp-coin gp-c{{ i }}"><ellipse cx="146" cy="196" rx="10" ry="4" fill="url(#gpl2)" stroke="#4f5560"/></g>{% endfor %}
+    </svg>
+  </div>
+  <figcaption>A la izquierda, la acuñación antigua: cada golpe de martillo hacía una moneda. A la derecha, una prensa mecánica: golpea siempre con la misma fuerza y no se detiene.</figcaption>
+</figure>
 {% elif nombre == "ley" %}
 <figure class="diag diag-svg">
   <svg class="d-wide" viewBox="0 0 640 230" role="img" aria-label="Ley de la plata: proporción de plata fina sobre 12 dineros">

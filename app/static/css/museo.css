@@ -448,3 +448,20 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 @keyframes fa-l3 { 0%, 47% { opacity: .3; } 51%, 97% { opacity: 1; } 100% { opacity: .3; } }
 .mu .f-static { display: none; }
 @media (prefers-reduced-motion: reduce) { .mu .f-anim { display: none; } .mu .f-static { display: block; } }
+
+/* El golpe: martillo vs prensa */
+.mu .duo { display: grid; gap: 18px; }
+@media (min-width: 640px) { .mu .duo { grid-template-columns: 1fr 1fr; } }
+.mu .duo svg { width: 100%; height: auto; color: var(--gold); border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.015); }
+.mu .gp-hammer { transform-box: view-box; transform-origin: 262px 112px; animation: gp-hammer 1.6s infinite; }
+.mu .gp-spark { animation: gp-spark 1.6s infinite; }
+.mu .gp-ram { animation: gp-ram .8s infinite; }
+.mu .gp-wheel { transform-box: fill-box; transform-origin: center; animation: gp-wheel .8s linear infinite; }
+.mu .gp-coin { opacity: 0; animation: gp-coin 2.4s infinite linear; }
+.mu .gp-c0 { animation-delay: .32s; } .mu .gp-c1 { animation-delay: 1.12s; } .mu .gp-c2 { animation-delay: 1.92s; }
+@keyframes gp-hammer { 0%, 30% { transform: rotate(32deg); animation-timing-function: ease-in; } 50%, 58% { transform: rotate(0); animation-timing-function: ease-out; } 100% { transform: rotate(32deg); } }
+@keyframes gp-spark { 0%, 49% { opacity: 0; } 51% { opacity: 1; } 64%, 100% { opacity: 0; } }
+@keyframes gp-ram { 0% { transform: translateY(0); animation-timing-function: ease-in; } 40%, 50% { transform: translateY(26px); animation-timing-function: ease-out; } 100% { transform: translateY(0); } }
+@keyframes gp-wheel { to { transform: rotate(360deg); } }
+@keyframes gp-coin { 0% { opacity: 1; transform: translate(0, 0); } 40% { transform: translate(90px, 17px); } 48% { transform: translate(104px, 30px); opacity: 1; } 52%, 100% { transform: translate(104px, 30px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mu .gp-hammer, .mu .gp-spark, .mu .gp-ram, .mu .gp-wheel, .mu .gp-coin { animation: none; } }

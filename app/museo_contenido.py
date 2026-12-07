@@ -317,6 +317,7 @@ _LECCIONES = [
             ("fig", {"rect": True, "imgs": [{"src": "img/fab/cuno_bolivar.webp", "alt": "Cuño de acero con un busto de Bolívar grabado al revés"}], "pie": "Un cuño de acero: el diseño está grabado en hueco y al revés, con un busto de Bolívar."}),
             ("h", "El golpe"),
             ("p", "El cospel se coloca sobre el cuño inferior y el superior baja con fuerza. El metal fluye hacia los huecos y copia el diseño. En épocas antiguas se hacía a mano con martillo; después llegaron las prensas mecánicas, que golpean parejo y miles de veces por hora."),
+            ("diagrama", "golpe"),
             ("h", "El canto"),
             ("p", "El borde se trabaja aparte o en el mismo golpe, con un collar que sujeta el disco. Puede quedar liso, estriado o con una leyenda. Un canto trabajado dificultaba recortar plata de la pieza y también hace más difícil copiarla."),
             ("h", "Qué puede salir mal"),
