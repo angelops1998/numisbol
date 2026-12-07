@@ -355,3 +355,8 @@ body.page-museo { background: #16171b; }
   .mu-hero .vitrina { min-height: calc(100svh - 64px); align-content: center; }
 }
 html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el salto por JS */
+/* Placa de la vitrina: todas las piezas en la misma celda, así la tarjeta mide siempre lo de la más larga */
+.mu .placa { display: grid; }
+.mu .placa > .placa-i, .mu .placa > button.placa-i:not(.on) { display: block; grid-area: 1 / 1; visibility: hidden; }
+.mu .placa > .placa-i.on { visibility: visible; }
+.mu .placa > .placa-nav { grid-row: 2; }
