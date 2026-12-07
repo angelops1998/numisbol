@@ -183,8 +183,9 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement, HDR = 64;
   var busy = false, y0 = null, x0 = 0, handled = false, skip = false;
-  function docTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
+  function docTop(el) { return el.getBoundingClientRect().top + window.scrollY; }
   function stops() {
+    var h = document.querySelector('.navbar, header'); HDR = h ? h.offsetHeight : 64;
     var s = [[0, 0]];
     [vit].concat([].slice.call(document.querySelectorAll('.mu .mu-sec'))).forEach(function (el) {
       var t = docTop(el); s.push([Math.max(0, t - HDR), t]);

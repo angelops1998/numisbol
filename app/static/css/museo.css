@@ -339,7 +339,4 @@ body.page-museo { background: #16171b; }
   .mu-hero-copy .mu-ctas { width: 100%; }
   .mu-hero .vitrina { min-height: calc(100svh - 64px); align-content: center; }
 }
-@media (max-width: 760px) and (pointer: coarse) {
-  html:has(.mu) { scroll-snap-type: y proximity; scroll-padding-top: 64px; }
-  .mu-hero-copy, .mu-hero .vitrina, .mu .mu-sec, .footer { scroll-snap-align: start; }
-}
+html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el salto por JS */
