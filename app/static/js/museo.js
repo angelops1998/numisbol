@@ -38,7 +38,7 @@
       el.prepend(e);
     }
     let ang = 0, busy = false;
-    const turn = () => {
+    const turn = (dur = 2400) => {
       if (busy) return; busy = true;
       const from = ang; ang += 180;
       const y = (d) => `rotateY(${from + d}deg)`;
@@ -51,7 +51,7 @@
         { transform: `translate3d(0,1.5%,0) rotateX(-6deg) ${y(188)} rotateZ(0deg)`, offset: .8 },
         { transform: `translate3d(0,-.6%,0) rotateX(2deg) ${y(177)} rotateZ(0deg)`, offset: .91 },
         { transform: `translate3d(0,0,0) rotateX(0deg) ${y(180)} rotateZ(0deg)` }
-      ], { duration: 2400, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done, () => {});
+      ], { duration: dur, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done, () => {});
     };
     turn.back = () => ang % 360 === 180;
     turn.busy = () => busy;
@@ -74,9 +74,10 @@
     };
     // Ciclo: anverso → reverso → vuelve al anverso → siguiente pieza.
     // solo el giro automático pasa a la pieza siguiente; si la tocó el usuario, la moneda queda en la cara que eligió
+    const FAST = 1300;   // al tocarla gira más rápido que el giro automático
     let autoTurn = false, pending = false;
     const turn = flipper(document.getElementById('vflip'), () => {
-      if (pending) { pending = false; autoTurn = false; turn(); return; }
+      if (pending) { pending = false; autoTurn = false; turn(FAST); return; }
       if (autoTurn && !turn.back()) show((cur + 1) % n);
       autoTurn = false;
       schedule();
@@ -85,7 +86,7 @@
     vcoin.addEventListener('click', () => {
       clearTimeout(timer);
       if (turn.busy()) { if (!autoTurn) pending = true; autoTurn = false; return; }   // ya está girando: se queda en la cara nueva
-      autoTurn = false; turn();
+      autoTurn = false; turn(FAST);
     });
     // tocar la placa abre la historia completa de la pieza
     const dlg = document.getElementById('pzDlg');
