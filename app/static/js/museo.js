@@ -181,9 +181,13 @@
   if (!vit) return;
   var mq = matchMedia('(max-width: 920px) and (pointer: coarse)');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var root = document.documentElement, HDR = 64;
+  var root = document.documentElement, HDR = 64, copy = document.querySelector('.mu-hero-copy');
   var busy = false, y0 = null, x0 = 0, handled = false, skip = false;
-  function docTop(el) { return el.getBoundingClientRect().top + window.scrollY; }
+  function docTop(el) {
+    // la vitrina se anima al aparecer (transform): su lugar real es donde termina el texto del hero
+    if (el === vit && copy) return copy.getBoundingClientRect().bottom + window.scrollY;
+    return el.getBoundingClientRect().top + window.scrollY;
+  }
   function stops() {
     var h = document.querySelector('.navbar, header'); HDR = h ? h.offsetHeight : 64;
     var s = [[0, 0]];
