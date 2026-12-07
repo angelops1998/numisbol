@@ -376,10 +376,13 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 @media (max-width: 959px) {
   .mu-hero .vcoin { width: clamp(120px, min(70vw, calc(100svh - 520px)), 320px); }
 }
-@media (min-width: 960px) { .mu .vit-head { display: none; } }
 @media (max-width: 959px) and (max-height: 700px) {
   .mu .vit-head .kicker { display: none; }
   .mu .vit-head { margin-bottom: 8px; }
   .mu .vit-head h2 { font-size: 24px; }
   .mu-hero .vcoin { width: clamp(100px, min(70vw, calc(100svh - 470px)), 320px); }
 }
+/* Aire entre el título de la vitrina y la moneda */
+.mu .vit-head { margin-bottom: 28px; }
+@media (max-width: 959px) and (max-height: 700px) { .mu .vit-head { margin-bottom: 18px; } }
+@media (min-width: 960px) { .mu .vit-head { margin-bottom: 36px; } }
