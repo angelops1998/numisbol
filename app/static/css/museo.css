@@ -415,3 +415,4 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .fig img { width: min(100%, 300px); height: auto; border-radius: 50%; filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)); }
 .mu .fig-1 img { width: min(100%, 340px); }
 .mu .fig figcaption { margin-top: 12px; color: var(--faint); font: 400 13px/1.5 var(--f-mono); text-align: center; }
+.mu .prosa > .fuente { font: 400 13px/1.5 var(--f-mono); color: var(--faint); margin: 36px 0 0; }

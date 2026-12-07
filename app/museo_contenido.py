@@ -511,6 +511,26 @@ _LECCIONES = [
             ("tip", "Una pieza limpiada pierde grado aunque se vea más brillante. Nunca limpies una moneda antigua."),
         ],
     },
+    {
+        "slug": "la-moneda-mula",
+        "titulo": "La moneda mula",
+        "bajada": "Mitad una cosa, mitad otra: el error de acuñación más raro y más soñado.",
+        "minutos": 3,
+        "fuente": "Basado en un texto de William Camacho Mendoza – Token King",
+        "bloques": [
+            ("p", "El nombre viene del animal: la mula es hija de burro y yegua, mitad una cosa y mitad otra. En numismática, una mula es una moneda acuñada con cuños que no estaban pensados para ir juntos."),
+            ("h", "Cómo se produce"),
+            ("p", "La combinación incorrecta puede ser del cuño del anverso, del reverso o incluso del canto. Los cuños pueden ser de la misma serie, sin que correspondiera unirlos, o de series completamente distintas."),
+            ("p", "Muchas mulas son errores accidentales y verdaderos. Otras se hicieron a propósito: por necesidad de producir monedas, o para fabricar una rareza destinada a coleccionistas, a veces de forma fraudulenta. Aun así hay mercado para ellas, igual que para las monedas bien acuñadas."),
+            ("h", "Qué denominación se le da"),
+            ("p", "La denominación de una mula la define el cospel, no los cuños. Si una pieza se acuñó en un cospel de 2 Bs, con el escudo en el anverso y el reverso de 1 Bs, se describe como mula de 2 Bs. Si ese mismo diseño cayó sobre un cospel de 50 centavos, se la describe como moneda de 50 centavos."),
+            ("h", "Falsificaciones"),
+            ("p", "Existen falsas mulas, casi siempre hechas alterando monedas auténticas. La más conocida es la «moneda de mago»: dos monedas se cortan, se lijan y se pegan para formar una sola. Se detectan con facilidad, pero pueden engañar a un coleccionista novato."),
+            ("h", "Por qué se persiguen"),
+            ("p", "Por su precio, las mulas no están al alcance de la mayoría. Sin embargo, tener aunque sea una es un logro: es el tipo de error de acuñación más raro, considerado el rey entre las monedas con error."),
+            ("tip", "Si una mula te parece demasiado perfecta o ves una línea en el canto, sospecha de una moneda de mago."),
+        ],
+    },
 ]
 
 GRADOS = [
@@ -563,7 +583,7 @@ _MODULOS = [
                      "como-se-fabrica-una-moneda", "pruebas-y-ensayos"]),
     ("Las monedas de Bolivia", ["series-de-monedas-bolivianas", "cecas-y-monogramas",
                                 "ensayadores-de-bolivia", "metal-peso-y-ley", "leer-una-ficha-del-catalogo"]),
-    ("Valor y estado", ["grados-de-conservacion", "que-hace-valiosa-una-pieza",
+    ("Valor y estado", ["grados-de-conservacion", "que-hace-valiosa-una-pieza", "la-moneda-mula",
                         "investigar-una-pieza", "errores-de-principiante"]),
     ("Autenticidad y cuidado", ["identificar-plata-sin-danarla", "pruebas-avanzadas-y-expertos",
                                 "certificar-una-moneda", "conservar-tu-coleccion"]),

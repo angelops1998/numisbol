@@ -134,6 +134,7 @@
       {% endif %}
     {% endfor %}
 
+    {% if leccion.fuente %}<p class="fuente reveal">{{ leccion.fuente }}</p>{% endif %}
     <nav class="pager reveal" aria-label="Otras lecciones">
       {% if prev %}<a href="/museo/escuela/{{ prev.slug }}"><small>← Lección {{ prev.num }}</small>{{ prev.titulo }}</a>{% else %}<a href="/museo#escuela"><small>← Escuela</small>Todas las lecciones</a>{% endif %}
       {% if next %}<a class="nx" href="/museo/escuela/{{ next.slug }}"><small>Lección {{ next.num }} →</small>{{ next.titulo }}</a>{% else %}<a class="nx" href="/museo#recorrido"><small>Seguir →</small>Recorrer las salas</a>{% endif %}
