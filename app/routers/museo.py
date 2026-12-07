@@ -121,7 +121,7 @@ def _ctx(request, db, **kw):
 async def museo_index(request: Request, db: Session = Depends(get_db)):
     salas, series, _ = _salas(db)
     return templates.TemplateResponse(request, "museo/index.html", _ctx(
-        request, db, salas=salas, piezas=C.PIEZAS, lecciones=C.LECCIONES,
+        request, db, salas=salas, piezas=C.PIEZAS, lecciones=C.LECCIONES, modulos=C.MODULOS,
         glosario=C.GLOSARIO, total_series=len(series),
         total_variantes=sum(len(s.variantes) for s in series),
     ))

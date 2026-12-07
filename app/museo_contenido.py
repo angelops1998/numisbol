@@ -94,10 +94,9 @@ RAREZAS = [
 
 # Lecciones de la Escuela. Cada bloque es ("p", texto), ("h", subtítulo),
 # ("tip", texto destacado) o ("diagrama", nombre del dibujo en _diagramas.html).
-LECCIONES = [
+_LECCIONES = [
     {
         "slug": "que-es-la-numismatica",
-        "num": "01",
         "titulo": "¿Qué es la numismática?",
         "bajada": "Del bolsillo al museo: qué estudia esta disciplina y por qué vale la pena coleccionar.",
         "minutos": 4,
@@ -118,7 +117,6 @@ LECCIONES = [
     },
     {
         "slug": "que-es-la-notafilia",
-        "num": "02",
         "titulo": "¿Qué es la notafilia?",
         "bajada": "El papel también es dinero: la rama que se dedica a los billetes y sus parientes.",
         "minutos": 3,
@@ -137,7 +135,6 @@ LECCIONES = [
     },
     {
         "slug": "que-hace-valiosa-una-pieza",
-        "num": "03",
         "titulo": "¿Qué hace valiosa una pieza?",
         "bajada": "Dos monedas o billetes casi iguales pueden valer cien veces distinto. Estas son las razones.",
         "minutos": 5,
@@ -166,7 +163,6 @@ LECCIONES = [
     },
     {
         "slug": "conservar-tu-coleccion",
-        "num": "04",
         "titulo": "Cómo conservar tu colección",
         "bajada": "Guardar, tocar y registrar: hábitos simples que protegen cada pieza por décadas.",
         "minutos": 4,
@@ -187,7 +183,6 @@ LECCIONES = [
     },
     {
         "slug": "investigar-una-pieza",
-        "num": "05",
         "titulo": "Cómo investigar una pieza",
         "bajada": "Antes de soñar con una fortuna, toca averiguar. Un método y las herramientas para saber qué tienes.",
         "minutos": 5,
@@ -214,7 +209,6 @@ LECCIONES = [
     },
     {
         "slug": "errores-de-principiante",
-        "num": "06",
         "titulo": "Errores de principiante",
         "bajada": "Todos empezamos sin saber. Estos tropiezos son los más comunes, y los más fáciles de evitar.",
         "minutos": 3,
@@ -235,7 +229,6 @@ LECCIONES = [
     },
     {
         "slug": "identificar-plata-sin-danarla",
-        "num": "07",
         "titulo": "Identificar plata sin dañarla",
         "bajada": "Peso, medidas, imán, sonido y vista: pruebas básicas que no dejan huella en la moneda.",
         "minutos": 6,
@@ -265,7 +258,6 @@ LECCIONES = [
     },
     {
         "slug": "pruebas-avanzadas-y-expertos",
-        "num": "08",
         "titulo": "Pruebas avanzadas y cuándo ir a un experto",
         "bajada": "Densidad, instrumentos y análisis profesional; y por qué los químicos están fuera de la lista.",
         "minutos": 5,
@@ -289,7 +281,6 @@ LECCIONES = [
     },
     {
         "slug": "certificar-una-moneda",
-        "num": "09",
         "titulo": "Certificar una moneda: qué es y cuándo conviene",
         "bajada": "Una moneda en plástico no es automáticamente valiosa. Cuándo la certificación sí aporta.",
         "minutos": 5,
@@ -307,6 +298,207 @@ LECCIONES = [
             ("p", "Las más conocidas a nivel internacional son NGC, PCGS y ANACS. No hay una mejor para todo: cambian los requisitos de acceso (algunas piden membresía o un distribuidor autorizado, otras reciben envíos directos) y el peso que cada una tiene entre los compradores de cada tipo de moneda. Elige según lo que tienes y dónde piensas venderla."),
             ("p", "Antes de decidir, reúne la identificación de la pieza, su peso y medidas, información de rareza, su estado aproximado, su valor de mercado y el costo total del proceso."),
             ("tip", "No confundas «quiero tenerla certificada» con «conviene certificarla». Si cuesta casi lo mismo que la moneda, ese dinero rinde más en otra pieza."),
+        ],
+    },
+    {
+        "slug": "como-se-fabrica-una-moneda",
+        "titulo": "Cómo se fabrica una moneda",
+        "bajada": "Del disco liso al diseño en relieve: cospel, cuños y golpe.",
+        "minutos": 3,
+        "bloques": [
+            ("p", "Fabricar una moneda se llama acuñar. Se parte de un cospel, un disco de metal liso con el peso y el diámetro de la moneda, y se lo golpea entre dos cuños para que el diseño quede marcado en ambas caras."),
+            ("h", "Los cuños"),
+            ("p", "El cuño es una pieza de acero grabada en hueco, con el diseño al revés. Uno graba el anverso y otro el reverso. Los cuños se desgastan, se rompen y se reemplazan, y cada reemplazo puede traer pequeñas diferencias: de ahí nacen muchas variantes."),
+            ("h", "El golpe"),
+            ("p", "El cospel se coloca sobre el cuño inferior y el superior baja con fuerza. El metal fluye hacia los huecos y copia el diseño. En épocas antiguas se hacía a mano con martillo; después llegaron las prensas mecánicas, que golpean parejo y miles de veces por hora."),
+            ("h", "El canto"),
+            ("p", "El borde se trabaja aparte o en el mismo golpe, con un collar que sujeta el disco. Puede quedar liso, estriado o con una leyenda. Un canto trabajado dificultaba recortar plata de la pieza y también hace más difícil copiarla."),
+            ("h", "Qué puede salir mal"),
+            ("p", "Un cospel mal centrado, un cuño gastado o dos cuños que no correspondían entre sí dejan piezas con defectos. Cuando el defecto es llamativo, el coleccionista lo busca y lo llama error o variedad."),
+            ("tip", "Si encuentras dos monedas del mismo año con detalles distintos, probablemente salieron de cuños diferentes."),
+        ],
+    },
+    {
+        "slug": "pruebas-y-ensayos",
+        "titulo": "Pruebas, ensayos y piezas de prueba",
+        "bajada": "Monedas que se acuñaron para probar, no para circular.",
+        "minutos": 2,
+        "bloques": [
+            ("p", "Antes de lanzar una emisión, las casas de moneda solían acuñar unas pocas piezas de prueba para comprobar que el diseño y el metal funcionaban. Esas piezas no se ponían en circulación: se hacían antes de la emisión oficial."),
+            ("h", "Los nombres que verás"),
+            ("p", "Prueba, ensayo o patrón son términos cercanos: una moneda de ensayo muestra un diseño o un metal que a veces no llegó a adoptarse. En inglés y francés aparecen como pattern y essai."),
+            ("p", "El pie fort es una variante: una pieza acuñada en un cospel más grueso y pesado que el normal, como muestra especial."),
+            ("h", "Por qué interesan"),
+            ("p", "Por su rareza y porque muestran cómo pudo ser una moneda y no fue. Al describirlas se las ubica según su denominación y su año, junto a la versión oficial, para poder compararlas."),
+            ("tip", "Una moneda de prueba no se compra a ojo: pide siempre una opinión especializada."),
+        ],
+    },
+    {
+        "slug": "series-de-monedas-bolivianas",
+        "titulo": "Las series de monedas bolivianas",
+        "bajada": "Soles, Boliviano, Melgarejos y Peso: cuatro sistemas entre 1827 y 1908.",
+        "minutos": 4,
+        "bloques": [
+            ("p", "La moneda boliviana de la época republicana se ordena en series, cada una con su propio sistema de valores. Conocerlas ayuda a ubicar cualquier pieza en el tiempo."),
+            ("h", "Soles, 1827–1863"),
+            ("p", "Fue el primer sistema. Las denominaciones eran 8, 4, 2, 1, medio y cuarto de sol. El de 8 soles equivalía a un peso."),
+            ("h", "Boliviano, 1864–1869"),
+            ("p", "Con el sistema decimal apareció el boliviano, con piezas de 1, un quinto, un décimo y un veinteavo de boliviano, además de 2 y 1 centésimo."),
+            ("h", "Melgarejos, 1865"),
+            ("p", "Una emisión corta y muy particular: el melgarejo, el medio melgarejo y el cuarto de melgarejo."),
+            ("h", "Peso, 1870–1908"),
+            ("p", "Volvió el nombre de peso con una pieza de 1 boliviano y fracciones en centavos: 50 (llamada cuadro), 20 (llamada chirola), 10, 5, 2 y 1 centavo."),
+            ("tabla", {"cols": ["Serie", "Años", "Denominaciones"], "filas": [
+                ["Soles", "1827–1863", "8, 4, 2, 1, ½ y ¼ de sol"],
+                ["Boliviano", "1864–1869", "1, 1/5, 1/10, 1/20 de boliviano; 2 y 1 centésimo"],
+                ["Melgarejos", "1865", "Melgarejo, medio y cuarto"],
+                ["Peso", "1870–1908", "1 boliviano; 50, 20, 10, 5, 2 y 1 centavo"],
+            ]}),
+            ("tip", "Para ubicar una moneda, mira primero su denominación: el nombre ya te dice a qué serie pertenece."),
+        ],
+    },
+    {
+        "slug": "cecas-y-monogramas",
+        "titulo": "Cecas y monogramas",
+        "bajada": "Dónde se acuñó cada moneda boliviana y cómo reconocer su marca.",
+        "minutos": 3,
+        "bloques": [
+            ("p", "La ceca es la casa de moneda donde se fabricó la pieza. Para identificarla, cada una dejaba una marca: un monograma, una letra o un símbolo."),
+            ("h", "Cecas bolivianas"),
+            ("p", "Potosí y La Paz son las grandes cecas del país. En Potosí la marca es un monograma que entrelaza las letras de su nombre; en La Paz se usó el nombre PAZ y también un monograma. Oruro tuvo una producción menor y su marca entrelaza las letras O y R."),
+            ("h", "Cecas en el extranjero"),
+            ("p", "Cuando la producción local no alcanzaba o se encargaban monedas modernas, se acuñó en otros países. Santiago de Chile usó una S como marca. Heaton, en Birmingham (Inglaterra), usó una H. King's Norton, también en Birmingham, no puso imagen ni letra."),
+            ("p", "En París la marca fue la letra A junto a símbolos de la casa de moneda, como los fasces, la cornucopia y la antorcha. En 1899 se acuñó allí sin ninguna figura."),
+            ("tabla", {"cols": ["Ceca", "Marca"], "filas": [
+                ["Potosí", "Monograma"],
+                ["Oruro", "Monograma OR"],
+                ["La Paz", "PAZ y monograma"],
+                ["Santiago", "Letra S"],
+                ["Heaton (Birmingham)", "Letra H"],
+                ["King's Norton (Birmingham)", "Sin marca"],
+                ["París", "Letra A y símbolos"],
+            ]}),
+            ("tip", "La misma moneda acuñada en dos cecas distintas cuenta como variante: anota siempre la ceca."),
+        ],
+    },
+    {
+        "slug": "ensayadores-de-bolivia",
+        "titulo": "Los ensayadores de las monedas bolivianas",
+        "bajada": "Quiénes eran las iniciales que aparecen junto a la fecha.",
+        "minutos": 5,
+        "bloques": [
+            ("p", "El ensayador verificaba la ley del metal y respondía por ella. Por eso firmaba la moneda con una o dos letras. Leerlas permite saber quién trabajó en la ceca el año de una pieza."),
+            ("h", "Cómo cambió la firma"),
+            ("p", "En cada ceca trabajaban un ensayador mayor, un segundo y a veces aprendices. Entre 1827 y 1869 las monedas llevan dos letras: las iniciales del nombre de cada uno, o del nombre y apellido, según el caso. Entre 1870 y 1872 se pasó a las iniciales del primer apellido; una ley de octubre de 1869 ordenó representar a los ensayadores por sus apellidos."),
+            ("p", "Desde 1872 se dejó de poner a los dos y quedó solo el ensayador mayor, con la inicial de su nombre y de su primer apellido. En La Paz hubo casos de una sola letra."),
+            ("h", "Ensayadores de Potosí, primera etapa"),
+            ("tabla", {"cols": ["Letra", "Ensayador", "Años"], "filas": [
+                ["J", "Juan Palomo y Sierra", "1825–1832"],
+                ["M", "Diego Miguel López", "1827–1829 y 1833–1839"],
+                ["L", "Luis de Aguilar", "1830–1843"],
+                ["F", "Francisco José de Matos", "1830–1831"],
+                ["R", "Rafael Mariano Bustillo", "1839–1847"],
+                ["F", "Fortunato Eguivar", "1848–1869"],
+                ["R", "Manuel Telesforo Ramires", "1848–1851 y 1870–1871"],
+                ["M", "Manuel Berrios", "1848–1855"],
+                ["P", "Pedro Zambrana", "1849–1872"],
+                ["J", "Joaquín Zemborain", "1849–1862"],
+                ["E", "Fortunato Eguivar", "1870–1871"],
+            ]}),
+            ("h", "Etapa moderna"),
+            ("p", "Con la firma única, las iniciales son las del nombre y primer apellido."),
+            ("tabla", {"cols": ["Iniciales", "Ensayador", "Años"], "filas": [
+                ["F.E.", "Fortunato Eguivar", "1872–1890"],
+                ["C.B.", "Carlos Bogen", "1890–1894 y 1896–1899"],
+                ["E.S.", "Edmundo Sleverlink", "1894–1896"],
+                ["M.M.", "Mariano Matos", "1899–1908"],
+                ["A.B.", "Arturo Berrios", "1905–1906"],
+            ]}),
+            ("h", "Otras cecas"),
+            ("p", "En La Paz trabajaron Joaquín Zemborain (J, 1853), Pedro Zambrana (P, 1853 y 1859) y Fortunato Eguivar (F, 1854–1855). En Oruro, en 1849, firmaron J.M.: Joaquín Zemborain y Manuel Berrios, aunque Berrios no viajó y el ensayo lo hizo Zemborain."),
+            ("tip", "Dos monedas del mismo año con ensayadores distintos son variantes diferentes: algunas combinaciones son muy escasas."),
+        ],
+    },
+    {
+        "slug": "metal-peso-y-ley",
+        "titulo": "Metal, peso y ley de la plata",
+        "bajada": "Qué dice la ley de una moneda y cómo se expresaba en dineros.",
+        "minutos": 4,
+        "bloques": [
+            ("p", "Tres datos describen el cuerpo de una moneda: de qué metal es, cuánto pesa y cuánto metal fino tiene."),
+            ("h", "Metales"),
+            ("p", "Las monedas bolivianas se acuñaron en varios metales: plata (Ag), cobre (Cu), níquel (Ni), bronce y vellón, que es una aleación de plata con mucho cobre. Los símbolos químicos abrevian la ficha."),
+            ("h", "Peso y módulo"),
+            ("p", "El peso se da en gramos con un decimal y el módulo, o diámetro, en milímetros con dos. Ninguna moneda pesa o mide exactamente igual que otra de su tipo, así que lo normal es dar un rango: el de la pieza más pesada o grande y el de la más liviana o chica."),
+            ("h", "La ley en dineros"),
+            ("p", "La ley, o título, es la proporción de plata fina de la aleación. En las monedas antiguas se medía en dineros: la unidad se dividía en 12 partes, los dineros, y cada dinero en 24 granos. La plata pura era de 12 dineros, o 12/12."),
+            ("p", "Una moneda de 10 dineros tiene 10/12 de plata y 2/12 de metal más barato, la liga. Hoy la ley se expresa en milésimas."),
+            ("tabla", {"cols": ["Nombre", "Milésimas", "Pureza", "Dineros"], "filas": [
+                ["Plata pura", "999", "99,9 %", "12"],
+                ["Plata de primera ley", "925", "92,5 %", "11,1"],
+                ["Plata de segunda ley", "800", "80 %", "9,6"],
+            ]}),
+            ("tip", "Si una ficha da el peso como rango, no dudes de una pieza por diferencias pequeñas: entra en la variación normal."),
+        ],
+    },
+    {
+        "slug": "leer-una-ficha-del-catalogo",
+        "titulo": "Cómo leer una ficha del catálogo",
+        "bajada": "Abreviaturas, denominaciones y escala de rareza para entender cualquier descripción.",
+        "minutos": 4,
+        "bloques": [
+            ("p", "Los catálogos usan un lenguaje compacto. Con unas pocas claves se lee casi cualquier ficha."),
+            ("h", "Orden de la descripción"),
+            ("p", "Las monedas se describen por tipo y en orden cronológico. Dentro de cada tipo se empieza por la denominación más alta, por ejemplo 8 soles o 1 boliviano, y se baja hasta la menor. Se identifican todas las denominaciones que existen y todas las variedades."),
+            ("p", "Normalmente solo se describe en detalle la denominación mayor; si las otras tienen cambios importantes, se anotan como variedades. Si el busto, el escudo o los animales cambian de diseño, se vuelve a describir."),
+            ("h", "Abreviaturas frecuentes"),
+            ("tabla", {"cols": ["Abreviatura", "Significa"], "filas": [
+                ["Bº", "Boliviano"],
+                ["Cents, Cnts", "Centavos"],
+                ["Cntm", "Centésimos"],
+                ["Dˢ", "Dineros o décimos, según el contexto"],
+                ["G.", "Granos"],
+                ["Gms, Gs", "Gramos"],
+                ["Mˢ", "Milésimos"],
+                ["Peᵉ", "Presidente"],
+                ["Pº", "Peso"],
+                ["Socn.", "Socavón"],
+            ]}),
+            ("h", "La escala de rareza"),
+            ("p", "Cada variante lleva una sigla: U (una conocida), ER (extremadamente rara), RR (rarísima), MR (muy rara), R (rara), E (escasa), C (común) y MC (muy común). Es un método tradicional y se basa en la experiencia del autor, la opinión de coleccionistas y lo que dicen catálogos y revistas."),
+            ("h", "Lo que algunas fichas dejan fuera"),
+            ("p", "Hay libros que son estudios y no catálogos: evitan poner precios para no generar conflictos ni especulación. También pueden omitir una codificación propia y numerar las piezas en orden dentro de su capítulo."),
+            ("tip", "Ante una abreviatura que no conoces, mira primero si está en el glosario del museo."),
+        ],
+    },
+    {
+        "slug": "partes-de-una-moneda",
+        "titulo": "Las partes de una moneda",
+        "bajada": "Anverso, reverso, canto y leyenda: el vocabulario básico para describir cualquier pieza.",
+        "minutos": 3,
+        "bloques": [
+            ("p", "Antes de catalogar una moneda conviene saber nombrar cada una de sus partes. Así se describen las piezas en los libros, en las subastas y entre coleccionistas."),
+            ("diagrama", "partes"),
+            ("h", "Las dos caras"),
+            ("p", "El anverso es la cara principal: en las monedas bolivianas suele llevar el escudo o el busto de Bolívar. El reverso es la cara opuesta, donde casi siempre va el valor."),
+            ("h", "Lo que rodea al diseño"),
+            ("p", "La leyenda es el texto que corre alrededor. El campo es el espacio liso donde se apoya el dibujo. El listel es el borde elevado que protege el diseño del desgaste, y el exergo es la franja inferior, separada por una línea, donde a menudo aparecen la fecha o la ceca."),
+            ("h", "El canto"),
+            ("p", "Es el borde, la tercera cara de la moneda. Puede ser liso, estriado, con leyenda o con un dibujo. En la época colonial el canto decorado servía para que nadie recortara plata de la pieza sin que se notara."),
+            ("tip", "En una ficha, describe siempre primero el anverso y después el reverso."),
+        ],
+    },
+    {
+        "slug": "grados-de-conservacion",
+        "titulo": "Grados de conservación",
+        "bajada": "De la pieza gastada a la sin circular: cómo se mide el estado de una moneda.",
+        "minutos": 5,
+        "bloques": [
+            ("p", "El valor de una moneda depende de su rareza, pero también, y muchas veces más, de su estado. Para hablar todos el mismo idioma se usa una escala de grados."),
+            ("diagrama", "grados"),
+            ("h", "Cómo mirar una moneda"),
+            ("p", "Fíjate primero en los puntos altos del diseño: el pelo de un busto, las plumas de un ave, las cumbres de un cerro. Son lo primero que se desgasta. Después mira el brillo original de acuñación, que se pierde con el uso o con la limpieza."),
+            ("tip", "Una pieza limpiada pierde grado aunque se vea más brillante. Nunca limpies una moneda antigua."),
         ],
     },
 ]
@@ -340,9 +532,46 @@ GLOSARIO = [
     ("Notafilia", "Estudio y coleccionismo de billetes, vales y otros papeles monetarios."),
     ("Pátina", "Capa fina de oxidación que el tiempo forma sobre el metal; se conserva, no se limpia."),
     ("Ping test", "Prueba que consiste en escuchar el sonido de una moneda al hacerla vibrar; orienta, pero no prueba nada por sí sola."),
+    ("Dinero", "Unidad antigua de ley de la plata: 12 dineros equivalen a plata pura, y cada dinero tiene 24 granos."),
+    ("Grano", "Subdivisión del dinero en la ley de la plata (24 granos por dinero)."),
+    ("Liga", "Metal menos valioso que se mezcla con la plata en una aleación."),
+    ("Monograma", "Letras entrelazadas en un solo signo; con él las cecas marcaban sus monedas."),
+    ("Patrón o ensayo", "Moneda de prueba acuñada antes de la emisión oficial para verificar diseño y metal; no circulaba."),
+    ("Pie fort", "Pieza de prueba acuñada en un cospel más grueso y pesado que el normal."),
+    ("Vellón", "Aleación de plata con mucho cobre."),
     ("Resello", "Marca estampada después de la acuñación para revalidar o cambiar el valor de una pieza."),
     ("Reverso", "Cara opuesta al anverso; suele llevar el valor."),
     ("Sobrefecha", "Fecha regrabada sobre otra anterior en el mismo cuño, como 1854/3."),
     ("Tirada", "Cantidad de monedas acuñadas de un tipo y año."),
     ("Variante", "Versión de una serie que cambia en año, ensayador, ceca o algún detalle del cuño."),
 ]
+
+# Orden y módulos de la Escuela. Para mover o sumar una lección alcanza con
+# editar esta lista; la numeración y el "anterior/siguiente" se calculan solos.
+_MODULOS = [
+    ("Fundamentos", ["que-es-la-numismatica", "que-es-la-notafilia", "partes-de-una-moneda",
+                     "como-se-fabrica-una-moneda", "pruebas-y-ensayos"]),
+    ("Las monedas de Bolivia", ["series-de-monedas-bolivianas", "cecas-y-monogramas",
+                                "ensayadores-de-bolivia", "metal-peso-y-ley", "leer-una-ficha-del-catalogo"]),
+    ("Valor y estado", ["grados-de-conservacion", "que-hace-valiosa-una-pieza",
+                        "investigar-una-pieza", "errores-de-principiante"]),
+    ("Autenticidad y cuidado", ["identificar-plata-sin-danarla", "pruebas-avanzadas-y-expertos",
+                                "certificar-una-moneda", "conservar-tu-coleccion"]),
+]
+
+_por_slug = {l["slug"]: l for l in _LECCIONES}
+LECCIONES = []
+MODULOS = []
+for _i, (_titulo, _slugs) in enumerate(_MODULOS, 1):
+    _grupo = []
+    for _s in _slugs:
+        _l = _por_slug[_s]
+        _l["num"] = f"{len(LECCIONES) + 1:02d}"
+        _l["modulo"] = _i
+        LECCIONES.append(_l)
+        _grupo.append(_l)
+    MODULOS.append({"num": _i, "titulo": _titulo, "lecciones": _grupo})
+assert len(LECCIONES) == len(_LECCIONES), "lección sin módulo"
+
+import unicodedata as _u
+GLOSARIO.sort(key=lambda t: _u.normalize("NFD", t[0]).encode("ascii", "ignore").decode().lower())

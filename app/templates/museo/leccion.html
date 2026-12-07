@@ -76,6 +76,7 @@
       {% if tipo == "p" %}<p class="reveal">{{ val }}</p>
       {% elif tipo == "h" %}<h2 class="reveal">{{ val }}</h2>
       {% elif tipo == "tip" %}<aside class="tip reveal"><span>Consejo</span>{{ val }}</aside>
+      {% elif tipo == "tabla" %}<div class="tabla-wrap reveal"><table class="tabla"><thead><tr>{% for c in val.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for f in val.filas %}<tr>{% for c in f %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
       {% elif tipo == "diagrama" %}<div class="reveal">{{ diagrama(val) }}</div>
       {% endif %}
     {% endfor %}

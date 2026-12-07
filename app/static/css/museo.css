@@ -197,10 +197,10 @@ body.page-museo { background: #16171b; }
 .mu .mu-escuela { background: var(--bg-2); border-block: 1px solid var(--line); }
 .mu .lecciones { display: grid; gap: 16px; }
 @media (min-width: 720px) { .mu .lecciones { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 720px) and (max-width: 1079px) { .mu .lecciones > :first-child:nth-last-child(odd) { grid-column: span 2; } }
+@media (min-width: 720px) and (max-width: 1079px) { .mu .lecciones > :last-child:nth-child(odd) { grid-column: span 2; } }
 @media (min-width: 1080px) { .mu .lecciones { grid-template-columns: repeat(3, 1fr); } }
-/* Sin huecos: si sobra una tarjeta en la última fila, la primera y la última se ensanchan. */
-@media (min-width: 1080px) { .mu .lecciones > :first-child:nth-last-child(3n+1), .mu .lecciones > :last-child:nth-child(3n+1) { grid-column: span 2; } }
+/* Sin huecos: la última tarjeta rellena lo que sobra de la fila. */
+@media (min-width: 1080px) { .mu .lecciones > :last-child:nth-child(3n+1) { grid-column: span 3; } .mu .lecciones > :last-child:nth-child(3n+2) { grid-column: span 2; } }
 .mu .leccion-card { display: flex; flex-direction: column; gap: 10px; min-height: 260px; padding: 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); transition: border-color .3s, transform .4s var(--ease); }
 .mu .leccion-card:hover { border-color: var(--gold-2); transform: translateY(-4px); }
 .mu .lnum { font: 500 italic 52px/1 var(--f-serif); color: var(--gold-2); }
@@ -399,3 +399,13 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
   .mu .vit-head { margin-bottom: 18px; }
   .mu-hero .vcoin { width: clamp(90px, min(70vw, calc(100svh - 470px)), 320px); }
 }
+
+/* Escuela: módulos y tablas */
+.mu .modulo { margin: 48px 0 18px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.mu .modulo:first-of-type { margin-top: 8px; }
+.mu .modulo span { font: 500 11px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.mu .modulo h3 { font-size: 30px; margin: 0; }
+.mu .tabla-wrap { margin: 28px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.mu .tabla { width: 100%; border-collapse: collapse; font: 400 17px/1.4 var(--f-serif); color: #e3ded4; }
+.mu .tabla th { text-align: left; font: 500 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); padding: 14px 18px; background: var(--panel); }
+.mu .tabla td { padding: 12px 18px; border-top: 1px solid var(--line); }
