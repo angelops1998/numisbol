@@ -33,6 +33,58 @@
   </svg>
   <figcaption>Anverso de una moneda y, a la derecha, su canto visto de costado.</figcaption>
 </figure>
+{% elif nombre == "fabricacion" %}
+<figure class="diag diag-svg">
+  <svg viewBox="0 0 640 250" role="img" aria-label="Fabricación de una moneda: cospel, golpe entre dos cuños y moneda terminada">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="90" cy="110" r="50" fill="rgba(227,192,126,.12)"/>
+      <rect x="260" y="40" width="100" height="36" rx="4" fill="rgba(227,192,126,.18)"/>
+      <rect x="270" y="98" width="80" height="14" rx="3" fill="rgba(227,192,126,.35)"/>
+      <rect x="260" y="134" width="100" height="36" rx="4" fill="rgba(227,192,126,.18)"/>
+      <path d="M310 20 v14 M302 28 l8 8 l8 -8"/>
+      <circle cx="550" cy="110" r="50" fill="rgba(227,192,126,.12)"/>
+      <circle cx="550" cy="110" r="42" stroke-dasharray="2 4"/>
+      <path d="M528 128 l22 -28 l22 28 z"/>
+      <path d="M160 110 h60 M212 102 l8 8 l-8 8"/>
+      <path d="M420 110 h60 M472 102 l8 8 l-8 8"/>
+    </g>
+    <g font-family="JetBrains Mono,monospace" font-size="13" fill="currentColor" text-anchor="middle">
+      <text x="90" y="198">1 · COSPEL</text><text x="310" y="198">2 · GOLPE ENTRE CUÑOS</text><text x="550" y="198">3 · MONEDA</text>
+      <text x="310" y="60" font-size="11">cuño del anverso</text><text x="310" y="157" font-size="11">cuño del reverso</text><text x="310" y="108" font-size="11" fill="#14161a">cospel</text>
+    </g>
+  </svg>
+  <figcaption>Un disco de metal liso se golpea entre dos cuños grabados y queda marcado en ambas caras.</figcaption>
+</figure>
+{% elif nombre == "ley" %}
+<figure class="diag diag-svg">
+  <svg viewBox="0 0 640 230" role="img" aria-label="Ley de la plata: proporción de plata fina sobre 12 dineros">
+    {% for nombre_b, d, y in [("Plata pura", 12, 20), ("Primera ley", 11.1, 84), ("Segunda ley", 9.6, 148)] %}
+    <text x="0" y="{{ y + 18 }}" font-family="JetBrains Mono,monospace" font-size="13" fill="currentColor">{{ nombre_b|upper }}</text>
+    <rect x="150" y="{{ y }}" width="420" height="30" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+    <rect x="150" y="{{ y }}" width="{{ (420 * d / 12)|round(1) }}" height="30" rx="3" fill="rgba(227,192,126,.75)"/>
+    <text x="580" y="{{ y + 20 }}" font-family="JetBrains Mono,monospace" font-size="14" fill="currentColor">{{ d|string|replace('.', ',') }}</text>
+    {% endfor %}
+    <g stroke="currentColor" stroke-opacity=".35">{% for i in range(1, 12) %}<line x1="{{ 150 + 35 * i }}" x2="{{ 150 + 35 * i }}" y1="10" y2="190"/>{% endfor %}</g>
+    <text x="150" y="215" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">cada marca es 1 dinero; el hueco es la liga</text>
+  </svg>
+  <figcaption>Proporción de plata fina en una escala de 12 dineros.</figcaption>
+</figure>
+{% elif nombre == "series" %}
+<figure class="diag diag-svg">
+  <svg viewBox="0 0 640 230" role="img" aria-label="Línea de tiempo de las series de monedas bolivianas, 1825 a 1910">
+    {% set x0 = 20 %}{% set k = 600 / 85 %}
+    <line x1="20" x2="620" y1="170" y2="170" stroke="currentColor" stroke-opacity=".5"/>
+    {% for yr in [1825, 1850, 1875, 1900] %}
+    <line x1="{{ x0 + (yr - 1825) * k }}" x2="{{ x0 + (yr - 1825) * k }}" y1="166" y2="176" stroke="currentColor"/>
+    <text x="{{ x0 + (yr - 1825) * k }}" y="196" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">{{ yr }}</text>
+    {% endfor %}
+    {% for nom, a, b, y in [("SOLES", 1827, 1863, 24), ("BOLIVIANO", 1864, 1869, 64), ("MELGAREJOS", 1865, 1865, 104), ("PESO", 1870, 1908, 24)] %}
+    <rect x="{{ x0 + (a - 1825) * k }}" y="{{ y }}" width="{{ [(b - a + 1) * k, 6]|max }}" height="28" rx="3" fill="rgba(227,192,126,.7)"/>
+    <text x="{{ x0 + (a - 1825) * k + 4 }}" y="{{ y - 6 }}" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">{{ nom }} {{ a }}{% if b != a %}–{{ b }}{% endif %}</text>
+    {% endfor %}
+  </svg>
+  <figcaption>Las cuatro series de la época republicana temprana.</figcaption>
+</figure>
 {% elif nombre == "grados" %}
 <figure class="diag diag-grados">
   <div class="grados">
@@ -76,6 +128,7 @@
       {% if tipo == "p" %}<p class="reveal">{{ val }}</p>
       {% elif tipo == "h" %}<h2 class="reveal">{{ val }}</h2>
       {% elif tipo == "tip" %}<aside class="tip reveal"><span>Consejo</span>{{ val }}</aside>
+      {% elif tipo == "fig" %}<figure class="fig reveal fig-{{ val.imgs|length }}"><div class="fig-row">{% for im in val.imgs %}<img src="{{ static_v(im.src) }}" alt="{{ im.alt }}" loading="lazy" width="300" height="300">{% endfor %}</div><figcaption>{{ val.pie }}</figcaption></figure>
       {% elif tipo == "tabla" %}<div class="tabla-wrap reveal"><table class="tabla"><thead><tr>{% for c in val.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for f in val.filas %}<tr>{% for c in f %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
       {% elif tipo == "diagrama" %}<div class="reveal">{{ diagrama(val) }}</div>
       {% endif %}

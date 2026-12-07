@@ -102,6 +102,7 @@ _LECCIONES = [
         "minutos": 4,
         "bloques": [
             ("p", "La palabra viene del latín nummus, moneda. La numismática se ocupa del dinero en su forma física: lo investiga, lo ordena y lo conserva. Hay quienes la practican como estudio y quienes la disfrutan como pasatiempo, y casi siempre ambas cosas van juntas."),
+            ("fig", {"imgs": [{"src": "img/home/soles1827_8_a.webp", "alt": "8 soles de 1827, anverso"}, {"src": "img/home/bolivar_plata.webp", "alt": "Medalla de plata de Simón Bolívar"}], "pie": "Una moneda (8 soles, 1827) y una medalla de Bolívar: dos objetos de estudio de la numismática."}),
             ("p", "Una moneda guarda pistas de su tiempo: quién gobernaba, qué metal abundaba, qué símbolos unían a un país o cuánto valía el trabajo de la gente. Leerlas es otra manera de aprender historia."),
             ("h", "Su campo de estudio"),
             ("p", "El centro son las monedas, de cualquier época y metal. Alrededor aparecen las medallas que recuerdan un hecho o a una persona, las fichas que se usaban en lugar de dinero en minas, haciendas o comercios, y las condecoraciones. También interesan las herramientas del oficio, como los cuños, y las pruebas que se hicieron antes de acuñar una serie."),
@@ -140,6 +141,7 @@ _LECCIONES = [
         "minutos": 5,
         "bloques": [
             ("p", "Quien empieza suele pensar que una moneda vale por su antigüedad o por su metal. Ayuda, pero no alcanza: el precio sale de varios factores que se suman y se cruzan."),
+            ("fig", {"imgs": [{"src": "img/home/veinte1907_a.webp", "alt": "20 centavos de 1907, anverso"}, {"src": "img/home/veinte1907_r.webp", "alt": "20 centavos de 1907, reverso"}], "pie": "20 centavos de 1907: de 41.905 acuñadas, sobrevive poco más de una decena."}),
             ("h", "Rareza"),
             ("p", "Cuantos menos ejemplares sobreviven, más difícil es conseguir uno. No importa solo cuántas se acuñaron, sino cuántas llegaron hasta hoy: muchas tiradas de plata terminaron fundidas. En el catálogo cada variante lleva su grado de rareza."),
             ("h", "Estado de conservación"),
@@ -307,6 +309,7 @@ _LECCIONES = [
         "minutos": 3,
         "bloques": [
             ("p", "Fabricar una moneda se llama acuñar. Se parte de un cospel, un disco de metal liso con el peso y el diámetro de la moneda, y se lo golpea entre dos cuños para que el diseño quede marcado en ambas caras."),
+            ("diagrama", "fabricacion"),
             ("h", "Los cuños"),
             ("p", "El cuño es una pieza de acero grabada en hueco, con el diseño al revés. Uno graba el anverso y otro el reverso. Los cuños se desgastan, se rompen y se reemplazan, y cada reemplazo puede traer pequeñas diferencias: de ahí nacen muchas variantes."),
             ("h", "El golpe"),
@@ -340,6 +343,8 @@ _LECCIONES = [
         "minutos": 4,
         "bloques": [
             ("p", "La moneda boliviana de la época republicana se ordena en series, cada una con su propio sistema de valores. Conocerlas ayuda a ubicar cualquier pieza en el tiempo."),
+            ("diagrama", "series"),
+            ("fig", {"imgs": [{"src": "img/home/sol_a.webp", "alt": "8 soles de 1841"}, {"src": "img/home/cuartillo_a.webp", "alt": "Moneda menor de 1852"}], "pie": "Dos monedas de la serie Soles: un 8 soles de 1841 y una pieza menor de 1852."}),
             ("h", "Soles, 1827–1863"),
             ("p", "Fue el primer sistema. Las denominaciones eran 8, 4, 2, 1, medio y cuarto de sol. El de 8 soles equivalía a un peso."),
             ("h", "Boliviano, 1864–1869"),
@@ -364,6 +369,7 @@ _LECCIONES = [
         "minutos": 3,
         "bloques": [
             ("p", "La ceca es la casa de moneda donde se fabricó la pieza. Para identificarla, cada una dejaba una marca: un monograma, una letra o un símbolo."),
+            ("fig", {"imgs": [{"src": "img/home/reales1825_r.webp", "alt": "Reverso de un 8 reales de 1825"}], "pie": "Reverso de un 8 reales de 1825, acuñado en Potosí."}),
             ("h", "Cecas bolivianas"),
             ("p", "Potosí y La Paz son las grandes cecas del país. En Potosí la marca es un monograma que entrelaza las letras de su nombre; en La Paz se usó el nombre PAZ y también un monograma. Oruro tuvo una producción menor y su marca entrelaza las letras O y R."),
             ("h", "Cecas en el extranjero"),
@@ -388,6 +394,7 @@ _LECCIONES = [
         "minutos": 5,
         "bloques": [
             ("p", "El ensayador verificaba la ley del metal y respondía por ella. Por eso firmaba la moneda con una o dos letras. Leerlas permite saber quién trabajó en la ceca el año de una pieza."),
+            ("fig", {"imgs": [{"src": "img/home/sol_r.webp", "alt": "Reverso de un 8 soles de 1841 con P, 8S, 1841 y L.R."}], "pie": "En este 8 soles de 1841 se lee P (Potosí), 8S (valor), el año y L.R.: Luis de Aguilar y Rafael Mariano Bustillo."}),
             ("h", "Cómo cambió la firma"),
             ("p", "En cada ceca trabajaban un ensayador mayor, un segundo y a veces aprendices. Entre 1827 y 1869 las monedas llevan dos letras: las iniciales del nombre de cada uno, o del nombre y apellido, según el caso. Entre 1870 y 1872 se pasó a las iniciales del primer apellido; una ley de octubre de 1869 ordenó representar a los ensayadores por sus apellidos."),
             ("p", "Desde 1872 se dejó de poner a los dos y quedó solo el ensayador mayor, con la inicial de su nombre y de su primer apellido. En La Paz hubo casos de una sola letra."),
@@ -438,6 +445,8 @@ _LECCIONES = [
                 ["Plata de primera ley", "925", "92,5 %", "11,1"],
                 ["Plata de segunda ley", "800", "80 %", "9,6"],
             ]}),
+            ("diagrama", "ley"),
+            ("fig", {"imgs": [{"src": "img/home/soles1827_8_a.webp", "alt": "8 soles de 1827"}], "pie": "El 8 soles de 1827 era de plata de 10 dineros 20 granos."}),
             ("tip", "Si una ficha da el peso como rango, no dudes de una pieza por diferencias pequeñas: entra en la variación normal."),
         ],
     },
@@ -479,6 +488,7 @@ _LECCIONES = [
         "bloques": [
             ("p", "Antes de catalogar una moneda conviene saber nombrar cada una de sus partes. Así se describen las piezas en los libros, en las subastas y entre coleccionistas."),
             ("diagrama", "partes"),
+            ("fig", {"imgs": [{"src": "img/home/sol_a.webp", "alt": "Anverso de un 8 soles de 1841"}, {"src": "img/home/sol_r.webp", "alt": "Reverso de un 8 soles de 1841"}], "pie": "Anverso y reverso de un 8 soles de 1841."}),
             ("h", "Las dos caras"),
             ("p", "El anverso es la cara principal: en las monedas bolivianas suele llevar el escudo o el busto de Bolívar. El reverso es la cara opuesta, donde casi siempre va el valor."),
             ("h", "Lo que rodea al diseño"),
