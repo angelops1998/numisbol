@@ -360,3 +360,13 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .placa > .placa-i, .mu .placa > button.placa-i:not(.on) { display: block; grid-area: 1 / 1; visibility: hidden; }
 .mu .placa > .placa-i.on { visibility: visible; }
 .mu .placa > .placa-nav { grid-row: 2; }
+/* Móvil: moneda + placa entran juntas en la pantalla; la moneda se achica según el alto disponible */
+@media (max-width: 959px) {
+  .mu-hero .vitrina { padding-top: 12px; padding-bottom: 12px; }
+  .mu-hero .vcoin { width: clamp(130px, min(74vw, calc(100svh - 470px)), 320px); }
+  .mu-hero .pedestal { margin-top: 10px; height: 16px; }
+  .mu-hero .placa { margin-top: 8px; padding: 14px 16px 10px; }
+  .mu-hero .placa strong { font-size: 23px; }
+  .mu-hero .placa-leer { margin-top: 6px; }
+  .mu-hero .placa-nav { margin-top: 10px; padding-top: 10px; }
+}
