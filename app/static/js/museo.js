@@ -227,7 +227,7 @@
     var st = stops(), target = null, tel = null, i;
     if (dy < 0) {
       // bajar: saltar solo si el bloque siguiente ya asoma (no se saltea contenido de un bloque largo)
-      for (i = 0; i < st.length; i++) if (st[i][0] > y + 60) { if (st[i][1] - y <= innerHeight + 48) { target = st[i][0]; tel = st[i][2]; } break; }
+      for (i = 0; i < st.length; i++) if (st[i][0] > y + 60) { if (st[i][1] - y <= innerHeight + 140) { target = st[i][0]; tel = st[i][2]; } break; }
     } else {
       // subir: solo si estamos al inicio de un bloque; si el anterior es largo, ir a su final
       for (i = st.length - 1; i > 0; i--) if (Math.abs(y - st[i][0]) <= 24) {
