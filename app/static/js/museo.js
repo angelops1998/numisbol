@@ -54,6 +54,7 @@
       ], { duration: 2400, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }).finished.then(done, () => {});
     };
     turn.back = () => ang % 360 === 180;
+    turn.busy = () => busy;
     turn.reset = () => { el.getAnimations().forEach((a) => a.cancel()); busy = false; ang = 0; el.style.transform = ''; return true; };
     return turn;
   };
@@ -72,12 +73,20 @@
       num.textContent = String(i + 1).padStart(2, '0');
     };
     // Ciclo: anverso → reverso → vuelve al anverso → siguiente pieza.
+    // solo el giro automático pasa a la pieza siguiente; si la tocó el usuario, la moneda queda en la cara que eligió
+    let autoTurn = false, pending = false;
     const turn = flipper(document.getElementById('vflip'), () => {
-      if (!turn.back()) show((cur + 1) % n);
+      if (pending) { pending = false; autoTurn = false; turn(); return; }
+      if (autoTurn && !turn.back()) show((cur + 1) % n);
+      autoTurn = false;
       schedule();
     });
-    const schedule = () => { clearTimeout(timer); if (motion && n) timer = setTimeout(() => { if (document.visibilityState === 'visible') turn(); else schedule(); }, 3200); };
-    vcoin.addEventListener('click', () => { clearTimeout(timer); turn(); });
+    const schedule = () => { clearTimeout(timer); if (motion && n) timer = setTimeout(() => { if (document.visibilityState === 'visible') { autoTurn = true; turn(); } else schedule(); }, 3200); };
+    vcoin.addEventListener('click', () => {
+      clearTimeout(timer);
+      if (turn.busy()) { if (!autoTurn) pending = true; autoTurn = false; return; }   // ya está girando: se queda en la cara nueva
+      autoTurn = false; turn();
+    });
     // tocar la placa abre la historia completa de la pieza
     const dlg = document.getElementById('pzDlg');
     if (dlg) {
@@ -89,7 +98,7 @@
       dlg.addEventListener('close', schedule);
       dlg.addEventListener('click', (e) => { const r = dlg.getBoundingClientRect(); if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close(); });   // tocar fuera cierra
     }
-    const go = (d) => { if (turn.reset()) { show((cur + d + n) % n); schedule(); } };
+    const go = (d) => { pending = false; autoTurn = false; if (turn.reset()) { show((cur + d + n) % n); schedule(); } };
     document.getElementById('vPrev').addEventListener('click', () => go(-1));
     document.getElementById('vNext').addEventListener('click', () => go(1));
     schedule();
