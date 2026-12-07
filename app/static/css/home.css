@@ -569,4 +569,10 @@ body.page-home { background: #2b3039; }
   .cm .card p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .cm .card h3 { font-size: 19px; }
   .cm .epoch p { -webkit-line-clamp: 2; }
+  .cm .cm-hero h1 { margin-block: 8px; }
+  .cm .hero-stats { margin-top: 10px; }
+  .cm .cm-hero .ctas .cm-btn { padding-block: 10px; }
+  .cm .inv { margin-top: 8px; }
+  .cm .inv-row { padding: 5px 8px; }
+  .cm .inv-row:nth-child(n+3) { display: none; }
 }
