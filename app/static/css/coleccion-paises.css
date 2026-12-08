@@ -21,7 +21,7 @@
 
 /* ── Mapa ─────────────────────────────────────────────────── */
 .cp-map {
-  margin: 0 0 1.5rem; border: 1px solid var(--line); border-radius: 24px; overflow: hidden;
+  position: relative; margin: 0 0 1.5rem; border: 1px solid var(--line); border-radius: 24px; overflow: hidden;
   background: linear-gradient(165deg, var(--panel-2), var(--panel));
 }
 .cp-conts {
@@ -49,12 +49,16 @@
 .cp.anim .cp-cont-bar > span { animation: cp-grow 1200ms var(--ease) backwards; animation-delay: 700ms; }
 
 .cp-stage {
-  position: relative; aspect-ratio: 1000 / 444; touch-action: manipulation;
+  position: relative; aspect-ratio: 1000 / 444; overflow: hidden; touch-action: manipulation;
   background:
     radial-gradient(60% 80% at 50% 45%, rgba(232,168,114,.07), transparent 70%),
     var(--bg-2);
 }
 .cp-svg, .cp-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cp-svg { transform-origin: 0 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.cp-svg.mueve { will-change: transform; cursor: grabbing; }
+/* Mientras se mueve, nada repinta el SVG: el movimiento queda en la GPU. */
+.cp-svg.mueve * { animation-play-state: paused !important; transition: none !important; }
 .cp-stage--error::after {
   content: "No se pudo cargar el mapa."; position: absolute; inset: 0; display: grid; place-items: center;
   color: var(--muted); font: 400 13px/1 var(--f-data);
@@ -80,6 +84,7 @@
 .cp-svg circle[data-iso] { stroke: transparent; stroke-width: 0; }
 .cp-svg circle.off { fill: #7a8290; opacity: .55; }
 .cp-svg circle.on { stroke: var(--gold); stroke-opacity: 0; animation: cp-ping 2.4s var(--ease) infinite; }
+@media (hover: none) { .cp-svg circle.on { animation-iteration-count: 3; } }
 @keyframes cp-ping { 0% { stroke-width: 0; stroke-opacity: .7; } 80%, 100% { stroke-width: 14; stroke-opacity: 0; } }
 
 /* Encendido de oeste a este al cargar. */
@@ -231,6 +236,12 @@
   .cp-stats div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .cp-stats dd { font-size: 26px; }
   .cp-legend { left: 8px; bottom: 8px; gap: .55rem; padding: 5px 9px; font-size: 10px; }
+  /* Más alto que el mapa: el mundo llena la altura y se arrastra a los costados. */
+  .cp-stage { aspect-ratio: 1.8; }
+  .cp-legend {
+    position: static; justify-content: center; gap: 1rem; padding: 10px 12px; border-radius: 0;
+    border-top: 1px solid var(--line); background: transparent; backdrop-filter: none;
+  }
   .cp-reset { right: 8px; top: 8px; height: 32px; padding: 0 11px; }
 }
 @media (max-width: 640px) {
@@ -246,7 +257,6 @@
   .cp-c-n { position: absolute; top: .6rem; right: .6rem; min-width: 26px; height: 26px; font-size: 12px; }
   .cp-sec-head { grid-template-columns: 1fr auto; row-gap: .6rem; }
   .cp-sec-bar { grid-column: 1 / -1; order: 4; }
-  .cp-legend span:first-child { display: none; }
   /* Las que faltan son muchas: en una línea, más bajitas. */
   .cp-c--miss { flex-direction: row; align-items: center; gap: .55rem; padding: .5rem .6rem; border-radius: 12px; }
   .cp-c--miss .cp-flag { width: 28px; height: 21px; border-radius: 4px; }

@@ -67,17 +67,17 @@
                     </div>
                     <a class="cp-tip-link" hidden>Ver piezas <span aria-hidden="true">→</span></a>
                 </div>
-                <div class="cp-legend" aria-hidden="true">
-                    <span><i class="lv0"></i>Falta</span>
-                    <span><i class="lv1"></i>1</span>
-                    <span><i class="lv2"></i>2–4</span>
-                    <span><i class="lv3"></i>5–9</span>
-                    <span><i class="lv4"></i>10+</span>
-                </div>
                 <button type="button" class="cp-reset" id="cpReset" hidden aria-label="Ver el mundo entero">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
                     Mundo
                 </button>
+            </div>
+            <div class="cp-legend" aria-hidden="true">
+                <span><i class="lv0"></i>Falta</span>
+                <span><i class="lv1"></i>1</span>
+                <span><i class="lv2"></i>2–4</span>
+                <span><i class="lv3"></i>5–9</span>
+                <span><i class="lv4"></i>10+</span>
             </div>
         </section>
 
@@ -187,8 +187,8 @@
     var cards  = [].slice.call(document.querySelectorAll('.cp-c'));
     var empty  = document.getElementById('emptyMsg');
 
-    var svg = null, formas = {}, puntos = [], vista = VISTAS[''].slice(), fijo = null;
-    var estado = { cont: '', f: 'all', q: '' };
+    var svg = null, formas = {}, puntos = [], vista = VISTAS[''].slice(), fijo = null, estado;
+    estado = { cont: '', f: 'all', q: '' };
 
     // ── Mapa ──────────────────────────────────────────────────
     fetch(holder.dataset.src).then(function (r) { return r.text(); }).then(function (txt) {
@@ -211,8 +211,33 @@
             }
         });
         svg.classList.add(quieto ? 'listo' : 'enciende');
+        ancho = holder.clientWidth;
+        vbSet(vistaPara(''));
         aplicar();
     }).catch(function () { stage.classList.add('cp-stage--error'); });
+
+    // El lienzo puede ser más alto que el mapa (celular): cada vista se
+    // ajusta a la proporción del escenario, así el zoom es una sola escala.
+    function prop() { var r = stage.getBoundingClientRect(); return r.width / (r.height || 1); }
+    function vistaPara(c) {
+        var a = prop(), b = VISTAS[c] || VISTAS[''];
+        if (!c && a < 1000 / 444 - .01) {
+            // Mundo en pantalla angosta: alto completo, se recortan los bordes del Pacífico.
+            var w = 444 * a;
+            return [500 - w / 2, 0, w, 444];
+        }
+        var cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2, bw = b[2], bh = b[3];
+        if (bw / bh > a) bh = bw / a; else bw = bh * a;
+        return [cx - bw / 2, cy - bh / 2, bw, bh];
+    }
+    function limitar(v) {
+        var a = v[2] / v[3], w = Math.min(Math.max(v[2], 90), Math.max(1000, vistaPara(estado.cont)[2])), h = w / a;
+        var cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2;
+        // El centro de la vista no sale del mundo.
+        cx = Math.min(Math.max(cx, Math.min(w / 2, 500)), Math.max(1000 - w / 2, 500));
+        cy = Math.min(Math.max(cy, Math.min(h / 2, 222)), Math.max(444 - h / 2, 222));
+        return [cx - w / 2, cy - h / 2, w, h];
+    }
 
     function vbSet(v) {
         vista = v;
@@ -221,18 +246,97 @@
         var r = (2.6 * Math.pow(v[2] / 1000, .85)).toFixed(2);
         puntos.forEach(function (c) { c.setAttribute('r', r); });
     }
+
+    // Todo movimiento es un transform del contenedor (lo hace la GPU, sin
+    // redibujar el SVG); al terminar se asienta en el viewBox.
+    var anim = null;
+    function tDe(n) {          // transform que lleva la vista actual a n
+        var W = holder.clientWidth, k = vista[2] / n[2];
+        return [k, (vista[0] - n[0]) * W / n[2], (vista[1] - n[1]) * W / n[2]];
+    }
+    function vDe(t) {          // vista que muestra el transform t
+        var W = holder.clientWidth, u = vista[2] / W;
+        return [vista[0] - t[1] / t[0] * u, vista[1] - t[2] / t[0] * u, vista[2] / t[0], vista[3] / t[0]];
+    }
+    function css(t) { return 'translate(' + t[1] + 'px,' + t[2] + 'px) scale(' + t[0] + ')'; }
+    function tActual() {
+        var m = getComputedStyle(holder).transform;
+        if (!m || m === 'none') return [1, 0, 0];
+        var p = m.match(/-?[\d.e]+/g).map(Number);
+        return [p[0], p[4], p[5]];
+    }
+    function moviendo(on) { holder.classList.toggle('mueve', on); }
+    function asentar(v) {
+        if (anim) { anim.cancel(); anim = null; }
+        holder.style.transform = '';
+        vbSet(v);
+        moviendo(false);
+    }
+    function frenar() {        // corta lo que esté en curso y deja la vista donde está
+        if (!anim && !holder.style.transform) return;
+        var v = vDe(tActual());
+        asentar(v);
+    }
     function irA(dest) {
         if (!svg) return;
-        if (quieto) { vbSet(dest.slice()); return; }
-        var desde = vista.slice(), t0 = performance.now(), dur = 850;
-        (function paso(t) {
-            var x = Math.min((t - t0) / dur, 1);
-            var e = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-            vbSet(desde.map(function (a, i) { return a + (dest[i] - a) * e; }));
-            if (x < 1) requestAnimationFrame(paso);
-        })(t0);
-        setTimeout(function () { vbSet(dest.slice()); }, dur + 400);   // pestaña en segundo plano
+        frenar();
+        if (quieto) { vbSet(dest); return; }
+        moviendo(true);
+        anim = holder.animate([{ transform: 'none' }, { transform: css(tDe(dest)) }],
+                              { duration: 750, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+        anim.onfinish = function () { asentar(dest); };
     }
+
+    // Arrastrar y pellizcar.
+    var dedos = {}, gesto = null, arrastro = false;
+    function local(e) { var r = holder.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    function gestoInicio() {
+        var ids = Object.keys(dedos), p = dedos[ids[0]], q = dedos[ids[1]] || p;
+        gesto = { m: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], d: Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, t: tActual() };
+    }
+    holder.addEventListener('pointerdown', function (e) {
+        if (!svg || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        frenar();
+        dedos[e.pointerId] = local(e);
+        if (Object.keys(dedos).length > 2) return;
+        gestoInicio();
+        if (Object.keys(dedos).length === 2) arrastro = true;
+    });
+    holder.addEventListener('pointermove', function (e) {
+        if (!gesto || !dedos[e.pointerId]) return;
+        dedos[e.pointerId] = local(e);
+        var ids = Object.keys(dedos), p = dedos[ids[0]], q = dedos[ids[1]] || p;
+        var m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+        var k = ids.length > 1 ? Math.hypot(p[0] - q[0], p[1] - q[1]) / gesto.d : 1;
+        if (!arrastro && Math.hypot(m[0] - gesto.m[0], m[1] - gesto.m[1]) < 6) return;
+        if (!arrastro) { arrastro = true; }
+        if (holder.setPointerCapture && !holder.hasPointerCapture(e.pointerId)) holder.setPointerCapture(e.pointerId);
+        if (!holder.classList.contains('mueve')) {
+            moviendo(true);
+            if (fijo) { resaltar(fijo, false); fijo = null; }
+            tip.hidden = true;
+        }
+        var g = gesto.t, s = g[0] * k;
+        var t = [s, m[0] - k * (gesto.m[0] - g[1]), m[1] - k * (gesto.m[1] - g[2])];
+        holder.style.transform = css(tDe(limitar(vDe(t))));
+    });
+    function soltar(e) {
+        if (!dedos[e.pointerId]) return;
+        delete dedos[e.pointerId];
+        if (Object.keys(dedos).length) { gestoInicio(); return; }
+        gesto = null;
+        if (holder.style.transform) asentar(vDe(tActual()));
+        setTimeout(function () { arrastro = false; }, 0);
+    }
+    holder.addEventListener('pointerup', soltar);
+    holder.addEventListener('pointercancel', soltar);
+
+    var ancho = 0;
+    addEventListener('resize', function () {
+        if (!svg || holder.clientWidth === ancho) return;
+        ancho = holder.clientWidth;
+        asentar(vistaPara(estado.cont));
+    });
 
     function mostrarTip(iso, cx, cy, conLink) {
         var d = DATA[iso]; if (!d) return;
@@ -261,7 +365,7 @@
     }
 
     holder.addEventListener('pointermove', function (e) {
-        if (fijo || e.pointerType !== 'mouse') return;
+        if (fijo || e.pointerType !== 'mouse' || arrastro) return;
         var el = e.target.closest('[data-iso]');
         var iso = el && !el.classList.contains('x') ? el.dataset.iso : null;
         if (holder._iso && holder._iso !== iso) resaltar(holder._iso, false);
@@ -274,6 +378,7 @@
         holder._iso = null; ocultarTip();
     });
     holder.addEventListener('click', function (e) {
+        if (arrastro) return;
         var el = e.target.closest('[data-iso]');
         if (fijo) { resaltar(fijo, false); fijo = null; tip.hidden = true; }
         if (!el || el.classList.contains('x')) return;
@@ -330,7 +435,7 @@
         estado.cont = c;
         conts.forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.cont === c)); });
         reset.hidden = !c;
-        irA(VISTAS[c] || VISTAS['']);
+        irA(vistaPara(c));
         aplicar();
         animarLista();
     }
