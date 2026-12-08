@@ -1,192 +1,189 @@
 {% extends "base.html" %}
+{% from "museo/_macros.html" import medalla, anios %}
 {% block title %}Series — Mi Colección — NumisBol{% endblock %}
-{% block body_class %}page-cl{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}">
+{% block body_class %}page-museo{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}">
 <link rel="stylesheet" href="{{ static_v('css/coleccion-lista.css') }}">
+<link rel="stylesheet" href="{{ static_v('css/museo.css') }}">
 <link rel="stylesheet" href="{{ static_v('css/coleccion-series.css') }}">{% endblock %}
 
 {% block content %}
-<div class="page-wrapper cl cs" id="cl">
-<script>(function(){var r=document.getElementById('cl');if(document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^#serie-/.test(location.hash))r.classList.add('anim');setTimeout(function(){r.classList.add('settled')},2200);})();</script>
+{# .mu trae el estilo del museo (vitrinas, tipografía); .cl/.cs, el panel de variantes. #}
+<div class="mu cl cs" id="mu">
 
-    <header class="cl-head">
-        <div class="container">
-            <div class="cl-head-row">
-                <div class="cl-head-text">
-                    <span class="cl-eyebrow rise" style="--i:0">Tu gabinete</span>
-                    <h1 class="cl-title rise" style="--i:1">Series</h1>
-                    <p class="cl-sub rise" style="--i:2">Tocá una serie para ver todas sus variantes y cuáles te faltan.</p>
-                </div>
-                <div class="cl-actions rise" style="--i:2">
-                    <nav class="cl-links" aria-label="Vistas de la colección">
-                        <a href="/coleccion">Mi colección</a>
-                        <a href="/coleccion/estadisticas">Estadísticas</a>
-                        <a href="/coleccion/paises">Países</a>
-                        <a href="/coleccion/series" aria-current="page">Series</a>
-                    </nav>
-                </div>
-            </div>
-            {% if progreso %}
-            <dl class="cl-stats rise" style="--i:3">
-                <div><dt>Completas</dt><dd>{{ resumen.completas }} <small>de {{ resumen.series }}</small></dd></div>
-                <div><dt>Variantes</dt><dd>{{ resumen.variantes_tengo }} <small>de {{ resumen.variantes }}</small></dd></div>
-                <div><dt>Avance</dt><dd>{{ resumen.pct }}<small>%</small></dd>
-                    <span class="cs-bar cs-bar--stat" aria-hidden="true"><span style="width:{{ resumen.pct }}%"></span></span></div>
-            </dl>
-            {% endif %}
-        </div>
-    </header>
-
-    <div class="container">
-
-        {% if not progreso %}
-        <div class="series-vacio">
-            <span class="cl-blank cl-blank-lg" aria-hidden="true"></span>
-            <p>Todavía no hay series en el catálogo.</p>
-        </div>
-        {% else %}
-
-        <!-- ── Buscador y filtros ──────────────────────────── -->
-        <div class="series-toolbar">
-            <div class="series-toolbar-row">
-                <div class="series-search">
-                    <svg class="series-search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-                    <label for="serieSearch" class="visually-hidden">Buscar serie</label>
-                    <input type="search" id="serieSearch" class="filter-input" autocomplete="off"
-                           placeholder="Buscar serie, año, ensayador, ceca o nota…">
-                    <button type="button" class="series-search-clear" id="serieSearchClear" hidden
-                            aria-label="Limpiar búsqueda">✕</button>
-                </div>
-
-                <label for="serieSort" class="visually-hidden">Ordenar series</label>
-                <select id="serieSort" class="filter-select series-sort">
-                    <option value="catalogo">Orden del catálogo</option>
-                    <option value="az">Nombre (A–Z)</option>
-                    <option value="progreso">Más avanzadas primero</option>
-                    <option value="faltan">Más me faltan primero</option>
-                </select>
-            </div>
-
-            <div class="series-chips" role="group" aria-label="Filtrar por estado" style="margin-top:.7rem">
-                <button type="button" class="series-chip" data-estado="todas" aria-pressed="true">
-                    Todas <span class="series-chip-count">{{ resumen.series }}</span>
-                </button>
-                <button type="button" class="series-chip" data-estado="empezada" aria-pressed="false">
-                    En progreso <span class="series-chip-count">{{ resumen.empezadas }}</span>
-                </button>
-                <button type="button" class="series-chip" data-estado="completa" aria-pressed="false">
-                    Completas <span class="series-chip-count">{{ resumen.completas }}</span>
-                </button>
-                <button type="button" class="series-chip" data-estado="vacia" aria-pressed="false">
-                    Sin empezar <span class="series-chip-count">{{ resumen.sin_empezar }}</span>
-                </button>
-            </div>
-        </div>
-
-        <p class="series-meta" id="serieCount">{{ resumen.series }} serie{{ 's' if resumen.series != 1 }}</p>
-
-        <!-- ── Grilla ──────────────────────────────────────── -->
-        <div class="series-grid" id="serieGrid">
-            {% for p in progreso %}
-            {% set estado = 'completa' if p.total and p.pct == 100 else ('vacia' if p.tenidas == 0 else 'empezada') %}
-            <a href="#serie-{{ p.serie.id }}"
-                    class="serie-tarjeta serie-tarjeta--{{ estado }}" style="--i:{{ loop.index0 }}"
-                    data-serie-id="{{ p.serie.id }}"
-                    data-serie="{{ p.serie.nombre }}"
-                    data-estado="{{ estado }}"
-                    data-pct="{{ p.pct }}"
-                    data-faltan="{{ p.total - p.tenidas }}"
-                    data-orden="{{ loop.index0 }}"
-                    data-nombre="{{ p.serie.nombre }}">
-                <div class="serie-tarjeta-top">
-                    <h2 class="serie-tarjeta-nombre">{{ p.serie.nombre }}</h2>
-                    <span class="serie-estado serie-estado--{{ estado }}">
-                        {% if estado == 'completa' %}Completa{% elif estado == 'vacia' %}Sin empezar{% else %}{{ p.pct }}%{% endif %}
-                    </span>
-                </div>
-
-                {% if p.serie.descripcion %}
-                <p class="serie-tarjeta-desc">{{ p.serie.descripcion }}</p>
-                {% endif %}
-
-                <div class="serie-barra {% if estado == 'completa' %}serie-barra--completa{% endif %}">
-                    <span style="width:{{ p.pct }}%"></span>
-                </div>
-
-                <div class="serie-tarjeta-pie">
-                    <span class="serie-fraccion">{{ p.tenidas }}<small> / {{ p.total }} variantes</small></span>
-                    {% if p.total - p.tenidas > 0 %}
-                    <span class="serie-faltan">te faltan {{ p.total - p.tenidas }}</span>
-                    {% endif %}
-                </div>
-                <span class="serie-hits" hidden></span>
-            </a>
-            {% endfor %}
-        </div>
-
-        <div class="series-vacio" id="serieNoResults" hidden>
-            <h3>Sin resultados</h3>
-            <p>Ninguna serie coincide con tu búsqueda.</p>
-            <p><button type="button" class="cl-btn cl-btn-ghost" id="serieResetBtn">Limpiar filtros</button></p>
-        </div>
-        {% endif %}
+<section class="mu-page-hero cs-hero">
+  <div class="wrap">
+    <nav class="cs-tabs reveal" aria-label="Vistas de la colección">
+      <a href="/coleccion">Mi colección</a>
+      <a href="/coleccion/estadisticas">Estadísticas</a>
+      <a href="/coleccion/paises">Países</a>
+      <a href="/coleccion/series" aria-current="page">Series</a>
+    </nav>
+    <span class="kicker reveal">Tu gabinete</span>
+    <h1 class="reveal" style="--d:80ms">Tus series</h1>
+    <p class="lede reveal" style="--d:160ms">Todo el catálogo boliviano, sala por sala como en el museo. Tocá una serie para ver sus variantes y cuáles te faltan.</p>
+    {% if progreso %}
+    <div class="serie-facts cs-facts reveal" style="--d:240ms">
+      <div><b>{{ resumen.completas }}<small> de {{ resumen.series }}</small></b><span>Completas</span></div>
+      <div><b>{{ resumen.variantes_tengo }}<small> de {{ resumen.variantes }}</small></b><span>Variantes</span></div>
+      <div class="cs-fact-pct"><b>{{ resumen.pct }}<small>%</small></b><span>Avance</span>
+        <span class="cs-bar" aria-hidden="true"><span style="width:{{ resumen.pct }}%"></span></span></div>
     </div>
+    {% endif %}
+  </div>
+</section>
 
-<!-- ── Detalles (se mueven al panel al abrir una serie) ────── -->
-<div id="serieDetalles" hidden>
-    {% for p in progreso %}
-    <div class="serie-detalle" data-serie-id="{{ p.serie.id }}">
-        {% if p.serie.variantes %}
-        {% with serie = p.serie %}
-        {% include "coleccion/_serie_variantes.html" %}
-        {% endwith %}
-        {% else %}
-        <p class="serie-panel-vacio">Esta serie no tiene variantes cargadas todavía.</p>
-        {% endif %}
+<div class="wrap">
+  {% if not progreso %}
+  <div class="series-vacio">
+    <h3>Sin series</h3>
+    <p>Todavía no hay series en el catálogo.</p>
+  </div>
+  {% else %}
+
+  {# ── Buscador y filtros ─────────────────────────────── #}
+  <div class="series-toolbar">
+    <div class="series-toolbar-row">
+      <div class="series-search">
+        <svg class="series-search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+        <label for="serieSearch" class="visually-hidden">Buscar serie</label>
+        <input type="search" id="serieSearch" class="filter-input" autocomplete="off"
+               placeholder="Buscar serie, año, ensayador, ceca o nota…">
+        <button type="button" class="series-search-clear" id="serieSearchClear" hidden
+                aria-label="Limpiar búsqueda">✕</button>
+      </div>
+      <label for="serieSort" class="visually-hidden">Ordenar series</label>
+      <select id="serieSort" class="filter-select series-sort">
+        <option value="catalogo">Por salas</option>
+        <option value="az">Nombre (A–Z)</option>
+        <option value="progreso">Más avanzadas primero</option>
+        <option value="faltan">Más me faltan primero</option>
+      </select>
     </div>
+    <div class="series-chips" role="group" aria-label="Filtrar por estado">
+      <button type="button" class="series-chip" data-estado="todas" aria-pressed="true">Todas <span class="series-chip-count">{{ resumen.series }}</span></button>
+      <button type="button" class="series-chip" data-estado="empezada" aria-pressed="false">En progreso <span class="series-chip-count">{{ resumen.empezadas }}</span></button>
+      <button type="button" class="series-chip" data-estado="completa" aria-pressed="false">Completas <span class="series-chip-count">{{ resumen.completas }}</span></button>
+      <button type="button" class="series-chip" data-estado="vacia" aria-pressed="false">Sin empezar <span class="series-chip-count">{{ resumen.sin_empezar }}</span></button>
+    </div>
+  </div>
+
+  <p class="series-meta" id="serieCount">{{ resumen.series }} serie{{ 's' if resumen.series != 1 }}</p>
+
+  {# ── Salas con sus vitrinas ─────────────────────────── #}
+  <div id="serieGrid">
+    {% set n = namespace(i=0) %}
+    {% for s in salas %}
+    <section class="cs-sala" data-sala="{{ s.key }}" aria-labelledby="sala-{{ s.key }}">
+      <header class="cs-sala-head reveal">
+        <span class="cs-sala-num" aria-hidden="true">{{ s.num }}</span>
+        <div class="cs-sala-tit">
+          <span class="kicker">Sala {{ s.num }}{% if s.cuando %} · {{ s.cuando }}{% endif %}</span>
+          <h2 id="sala-{{ s.key }}">{{ s.titulo }}</h2>
+        </div>
+        <p class="cs-sala-prog"><span><b>{{ s.tenidas }}</b> de {{ s.variantes }} variantes</span> <span>{{ s.completas }} de {{ s.series|length }} series completas</span></p>
+      </header>
+      <div class="vitrinas">
+        {% for f in s.series %}
+        <a href="#serie-{{ f.id }}" class="vit cs-vit cs-vit--{{ f.estado }} reveal" style="--d:{{ (loop.index0 % 4) * 60 }}ms"
+           data-serie-id="{{ f.id }}" data-sala="{{ s.key }}" data-estado="{{ f.estado }}"
+           data-pct="{{ f.pct }}" data-faltan="{{ f.total - f.tenidas }}" data-orden="{{ n.i }}"
+           data-nombre="{{ f.nombre }}" data-fraccion="{{ f.tenidas }} / {{ f.total }} variantes">
+          <span class="vit-coin"><span class="vit-flip">
+            {%- for i in range(10) %}<span class="edge" style="transform:translateZ(calc(var(--thick) * {{ '%.3f' % (i / 9 * 0.94 - 0.47) }}))"></span>{% endfor -%}
+            {% if f.reverso %}<img class="face a" src="{{ static_v(f.medalla) }}" alt="" loading="lazy" draggable="false"><img class="face r" src="{{ static_v(f.reverso) }}" alt="" loading="lazy" draggable="false">
+            {%- else %}<span class="face a">{{ medalla(f.medalla, 'cs' ~ f.id) }}</span><span class="face r">{{ medalla(f.medalla, 'cb' ~ f.id) }}</span>{% endif -%}
+          </span></span>
+          <span class="vit-when">{{ anios(f) }}</span>
+          <h3>{{ f.nombre }}</h3>
+          <span class="cs-hits" hidden></span>
+          <span class="vit-foot">
+            <span class="cs-frac"><b>{{ f.tenidas }}</b> / {{ f.total }} <span class="cs-frac-l">variante{{ '' if f.total == 1 else 's' }}</span></span>
+            <span class="cs-estado cs-estado--{{ f.estado }}">{% if f.estado == 'completa' %}Completa{% elif f.estado == 'vacia' %}Sin empezar{% else %}{{ f.pct }}%{% endif %}</span>
+          </span>
+          <span class="cs-bar cs-bar--vit" aria-hidden="true"><span style="width:{{ f.pct }}%"></span></span>
+          {% if f.descripcion %}<span class="cs-desc" hidden>{{ f.descripcion }}</span>{% endif %}
+        </a>
+        {% set n.i = n.i + 1 %}
+        {% endfor %}
+      </div>
+    </section>
     {% endfor %}
+    {# Con otro orden que no sea por salas, todas las vitrinas van juntas acá. #}
+    <div class="vitrinas cs-flat" id="serieFlat" hidden></div>
+  </div>
+
+  <div class="series-vacio" id="serieNoResults" hidden>
+    <h3>Sin resultados</h3>
+    <p>Ninguna serie coincide con tu búsqueda.</p>
+    <p><button type="button" class="mu-btn ghost" id="serieResetBtn">Limpiar filtros</button></p>
+  </div>
+  {% endif %}
 </div>
 
-<!-- ── Panel lateral ──────────────────────────────────────── -->
+{# ── Detalles (se mueven al panel al abrir una serie) ── #}
+<div id="serieDetalles" hidden>
+  {% for f in progreso %}
+  <div class="serie-detalle" data-serie-id="{{ f.id }}">
+    {% if f.serie.variantes %}
+    {% with serie = f.serie %}
+    {% include "coleccion/_serie_variantes.html" %}
+    {% endwith %}
+    {% else %}
+    <p class="serie-panel-vacio">Esta serie no tiene variantes cargadas todavía.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+{# ── Panel de la serie ───────────────────────────────── #}
 <div class="serie-panel-fondo" id="seriePanelFondo" hidden></div>
 <aside class="serie-panel" id="seriePanel" role="dialog" aria-modal="true" aria-labelledby="seriePanelTitulo" hidden>
-    <header class="serie-panel-head">
-        <div class="serie-panel-head-top">
-            <h2 class="serie-panel-titulo" id="seriePanelTitulo"></h2>
-            <button type="button" class="serie-panel-cerrar" id="seriePanelCerrar" aria-label="Cerrar">✕</button>
-        </div>
-
-        <div class="serie-panel-meta">
-            <span class="serie-panel-chip" id="seriePanelFraccion"></span>
-            <label class="serie-toggle">
-                <input type="checkbox" id="seriePanelFaltan">
-                Solo las que me faltan
-            </label>
-            <div class="serie-panel-nav">
-                <button type="button" class="serie-panel-flecha" id="seriePanelPrev" aria-label="Serie anterior">←</button>
-                <button type="button" class="serie-panel-flecha" id="seriePanelNext" aria-label="Serie siguiente">→</button>
-            </div>
-        </div>
-
-        <div class="serie-panel-barra" id="seriePanelBarra"><span></span></div>
-    </header>
-
-    <p class="serie-panel-aviso" id="seriePanelAviso" hidden>
-        <span id="seriePanelAvisoTexto"></span>
-        <button type="button" class="cl-btn cl-btn-ghost cs-btn-sm" id="seriePanelVerTodas">Ver todas</button>
-    </p>
-
-    <div class="serie-panel-body" id="seriePanelBody"></div>
-    <div class="serie-panel-desc" id="seriePanelDesc" hidden>
-        <button type="button" class="serie-panel-desc-btn" id="seriePanelDescBtn" aria-expanded="false">
-            Sobre esta serie <span class="serie-panel-desc-flecha" aria-hidden="true">▾</span>
-        </button>
-        <p class="serie-panel-desc-txt" id="seriePanelDescTxt"></p>
+  <header class="serie-panel-head">
+    <div class="serie-panel-head-top">
+      <div>
+        <span class="kicker" id="seriePanelSala"></span>
+        <h2 class="serie-panel-titulo" id="seriePanelTitulo"></h2>
+      </div>
+      <button type="button" class="serie-panel-cerrar" id="seriePanelCerrar" aria-label="Cerrar">✕</button>
     </div>
-    <p class="serie-panel-vacio" id="seriePanelSinFilas" hidden></p>
+
+    <div class="serie-panel-meta">
+      <span class="serie-panel-chip" id="seriePanelFraccion"></span>
+      <label class="serie-toggle">
+        <input type="checkbox" id="seriePanelFaltan">
+        Solo las que me faltan
+      </label>
+      <div class="serie-panel-nav">
+        <a class="serie-panel-museo" id="seriePanelMuseo" href="/museo">Ver en el museo <span aria-hidden="true">→</span></a>
+        <button type="button" class="serie-panel-flecha" id="seriePanelPrev" aria-label="Serie anterior">←</button>
+        <button type="button" class="serie-panel-flecha" id="seriePanelNext" aria-label="Serie siguiente">→</button>
+      </div>
+    </div>
+
+    <div class="serie-panel-barra" id="seriePanelBarra"><span></span></div>
+  </header>
+
+  <p class="serie-panel-aviso" id="seriePanelAviso" hidden>
+    <span id="seriePanelAvisoTexto"></span>
+    <button type="button" class="cl-btn cl-btn-ghost cs-btn-sm" id="seriePanelVerTodas">Ver todas</button>
+  </p>
+
+  <div class="serie-panel-body" id="seriePanelBody"></div>
+  <div class="serie-panel-desc" id="seriePanelDesc" hidden>
+    <button type="button" class="serie-panel-desc-btn" id="seriePanelDescBtn" aria-expanded="false">
+      Sobre esta serie <span class="serie-panel-desc-flecha" aria-hidden="true">▾</span>
+    </button>
+    <p class="serie-panel-desc-txt" id="seriePanelDescTxt"></p>
+  </div>
+  <p class="serie-panel-vacio" id="seriePanelSinFilas" hidden></p>
 </aside>
 </div>
+{% endblock %}
 
+{% block extra_scripts %}
+<script src="{{ static_v('js/museo.js') }}" defer></script>
 <script>
 (function () {
     const grid = document.getElementById('serieGrid');
@@ -200,10 +197,18 @@
     const noResults = document.getElementById('serieNoResults');
     const resetBtn  = document.getElementById('serieResetBtn');
     const detalles  = document.getElementById('serieDetalles');
+    const flat      = document.getElementById('serieFlat');
+    const salas     = [...grid.querySelectorAll('.cs-sala')].map(el => ({
+                        el, key: el.dataset.sala, box: el.querySelector('.vitrinas'),
+                        kicker: el.querySelector('.kicker').textContent.trim(),
+                        titulo: el.querySelector('h2').textContent.trim() }));
+    const salaDe    = new Map(salas.map(s => [s.key, s]));
 
     const panel      = document.getElementById('seriePanel');
     const fondo      = document.getElementById('seriePanelFondo');
     const pTitulo    = document.getElementById('seriePanelTitulo');
+    const pSala      = document.getElementById('seriePanelSala');
+    const pMuseo     = document.getElementById('seriePanelMuseo');
     const pDesc      = document.getElementById('seriePanelDesc');
     const pDescTxt   = document.getElementById('seriePanelDescTxt');
     const pDescBtn   = document.getElementById('seriePanelDescBtn');
@@ -243,13 +248,13 @@
         : ws.some(w => w.startsWith(token) || (w.length >= 3 && token.startsWith(w)));
 
     // ── Índice (una sola vez) ────────────────────────────────
-    const items = [...grid.querySelectorAll('.serie-tarjeta')].map(card => {
+    const items = [...grid.querySelectorAll('.cs-vit')].map(card => {
         const id  = card.dataset.serieId;
         const det = detalles.querySelector('.serie-detalle[data-serie-id="' + id + '"]');
         return {
-            id, card, det,
-            hits:   card.querySelector('.serie-hits'),
-            ws:     palabras(card.dataset.serie),
+            id, card, det, sala: salaDe.get(card.dataset.sala),
+            hits:   card.querySelector('.cs-hits'),
+            ws:     palabras(card.dataset.nombre),
             filas:  det ? [...det.querySelectorAll('.vficha')].map(tr => ({
                         el: tr, ws: palabras(tr.dataset.vsearch),
                     })) : [],
@@ -301,6 +306,9 @@
             }
         }
 
+        // Una sala sin vitrinas visibles no se muestra.
+        for (const s of salas) s.el.hidden = !s.box.querySelector('.cs-vit:not([hidden])');
+
         clearBtn.hidden = !input.value;
         countEl.textContent = visibles + ' serie' + (visibles !== 1 ? 's' : '')
             + (tokens.length || estado !== 'todas' ? ' de ' + items.length : '');
@@ -310,14 +318,23 @@
 
     function ordenar() {
         const modo = sortSel.value;
-        const orden = [...items].sort((a, b) => {
-            const A = a.card.dataset, B = b.card.dataset;
-            if (modo === 'az')       return A.nombre.localeCompare(B.nombre, 'es');
-            if (modo === 'progreso') return (+B.pct) - (+A.pct) || A.nombre.localeCompare(B.nombre, 'es');
-            if (modo === 'faltan')   return (+B.faltan) - (+A.faltan) || A.nombre.localeCompare(B.nombre, 'es');
-            return (+A.orden) - (+B.orden);
-        });
-        orden.forEach(it => grid.appendChild(it.card));
+        if (modo === 'catalogo') {
+            // Cada vitrina vuelve a su sala, en el orden del catálogo.
+            [...items].sort((a, b) => (+a.card.dataset.orden) - (+b.card.dataset.orden))
+                .forEach(it => it.sala.box.appendChild(it.card));
+            flat.hidden = true;
+        } else {
+            const orden = [...items].sort((a, b) => {
+                const A = a.card.dataset, B = b.card.dataset;
+                if (modo === 'az')       return A.nombre.localeCompare(B.nombre, 'es', { numeric: true });
+                if (modo === 'progreso') return (+B.pct) - (+A.pct) || (+A.orden) - (+B.orden);
+                if (modo === 'faltan')   return (+B.faltan) - (+A.faltan) || (+A.orden) - (+B.orden);
+                return 0;
+            });
+            orden.forEach(it => flat.appendChild(it.card));
+            flat.hidden = false;
+        }
+        for (const s of salas) s.el.hidden = !s.box.querySelector('.cs-vit:not([hidden])');
     }
 
     // ── Panel ────────────────────────────────────────────────
@@ -344,8 +361,8 @@
         for (const f of abierta.filas) if (!f.el.hidden) f.el.style.setProperty('--j', j++);
         const total = abierta.filas.length;
         const pct = +abierta.card.dataset.pct;
-        pFraccion.textContent = abierta.card.querySelector('.serie-fraccion').textContent.trim()
-            + (total ? ' · ' + (pct === 100 ? '¡completa! 🏆' : pct + '%') : '')
+        pFraccion.textContent = abierta.card.dataset.fraccion
+            + (total ? ' · ' + (pct === 100 ? '¡completa!' : pct + '%') : '')
             + (mostradas && mostradas !== total ? ' · mostrando ' + mostradas : '');
 
         // Si la búsqueda escondió variantes, lo decimos: si no, parece que la serie
@@ -360,7 +377,7 @@
         pSinFilas.hidden = mostradas > 0 || !total;
         if (!pSinFilas.hidden) {
             pSinFilas.textContent = soloFaltan && !ocultasPorBusqueda
-                ? '¡Ya tenés todas las variantes de esta serie! 🏆'
+                ? '¡Ya tenés todas las variantes de esta serie!'
                 : 'Ninguna variante coincide con lo que estás filtrando.';
         }
     }
@@ -373,7 +390,15 @@
         ultimoFoco = foco || it.card;
 
         pTitulo.textContent = it.card.dataset.nombre;
-        const desc = it.card.querySelector('.serie-tarjeta-desc');
+        pSala.textContent = it.sala ? it.sala.kicker : '';
+        if (it.sala) {   // el nombre de la sala se esconde en el celular
+            const t = document.createElement('span');
+            t.className = 'cs-psala-t';
+            t.textContent = ' · ' + it.sala.titulo;
+            pSala.appendChild(t);
+        }
+        pMuseo.href = '/museo/serie/' + it.id;
+        const desc = it.card.querySelector('.cs-desc');
         pDescTxt.textContent = desc ? desc.textContent.trim() : '';
         pDesc.hidden = !desc;
         plegarDesc();              // cada serie arranca con la descripción plegada
@@ -417,11 +442,11 @@
             abierta = null;
         }, 250);
         history.replaceState(null, '', location.pathname + location.search);
-        if (volver && document.contains(volver)) volver.focus();
+        if (volver && document.contains(volver)) volver.focus({ preventScroll: true });
     }
 
     function vecinas() {
-        const vis = [...grid.querySelectorAll('.serie-tarjeta:not([hidden])')];
+        const vis = [...grid.querySelectorAll('.cs-vit:not([hidden])')];
         const i = abierta ? vis.indexOf(abierta.card) : -1;
         return {
             prev: i > 0 ? porId.get(vis[i - 1].dataset.serieId) : null,
@@ -436,7 +461,7 @@
 
     // ── Eventos ──────────────────────────────────────────────
     grid.addEventListener('click', e => {
-        const card = e.target.closest('.serie-tarjeta');
+        const card = e.target.closest('.cs-vit');
         if (!card) return;
         e.preventDefault();
         abrir(porId.get(card.dataset.serieId), card);
@@ -465,9 +490,7 @@
     fondo.addEventListener('click', cerrar);
     pFaltan.addEventListener('change', aplicarFilas);
     pVerTodas.addEventListener('click', () => { input.value = ''; filtrar(); });
-    // Toda la tarjeta es el disparador, no solo la flecha: en mobile el botón
-    // era un blanco diminuto. El <button> sigue ahí por accesibilidad y su
-    // click burbujea hasta acá, así que un solo listener basta.
+    // Toda la tarjeta de la descripción es el disparador, no solo la flecha.
     pDesc.addEventListener('click', () => {
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed && pDesc.contains(sel.anchorNode)) return;
@@ -506,79 +529,22 @@
     ordenar();
     const m = location.hash.match(/^#serie-(\d+)$/);
     if (m && porId.has(m[1])) abrir(porId.get(m[1]));
-})();
-</script>
-<script>
-// ── Animaciones: entrada al hacer scroll, contadores y reacomodo al filtrar ──
-(function () {
-    const root = document.getElementById('cl');
-    const grid = document.getElementById('serieGrid');
-    if (!root || !grid) return;
-    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function play(card, delay) {
-        card.classList.remove('cs-in');
-        void card.offsetWidth;                   // reinicia la animación
-        card.style.setProperty('--d', delay + 'ms');
-        card.classList.add('cs-in');
-    }
-    grid.addEventListener('animationend', e => {
-        if (e.target.classList.contains('serie-tarjeta')) e.target.classList.remove('cs-in');
-    });
-
-    // Tarjetas: aparecen cuando entran en pantalla, escalonadas por tanda.
-    if ('IntersectionObserver' in window && !quieto) {
-        root.classList.add('reveal');
-        const io = new IntersectionObserver(entries => {
-            let n = 0;
-            entries.filter(e => e.isIntersecting).forEach(e => {
-                const card = e.target;
-                io.unobserve(card);
-                card.classList.add('in');
-                play(card, Math.min(n++, 8) * 70);
-            });
-        }, { rootMargin: '0px 0px -40px 0px' });
-        grid.querySelectorAll('.serie-tarjeta').forEach(c => io.observe(c));
-        // Respaldo: si el observador no avisó (pestaña sin pintar), lo que ya está en pantalla se muestra igual.
-        setTimeout(() => {
-            grid.querySelectorAll('.serie-tarjeta:not(.in)').forEach(c => {
-                if (c.getBoundingClientRect().top < innerHeight) { io.unobserve(c); c.classList.add('in'); }
-            });
-        }, 1500);
-    }
-
-    // Al cambiar filtro u orden, las tarjetas visibles se reacomodan en cascada.
-    function reacomodar() {
-        if (quieto) return;
-        let k = 0;
-        grid.querySelectorAll('.serie-tarjeta:not([hidden])').forEach(card => {
-            card.classList.add('in');
-            if (k < 12) play(card, k * 35);
-            k++;
-        });
-    }
-    document.querySelectorAll('.series-chip').forEach(c => c.addEventListener('click', reacomodar));
-    const sortSel = document.getElementById('serieSort');
-    if (sortSel) sortSel.addEventListener('change', reacomodar);
-
-    // Números del resumen: cuentan desde cero.
-    if (!quieto && root.classList.contains('anim')) {
-        root.querySelectorAll('.cl-stats dd').forEach((dd, i) => {
-            const nodo = dd.firstChild;
+    // Números de la cabecera: cuentan desde cero.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState === 'visible') {
+        document.querySelectorAll('.cs-facts b').forEach((b, i) => {
+            const nodo = b.firstChild;
             if (!nodo || nodo.nodeType !== 3) return;
             const fin = parseInt(nodo.textContent, 10);
             if (!fin) return;
-            const resto = nodo.textContent.replace(/^\s*\d+/, '');
-            const dur = 1100, t0 = performance.now() + 250 + i * 90;
-            nodo.textContent = '0' + resto;
+            const dur = 1100, t0 = performance.now() + 350 + i * 90;
+            nodo.textContent = '0';
             (function paso(t) {
                 const x = Math.min(Math.max((t - t0) / dur, 0), 1);
-                const e = 1 - Math.pow(1 - x, 3);
-                nodo.textContent = Math.round(fin * e) + resto;
+                nodo.textContent = Math.round(fin * (1 - Math.pow(1 - x, 3)));
                 if (x < 1) requestAnimationFrame(paso);
             })(performance.now());
-            // Si la pestaña está en segundo plano no hay cuadros: el número final igual.
-            setTimeout(() => { nodo.textContent = fin + resto; }, 2600);
+            setTimeout(() => { nodo.textContent = fin; }, 2600);
         });
     }
 })();

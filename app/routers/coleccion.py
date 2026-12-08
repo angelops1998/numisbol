@@ -621,8 +621,10 @@ async def paises(request: Request, db: Session = Depends(get_db)):
 async def series_progreso(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
 
-    series = (db.query(Serie).filter(Serie.activo == True)
-              .order_by(Serie.orden, Serie.nombre).all())
+    # Las series se agrupan por sala igual que en el museo, con la misma ficha
+    # (moneda, años) y el avance del usuario encima.
+    from .museo import _salas
+    salas, series, fichas = _salas(db)
 
     # Variantes que el usuario posee: {variante_id: coin_id}
     rows = (db.query(Coin.variante_id, Coin.id)
@@ -632,22 +634,27 @@ async def series_progreso(request: Request, db: Session = Depends(get_db)):
     for vid, cid in rows:
         tengo.setdefault(vid, cid)
 
+    por_id = {s.id: s for s in series}
     progreso = []
-    for s in series:
+    for f in fichas:
+        s = por_id[f["id"]]
         total = len(s.variantes)
         tenidas = sum(1 for v in s.variantes if v.id in tengo)
-        progreso.append({
-            "serie": s, "total": total, "tenidas": tenidas,
-            "pct": round(tenidas * 100 / total) if total else 0,
-        })
+        pct = round(tenidas * 100 / total) if total else 0
+        f.update(serie=s, total=total, tenidas=tenidas, pct=pct,
+                 estado="completa" if total and pct == 100 else ("vacia" if not tenidas else "empezada"))
+        progreso.append(f)
+    for sala in salas:
+        sala["tenidas"] = sum(f["tenidas"] for f in sala["series"])
+        sala["completas"] = sum(1 for f in sala["series"] if f["estado"] == "completa")
 
-    # Resumen general que se muestra arriba de la grilla.
+    # Resumen general que se muestra en la cabecera.
     total_variantes = sum(p["total"] for p in progreso)
     total_tenidas   = sum(p["tenidas"] for p in progreso)
     resumen = {
         "series":          len(progreso),
-        "completas":       sum(1 for p in progreso if p["total"] and p["pct"] == 100),
-        "empezadas":       sum(1 for p in progreso if 0 < p["tenidas"] < p["total"]),
+        "completas":       sum(1 for p in progreso if p["estado"] == "completa"),
+        "empezadas":       sum(1 for p in progreso if p["estado"] == "empezada"),
         "sin_empezar":     sum(1 for p in progreso if p["tenidas"] == 0),
         "variantes":       total_variantes,
         "variantes_tengo": total_tenidas,
@@ -655,7 +662,7 @@ async def series_progreso(request: Request, db: Session = Depends(get_db)):
     }
 
     return templates.TemplateResponse(request, "coleccion/series.html", {
-        "user": user, "progreso": progreso, "tengo": tengo, "resumen": resumen,
+        "user": user, "progreso": progreso, "salas": salas, "tengo": tengo, "resumen": resumen,
     })
 
 

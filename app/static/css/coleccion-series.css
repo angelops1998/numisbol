@@ -1,176 +1,215 @@
 /* ============================================================
-   NumisBol — Series (/coleccion/series), estilo "Casa de Moneda"
-   Se apoya en coleccion-lista.css (.cl, cabecera, botones, stats).
-   Todo va dentro de .cs: la ficha de moneda que reusa las variantes
-   no cambia.
+   NumisBol — Series (/coleccion/series), estilo Museo
+   Las series se muestran como en las salas del museo (museo.css: .vit,
+   .vitrinas, .kicker…) con el avance del usuario encima. El panel de
+   variantes usa la base de coleccion.css con la paleta del museo.
    ============================================================ */
-.cs { --ok: #9fe0bf; --ok-bg: rgba(125,212,168,.13); --ok-line: rgba(125,212,168,.42); }
 
-/* ── Animaciones ───────────────────────────────────────────
-   Solo transform/opacity. Las tarjetas aparecen al entrar en pantalla (JS les
-   pone .in y .cs-in); la animación usa "backwards" y se quita al terminar, así
-   no pisa el hover. Sin JS o con movimiento reducido, todo se ve quieto. */
-.cs.reveal .serie-tarjeta:not(.in) { opacity: 0; }
-.cs .serie-tarjeta.cs-in { animation: cs-in 650ms var(--ease) backwards; animation-delay: var(--d, 0ms); }
-@keyframes cs-in { from { opacity: 0; transform: translateY(22px) scale(.98); } }
+/* Las variables de .cl toman los valores del museo */
+.cs.mu {
+  --bg-2: #1c1e23; --panel: #22252b; --panel-2: #2a2d34; --line: #33363e;
+  --ink: #f2eee6; --muted: #aeb2ba; --copper: #e3c07e; --gold: #e3c07e;
+  --f-wide: var(--f-body); --f-data: var(--f-mono);
+  font-family: var(--f-body);
+}
 
-/* Barras que se llenan */
-.cs .serie-barra span, .cs-bar > span { transform-origin: left center; }
-.cs .serie-tarjeta.cs-in .serie-barra span { animation: cs-fill 1000ms var(--ease) backwards; animation-delay: calc(var(--d, 0ms) + 250ms); }
-.cs.anim .cs-bar--stat > span { animation: cs-fill 1300ms var(--ease) backwards; animation-delay: 500ms; }
+/* ── Cabecera ─────────────────────────────────────────────── */
+.cs .cs-hero { padding-bottom: 40px; background: radial-gradient(900px 480px at 15% 0%, rgba(227,192,126,.08), transparent 60%); }
+.cs .cs-hero h1 { margin-top: 16px; }
+.cs .cs-tabs { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 30px; font: 500 12px/1 var(--f-mono); letter-spacing: .08em; }
+.cs .cs-tabs a { position: relative; padding-bottom: 6px; color: var(--faint); transition: color .2s; }
+.cs .cs-tabs a:hover { color: var(--ink); }
+.cs .cs-tabs a[aria-current="page"] { color: var(--gold); }
+.cs .cs-tabs a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; }
+
+.cs .cs-facts { max-width: 760px; }
+.cs .cs-facts b { font-variant-numeric: lining-nums tabular-nums; }
+.cs .cs-facts b small { font: 500 15px/1 var(--f-mono); color: var(--faint); letter-spacing: 0; }
+.cs .cs-fact-pct { min-width: 160px; }
+
+/* Barra de avance (cabecera y vitrinas) */
+.cs .cs-bar { display: block; height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.cs .cs-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold-2), var(--gold)); transform-origin: left; }
+.cs .cs-fact-pct .cs-bar { width: 100%; margin-top: 4px; }
+.cs .reveal.in .cs-bar > span, .cs .reveal.in.cs-vit .cs-bar > span { animation: cs-fill 1.2s var(--ease) .35s backwards; }
 @keyframes cs-fill { from { transform: scaleX(0); } }
 
-/* Brillo que cruza la barra al pasar el mouse */
-.cs .serie-barra span { position: relative; overflow: hidden; }
-.cs .serie-barra span::after {
-  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
-}
-@media (hover: hover) { .cs .serie-tarjeta:hover .serie-barra span::after { animation: cs-sheen 900ms var(--ease); } }
-@keyframes cs-sheen { to { transform: translateX(100%); } }
-
-/* Chip de estado: pulso suave en las completas */
-.cs .serie-estado--completa { animation: cs-glow 2.8s ease-in-out infinite; }
-@keyframes cs-glow { 50% { box-shadow: 0 0 0 4px rgba(125,212,168,.12); } }
-
-/* Modal: fichas en cascada y barra que se llena */
-.cs .serie-panel.abierto .vficha { animation: cs-in 480ms var(--ease) backwards; animation-delay: calc(90ms + min(var(--j, 0), 16) * 32ms); }
-.cs .serie-panel-barra span { transition: width 900ms var(--ease) 120ms; }
-.cs .serie-panel.abierto .serie-panel-head-top { animation: cs-in 420ms var(--ease) backwards; }
-
-/* Chips: rebote corto al tocar */
-.cs .series-chip { transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease), transform 160ms var(--ease); }
-.cs .series-chip:active { transform: scale(.94); }
-
-.cs .cl-links a[aria-current="page"] { color: var(--ink); }
-.cs .cl-links a[aria-current="page"]::after { transform: scaleX(1); }
-
-/* Barra de avance */
-.cs-bar { display: block; height: 6px; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
-.cs-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--copper), var(--gold)); }
-.cs-bar--stat { margin-top: .75rem; max-width: 220px; }
-
-/* ── Barra de búsqueda (pegajosa) ─────────────────────────── */
+/* ── Buscador y filtros ───────────────────────────────────── */
 .cs .series-toolbar {
-  top: 68px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 20px;
-  padding: 1rem 1.25rem; margin: 0 0 .5rem;
-  box-shadow: 0 18px 30px -24px rgba(0,0,0,.8);
+  top: 68px; z-index: 20; margin: 0 0 8px; padding: 14px 16px;
+  background: rgba(28,30,35,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 18px 30px -24px rgba(0,0,0,.9);
 }
+.cs .series-chips { margin-top: 12px; }
 .cs .filter-input, .cs .filter-select {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
-  min-height: 46px; font-family: var(--f-wide);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--ink);
+  min-height: 46px; font: 400 15px/1.2 var(--f-body);
 }
-.cs .filter-input::placeholder { color: var(--muted); opacity: .8; }
-.cs .filter-input:focus, .cs .filter-select:focus { border-color: var(--copper); outline: none; box-shadow: none; }
-.cs .series-search-icon { color: var(--muted); display: block; }
+.cs .filter-input::placeholder { color: var(--faint); opacity: 1; }
+.cs .filter-input:focus, .cs .filter-select:focus { border-color: var(--gold-2); outline: none; box-shadow: none; }
+.cs .series-search-icon { color: var(--faint); display: block; }
 .cs .series-search-clear { color: var(--muted); }
-.cs .series-search-clear:hover { color: var(--ink); background: var(--panel-2); }
+.cs .series-search-clear:hover { color: var(--ink); background: var(--panel); }
 
 .cs .series-chip {
-  background: transparent; border: 1px solid var(--line); color: var(--muted);
-  padding: .5rem 1rem; font: 600 14px/1 var(--f-wide);
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+  padding: 8px 14px; font: 500 12px/1 var(--f-mono); letter-spacing: .04em;
+  transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), transform .16s var(--ease);
 }
 .cs .series-chip:hover { color: var(--ink); border-color: var(--muted); }
-.cs .series-chip[aria-pressed="true"] { background: var(--copper); border-color: var(--copper); color: #2a1a0e; }
-.cs .series-chip-count { font: 500 12px/1 var(--f-data); margin-left: .25rem; }
+.cs .series-chip:active { transform: scale(.95); }
+.cs .series-chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1d160a; }
+.cs .series-chip-count { font: 500 11px/1 var(--f-mono); margin-left: 4px; opacity: .7; }
 
-.cs .series-meta { font: 400 12px/1 var(--f-data); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1.25rem 0 1rem; }
+.cs .series-meta { font: 500 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin: 20px 0 0; }
 
-/* ── Tarjetas de serie ─────────────────────────────────────── */
-.cs .series-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; padding-bottom: 3rem; }
-.cs .serie-tarjeta {
-  background: linear-gradient(165deg, var(--panel-2), var(--panel));
-  border: 1px solid var(--line); border-radius: 20px; padding: 1.25rem 1.3rem 1.2rem; gap: .7rem;
-  color: var(--ink); transition: transform 300ms var(--ease), border-color 300ms var(--ease), box-shadow 300ms var(--ease);
-}
-.cs .serie-tarjeta:hover, .cs .serie-tarjeta:focus-visible { color: var(--ink); border-color: var(--line); transform: none; box-shadow: none; }
-@media (hover: hover) {
-  .cs .serie-tarjeta:hover { transform: translateY(-5px); border-color: var(--muted); box-shadow: 0 24px 40px -24px rgba(0,0,0,.7); }
-}
-.cs .serie-tarjeta--completa { border-color: var(--ok-line); }
-.cs .serie-tarjeta--completa:hover { border-color: var(--ok); }
-.cs .serie-tarjeta-nombre { font: 700 17px/1.3 var(--f-wide); color: var(--ink); letter-spacing: 0; }
-.cs .serie-tarjeta-desc { color: var(--muted); font-size: 14px; }
+/* ── Salas ────────────────────────────────────────────────── */
+.cs .cs-sala { padding-top: 56px; }
+.cs .cs-sala[hidden] { display: none; }
+.cs .cs-sala-head { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px 24px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+.cs .cs-sala-num { position: absolute; right: 0; bottom: -18px; font: 500 italic 150px/1 var(--f-serif); color: rgba(227,192,126,.05); pointer-events: none; user-select: none; }
+.cs .cs-sala-tit { position: relative; display: grid; gap: 12px; }
+.cs .cs-sala-head h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; }
+.cs .cs-sala-prog { position: relative; margin: 0; text-align: right; font: 400 12px/1.7 var(--f-mono); color: var(--faint); }
+.cs .cs-sala-prog b { color: var(--gold); font-weight: 600; }
+.cs .cs-sala-prog span { display: block; }
 
-.cs .serie-estado { font: 500 11px/1 var(--f-data); padding: 5px 9px; border-radius: 999px; border: 0; letter-spacing: .04em; }
-.cs .serie-estado--empezada { background: rgba(232,168,114,.15); color: var(--copper); }
-.cs .serie-estado--completa { background: var(--ok-bg); color: var(--ok); }
-.cs .serie-estado--vacia    { background: var(--bg-2); color: var(--muted); }
+.cs .cs-flat { padding-top: 24px; }
+.cs .cs-flat[hidden] { display: none; }
 
-.cs .serie-barra { height: 6px; background: var(--bg-2); border-radius: 999px; }
-.cs .serie-barra span { background: linear-gradient(90deg, var(--copper), var(--gold)); border-radius: inherit; }
-.cs .serie-barra--completa span { background: var(--ok); }
+/* ── Vitrinas ─────────────────────────────────────────────── */
+.cs .cs-vit[hidden] { display: none; }
+.cs .cs-vit { padding-bottom: 22px; }
+.cs .cs-vit h3 { font-size: 22px; line-height: 1.15; }
+.cs .cs-vit .vit-foot { padding-top: 16px; }
+.cs .cs-frac { color: var(--faint); }
+.cs .cs-frac b { font: 600 20px/1 var(--f-serif); color: var(--ink); margin-right: 1px; }
+.cs .cs-bar--vit { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 0; background: rgba(255,255,255,.04); }
+.cs .cs-bar--vit > span { border-radius: 0; }
 
-.cs .serie-tarjeta-pie { font: 400 12px/1 var(--f-data); color: var(--muted); }
-.cs .serie-fraccion { font: 800 22px/1 var(--f-wide); font-stretch: 125%; color: var(--ink); font-variant-numeric: tabular-nums; }
-.cs .serie-fraccion small { font: 500 12px/1 var(--f-data); color: var(--muted); font-stretch: normal; }
-.cs .serie-faltan { color: var(--muted); }
-.cs .serie-hits { background: rgba(239,205,130,.15); color: var(--gold); border: 0; font: 500 11px/1 var(--f-data); padding: 5px 9px; }
+.cs .cs-estado { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font: 500 12px/1.2 var(--f-mono); white-space: nowrap; border: 1px solid transparent; }
+.cs .cs-estado--empezada { color: var(--gold); border-color: rgba(227,192,126,.35); background: rgba(227,192,126,.08); }
+.cs .cs-estado--completa { color: #1d160a; background: var(--gold); }
+.cs .cs-estado--completa::before { content: "★"; font-size: 10px; }
+.cs .cs-estado--vacia { color: var(--faint); border-color: var(--line); }
 
-/* ── Vacío ─────────────────────────────────────────────────── */
-.cs .series-vacio { color: var(--muted); padding: 4rem 1rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.cs .cs-hits { align-self: flex-start; margin-top: 6px; padding: 4px 9px; border-radius: 999px; font: 500 11px/1 var(--f-mono); color: var(--gold); background: rgba(227,192,126,.1); }
+.cs .cs-hits[hidden] { display: none; }
+
+/* Sin empezar: la moneda queda apagada, como pieza que todavía no está en la vitrina */
+.cs .cs-vit--vacia .vit-coin { opacity: .5; filter: grayscale(.7) drop-shadow(0 16px 18px rgba(0,0,0,.55)); transition: opacity .4s, filter .4s; }
+.cs .cs-vit--vacia h3 { color: #cfcbc3; }
+@media (hover: hover) { .cs .cs-vit--vacia:hover .vit-coin { opacity: .9; filter: grayscale(0) drop-shadow(0 16px 18px rgba(0,0,0,.55)); } }
+/* Completa: foco dorado */
+.cs .cs-vit--completa { border-color: rgba(227,192,126,.45); background: radial-gradient(260px 200px at 50% 0%, rgba(227,192,126,.16), transparent 70%), var(--panel); }
+.cs .cs-vit--completa .vit-coin { filter: drop-shadow(0 0 22px rgba(227,192,126,.35)) drop-shadow(0 16px 18px rgba(0,0,0,.55)); }
+
+/* ── Vacío ────────────────────────────────────────────────── */
+.cs .series-vacio { color: var(--muted); padding: 64px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .cs .series-vacio[hidden] { display: none; }
-.cs .series-vacio h3 { font: 800 26px/1.1 var(--f-wide); font-stretch: 125%; text-transform: uppercase; color: var(--ink); }
-.cs .series-vacio p { margin: 0 0 .5rem; }
+.cs .series-vacio h3 { font-size: 34px; }
 
-/* ── Modal de la serie ─────────────────────────────────────── */
-.cs .serie-panel-fondo { background: rgba(20,22,27,.75); }
-.cs .serie-panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.9); color: var(--ink); }
-.cs .serie-panel-head { background: linear-gradient(180deg, rgba(232,168,114,.08), transparent); padding: 1.6rem 1.75rem 0; }
-.cs .serie-panel--completa .serie-panel-head { background: linear-gradient(180deg, rgba(125,212,168,.1), transparent); }
-.cs .serie-panel-titulo { font: 800 clamp(22px, 2.8vw, 30px)/1.05 var(--f-wide); font-stretch: 125%; letter-spacing: -0.01em; text-transform: uppercase; color: var(--ink); }
+/* ── Panel de la serie ────────────────────────────────────── */
+.cs .serie-panel-fondo { background: rgba(12,13,16,.78); }
+.cs .serie-panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.95); color: var(--ink); }
+.cs .serie-panel-head { background: radial-gradient(600px 220px at 20% 0%, rgba(227,192,126,.1), transparent 70%); padding: 26px 28px 0; }
+.cs .serie-panel--completa .serie-panel-head { background: radial-gradient(600px 220px at 20% 0%, rgba(227,192,126,.2), transparent 70%); }
+.cs .serie-panel-head-top > div { flex: 1; display: grid; gap: 12px; min-width: 0; }
+.cs .serie-panel-head .kicker { font-size: 11px; white-space: pre; }
+.cs .serie-panel-titulo { font: 600 clamp(28px, 3.4vw, 40px)/1.02 var(--f-serif); letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
 .cs .serie-panel-cerrar, .cs .serie-panel-flecha { border-color: var(--line); color: var(--muted); background: transparent; }
-.cs .serie-panel-cerrar { width: 40px; height: 40px; }
+.cs .serie-panel-cerrar { width: 40px; height: 40px; flex: none; }
 .cs .serie-panel-flecha { border-radius: 999px; min-width: 40px; min-height: 36px; }
-.cs .serie-panel-cerrar:hover, .cs .serie-panel-flecha:hover:not(:disabled) { color: var(--ink); border-color: var(--muted); background: var(--panel); }
-.cs .serie-panel-chip { background: rgba(232,168,114,.15); border: 0; color: var(--copper); font: 500 12px/1 var(--f-data); padding: 7px 11px; }
-.cs .serie-panel--completa .serie-panel-chip { background: var(--ok-bg); color: var(--ok); border: 0; }
-.cs .serie-toggle { color: var(--muted); }
+.cs .serie-panel-cerrar:hover, .cs .serie-panel-flecha:hover:not(:disabled) { color: var(--ink); border-color: var(--gold-2); background: var(--panel); }
+.cs .serie-panel-chip { background: rgba(227,192,126,.1); border: 1px solid rgba(227,192,126,.3); color: var(--gold); font: 500 12px/1 var(--f-mono); padding: 7px 11px; }
+.cs .serie-panel--completa .serie-panel-chip { background: var(--gold); border-color: var(--gold); color: #1d160a; }
+.cs .serie-panel-museo { font: 500 12px/1 var(--f-mono); color: var(--gold-2); margin-right: 6px; white-space: nowrap; transition: color .2s; }
+.cs .serie-panel-museo:hover { color: var(--gold); }
+.cs .serie-toggle { color: var(--muted); font-size: 14px; }
 .cs .serie-toggle:hover { color: var(--ink); }
-.cs .serie-toggle input { accent-color: var(--copper); }
-.cs .serie-panel-barra { background: var(--panel); }
-.cs .serie-panel-barra span { background: linear-gradient(90deg, var(--copper), var(--gold)); }
-.cs .serie-panel-barra--completa span { background: var(--ok); }
-.cs .serie-panel-body { padding-left: 1.75rem; padding-right: 1.75rem; scrollbar-color: var(--line) transparent; }
+.cs .serie-toggle input { accent-color: var(--gold); }
+.cs .serie-panel-barra { background: var(--line); height: 3px; }
+.cs .serie-panel-barra span { background: linear-gradient(90deg, var(--gold-2), var(--gold)); transition: width 900ms var(--ease) 120ms; }
+.cs .serie-panel-barra--completa span { background: var(--gold); }
+.cs .serie-panel-body { padding-left: 28px; padding-right: 28px; scrollbar-color: var(--line) transparent; }
 .cs .serie-panel-body::-webkit-scrollbar-thumb { background: var(--line); border-color: var(--bg-2); }
 .cs .serie-panel-aviso { background: var(--panel); border-bottom-color: var(--line); color: var(--muted); }
 .cs .serie-panel-vacio { color: var(--muted); }
 .cs .cs-btn-sm { height: 34px; padding: 0 14px; font-size: 13px; }
+.cs .cl-btn-ghost { color: var(--ink); border-color: var(--line); background: transparent; }
+.cs .cl-btn-ghost:hover { border-color: var(--muted); }
 
-.cs .serie-panel-desc { background: var(--panel); border-color: var(--line); border-radius: 14px; }
-.cs .serie-panel-desc-btn { color: var(--copper); font-family: var(--f-wide); }
+.cs .serie-panel-desc { background: var(--panel); border-color: var(--line); border-radius: 6px; }
+.cs .serie-panel-desc-btn { color: var(--gold-2); font: 500 12px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
 .cs .serie-panel-desc:hover .serie-panel-desc-btn { color: var(--gold); }
-.cs .serie-panel-desc-txt { color: var(--ink); }
+.cs .serie-panel-desc-txt { color: var(--muted); font-size: 15px; line-height: 1.6; margin-top: 10px; }
 
-/* Fichas de variantes */
-.cs .vficha { background: var(--panel); border-color: var(--line); border-radius: 16px; }
+.cs .serie-panel.abierto .serie-panel-head-top { animation: cs-in 420ms var(--ease) backwards; }
+.cs .serie-panel.abierto .vficha { animation: cs-in 480ms var(--ease) backwards; animation-delay: calc(90ms + min(var(--j, 0), 16) * 32ms); }
+@keyframes cs-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cs .serie-panel.abierto .vficha, .cs .serie-panel.abierto .serie-panel-head-top, .cs .reveal.in .cs-bar > span { animation: none; }
+}
+
+/* Fichas de variantes: como placas del museo; las que tenés, en dorado */
+.cs .vficha { background: var(--panel); border-color: var(--line); border-radius: 6px; }
 .cs .vficha:hover { border-color: var(--muted); }
-.cs .vficha--tengo { background: linear-gradient(160deg, rgba(125,212,168,.12), rgba(125,212,168,.03) 60%, var(--panel)); border-color: var(--ok-line); }
-.cs .vficha--tengo:hover { border-color: var(--ok); }
-.cs .vficha-anio { font: 800 24px/1 var(--f-wide); font-stretch: 125%; letter-spacing: -0.01em; color: var(--ink); }
-.cs .vficha-anio a { color: var(--ok); border-bottom-color: var(--ok-line); }
+.cs .vficha--tengo { background: radial-gradient(220px 140px at 0% 0%, rgba(227,192,126,.14), transparent 70%), var(--panel); border-color: rgba(227,192,126,.45); }
+.cs .vficha--tengo:hover { border-color: var(--gold); }
+.cs .vficha-anio { font: 600 28px/1 var(--f-serif); letter-spacing: -0.01em; color: var(--ink); }
+.cs .vficha-anio a { color: var(--gold); border-bottom-color: rgba(227,192,126,.4); }
 .cs .vficha-anio a:hover { color: var(--ink); border-bottom-color: var(--ink); }
-.cs .vficha-marca--si { background: var(--ok); color: #12291e; }
+.cs .vficha-marca--si { background: var(--gold); color: #1d160a; }
 .cs .vficha-marca--no { border-color: var(--line); }
-.cs .vficha-label { color: var(--muted); font-family: var(--f-data); letter-spacing: .08em; }
+.cs .vficha-label { color: var(--faint); font-family: var(--f-mono); letter-spacing: .1em; }
 .cs .vficha-valor { color: var(--ink); }
-.cs .vficha-cod { color: var(--gold); background: rgba(239,205,130,.12); border-color: rgba(239,205,130,.3); font-family: var(--f-data); }
+.cs .vficha-cod { color: var(--gold); background: rgba(227,192,126,.1); border-color: rgba(227,192,126,.3); font-family: var(--f-mono); }
 .cs .vficha-ens { color: var(--muted); }
 .cs .vficha-nota { border-top-color: var(--line); color: var(--muted); }
 .cs .vficha-nota--rara { color: var(--gold); }
 
-@media (max-width: 900px) {
-  .cs .series-grid { grid-template-columns: 1fr; gap: .9rem; }
-}
+/* ── Mobile ───────────────────────────────────────────────── */
 @media (max-width: 620px) {
   /* Tres renglones pegados arriba se comen media pantalla: en el celular no es pegajosa. */
-  .cs .series-toolbar { position: static; border-radius: 16px; padding: .75rem; }
-  .cs .series-toolbar-row { gap: .6rem; }
+  .cs .series-toolbar { position: static; padding: 12px; backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg-2); }
+  .cs .series-toolbar-row { gap: 10px; }
   .cs .series-search, .cs .series-sort { flex: 1 1 100%; width: 100%; }
-  .cs .series-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -.75rem; padding-inline: .75rem; }
+  .cs .series-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; }
   .cs .series-chips::-webkit-scrollbar { display: none; }
-  .cs .serie-tarjeta { padding: 1.05rem 1.1rem; }
+  .cs .series-chip { flex: none; }
   .cs .serie-panel { border-radius: 0; border: 0; }
-  .cs .serie-panel-head, .cs .serie-panel-body { padding-left: 1.1rem; padding-right: 1.1rem; }
-  .cs .cl-links { flex-wrap: wrap; gap: .5rem 1.1rem; }
+  .cs .serie-panel-head { padding: 20px 16px 0; }
+  .cs .serie-panel-body { padding-left: 16px; padding-right: 16px; }
+  .cs .serie-panel-museo { display: none; }
+  .cs .cs-psala-t { display: none; }
+}
+/* En el celular, dos vitrinas por fila para no hacer eterno el recorrido */
+@media (max-width: 559px) {
+  .cs .cs-hero { padding: 24px 0 28px; }
+  .cs .cs-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 22px; padding-inline: 16px; gap: 18px; font-size: 11px; }
+  .cs .cs-tabs::-webkit-scrollbar { display: none; }
+  .cs .cs-tabs a { flex: none; }
+  .cs .cs-hero h1 { margin: 14px 0 12px; }
+  .cs .cs-hero .lede { font-size: 16px; line-height: 1.5; }
+  .cs .cs-facts { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 12px; margin-top: 22px; padding-top: 18px; }
+  .cs .cs-facts div { gap: 6px; }
+  .cs .cs-facts b { font-size: 28px; white-space: nowrap; }
+  .cs .cs-facts b small { font-size: 11px; }
+  .cs .cs-facts span:not(.rar) { font-size: 10px; letter-spacing: .1em; }
+  .cs .cs-fact-pct { min-width: 0; }
+  .cs .cs-sala { padding-top: 40px; }
+  .cs .cs-sala-head { grid-template-columns: 1fr; padding-bottom: 14px; margin-bottom: 14px; }
+  .cs .cs-sala-head h2 { font-size: 30px; }
+  .cs .cs-sala-prog { text-align: left; }
+  .cs .cs-sala-prog span { display: inline; }
+  .cs .cs-sala-prog span + span::before { content: " · "; }
+  .cs .cs-sala-num { font-size: 110px; bottom: -10px; }
+  .cs .vitrinas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cs .cs-vit { padding: 18px 12px 16px; gap: 4px; }
+  .cs .cs-vit .vit-coin { width: min(96px, 100%); margin-bottom: 12px; --thick: 6px; }
+  .cs .cs-vit h3 { font-size: 18px; overflow-wrap: anywhere; }
+  .cs .cs-vit .vit-when { font-size: 11px; }
+  .cs .cs-vit .vit-foot { padding-top: 10px; gap: 6px; flex-direction: column; align-items: flex-start; }
+  .cs .cs-frac-l { display: none; }
+  .cs .cs-estado { font-size: 11px; padding: 3px 8px; }
 }
