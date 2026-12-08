@@ -247,11 +247,11 @@
   .cp-reset { right: 8px; top: 8px; height: 32px; padding: 0 11px; }
 }
 @media (max-width: 640px) {
-  /* De borde a borde: el mapa gana todo el ancho de la pantalla. */
-  .cp-map {
-    border-radius: 0; border-inline: 0;
-    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
-  }
+  /* En celular no se muestra el mapa: quedan las pestañas como filtro de continente. */
+  .cp-map { border-radius: 18px; }
+  .cp-stage, .cp-legend { display: none; }
+  .cp-conts { border-bottom: 0; }
+  .cp-cont[aria-selected="true"]::after { bottom: 0; }
   .cp-toolbar { gap: .6rem; }
   .cp-search { flex: 1 1 100%; }
   .cp-seg { width: 100%; }

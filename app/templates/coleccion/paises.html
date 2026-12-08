@@ -191,6 +191,10 @@
     estado = { cont: '', f: 'all', q: '' };
 
     // ── Mapa ──────────────────────────────────────────────────
+    // En celular no hay mapa (solo las pestañas de continente): ni se descarga.
+    var sinMapa = matchMedia('(max-width: 640px)');
+    function cargarMapa() {
+    if (svg || sinMapa.matches) return;
     fetch(holder.dataset.src).then(function (r) { return r.text(); }).then(function (txt) {
         holder.innerHTML = txt;
         svg = holder.querySelector('svg');
@@ -222,6 +226,9 @@
         vbSet(vistaPara(''));
         aplicar();
     }).catch(function () { stage.classList.add('cp-stage--error'); });
+    }
+    cargarMapa();
+    if (sinMapa.addEventListener) sinMapa.addEventListener('change', cargarMapa);
 
     // El lienzo puede ser más alto que el mapa (celular): cada vista se
     // ajusta a la proporción del escenario, así el zoom es una sola escala.
