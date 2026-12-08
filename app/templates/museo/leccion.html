@@ -441,9 +441,9 @@
     <line x1="{{ x0 + (yr - 1825) * k }}" x2="{{ x0 + (yr - 1825) * k }}" y1="166" y2="176" stroke="currentColor"/>
     <text x="{{ x0 + (yr - 1825) * k }}" y="196" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">{{ yr }}</text>
     {% endfor %}
-    {% for nom, a, b, y in [("SOLES", 1827, 1863, 24), ("BOLIVIANO", 1864, 1869, 64), ("MELGAREJOS", 1865, 1865, 104), ("PESO", 1870, 1908, 24)] %}
+    {% for nom, a, b, y in [("SOLES", 1827, 1863, 28), ("BOLIVIANO", 1864, 1869, 76), ("MELGAREJOS", 1865, 1865, 116), ("PESO", 1870, 1908, 28)] %}
     <rect x="{{ x0 + (a - 1825) * k }}" y="{{ y }}" width="{{ [(b - a + 1) * k, 6]|max }}" height="28" rx="3" fill="rgba(227,192,126,.7)"/>
-    <text x="{{ x0 + (a - 1825) * k + 4 }}" y="{{ y - 6 }}" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">{{ nom }} {{ a }}{% if b != a %}–{{ b }}{% endif %}</text>
+    {% if b - a < 10 %}<text x="{{ x0 + (a - 1825) * k + [(b - a + 1) * k, 6]|max + 6 }}" y="{{ y + 19 }}" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">{{ nom }} {{ a }}{% if b != a %}–{{ b }}{% endif %}</text>{% else %}<text x="{{ x0 + (a - 1825) * k + 4 }}" y="{{ y - 6 }}" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor">{{ nom }} {{ a }}{% if b != a %}–{{ b }}{% endif %}</text>{% endif %}
     {% endfor %}
   </svg>
     <svg class="d-narrow" viewBox="0 0 360 330" role="img" aria-label="Línea de tiempo de las series de monedas bolivianas, 1825 a 1910">
