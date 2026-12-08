@@ -18,10 +18,10 @@
     flex-wrap: wrap;
 }
 .page-title {
-    font-size: var(--font-2xl);
-    font-weight: 700;
+    font-size: clamp(32px, 4vw, 42px);
+    font-weight: 600;
     color: var(--text-primary);
-    letter-spacing: -.3px;
+    letter-spacing: -.01em;
     line-height: 1.2;
 }
 .page-subtitle {

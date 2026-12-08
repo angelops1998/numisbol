@@ -1599,3 +1599,10 @@ html { -webkit-tap-highlight-color: transparent; }  /* sin el recuadro azul al t
 .aviso-admin-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .aviso-admin-txt a { color: #92400e; font-weight: 600; text-decoration: underline; }
 .aviso-admin-x { color: #92400e; text-decoration: none; font-size: 16px; padding: 0 .25rem; }
+
+/* ============================================================
+   Títulos con la serif del Museo en todo el sitio (dic 2026)
+   ============================================================ */
+:root { --f-serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif; }
+h1, h2, h3 { font-family: var(--f-serif); font-weight: 600; letter-spacing: -0.01em; }
+.page-title { font-size: clamp(32px, 4vw, 42px); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; }

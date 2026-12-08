@@ -32,7 +32,7 @@ body.page-auth .auth-wrapper::after {
 
 body.page-auth .auth-card {
   max-width: 440px; padding: clamp(24px, 4vh, 36px) clamp(20px, 6vw, 36px);
-  background: linear-gradient(180deg, rgba(57,64,75,.96), rgba(50,56,67,.96));
+  background: linear-gradient(180deg, rgba(34,37,43,.96), rgba(28,30,35,.96));
   border: 1px solid var(--a-line); border-radius: 26px;
   box-shadow: 0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
@@ -54,8 +54,8 @@ body.page-auth .auth-eyebrow {
 }
 body.page-auth .auth-eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; }
 body.page-auth .auth-header h1 {
-  margin: 12px 0 8px; font: 800 clamp(26px, 8vw, 34px)/.98 var(--a-display); font-stretch: 125%;
-  letter-spacing: -.015em; text-transform: uppercase; color: var(--a-ink); text-wrap: balance;
+  margin: 12px 0 8px; font: 600 clamp(32px, 9vw, 42px)/1 var(--f-serif);
+  letter-spacing: -.01em; color: var(--a-ink); text-wrap: balance;
 }
 body.page-auth .auth-header p { font-size: 15.5px; line-height: 1.5; color: var(--a-muted); }
 body.page-auth .silver {
