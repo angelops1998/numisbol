@@ -319,15 +319,6 @@
       });
       if (best !== lastBest) { rbtns.forEach((b, i) => b.classList.toggle('on', i === best)); lastBest = best; }
     };
-    // Paradas por moneda para el swipe del móvil: cada una deja la tarjeta centrada.
-    window.__epochStops = () => {
-      measure();
-      const mid = innerWidth / 2;
-      return ecards.slice(1).map((c, j) => {
-        const p = Math.max(0, Math.min(1, (base + geo[j + 1] - mid) / maxX));
-        return Math.round(eTop + (HOLD + (1 - 2 * HOLD) * p) * total);
-      });
-    };
     rbtns.forEach((b, i) => b.addEventListener('click', () => {
       if (!pinned) { ecards[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); return; }
       const total = epochsEl.offsetHeight - innerHeight;
@@ -355,7 +346,8 @@
       c.style.setProperty('--br', (1 - p * 0.25).toFixed(3));
     });
   }
-  if (motion) {
+  // En móvil no: recalcular la escala en cada frame de scroll hacía lenta la pila.
+  if (motion && !matchMedia('(max-width: 860px)').matches) {
     let ticking = false;
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; stackFx(); }); } }, { passive: true });
     stackFx();
@@ -421,81 +413,4 @@
       if (e.key === 'ArrowRight') { vel = 0; angle -= step; layout(); }
     });
   }
-})();
-
-/* Móvil: un deslizamiento lleva al siguiente bloque (hero → prensa → cifras) y de vuelta, con animación propia. */
-(function () {
-  var mq = matchMedia('(max-width: 920px) and (pointer: coarse)');
-  var press = document.getElementById('press');
-  var ticker = document.querySelector('.cm .ticker');
-  if (!press) return;
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var root = document.documentElement;
-  var busy = false, y0 = null, x0 = 0, handled = false, onStage = false;
-  function docTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
-  /* cada parada: [scroll destino, borde superior real del bloque] */
-  function stops() {
-    var s = [[0, 0]];
-    function add(el, off) { if (el) { var t = docTop(el); s.push([Math.max(0, t - off), t]); } }
-    add(press, 76);
-    add(ticker, 66);
-    var ev = ticker && ticker.nextElementSibling && ticker.nextElementSibling.nextElementSibling;
-    if (ev && ev.tagName === 'SECTION') add(ev, 90);
-    add(document.getElementById('catalogo'), 0);
-    if (window.__epochStops) window.__epochStops().forEach(function (t) { s.push([t, t]); });
-    var cat = document.getElementById('catalogo'), herr = document.querySelector('#herramientas .head');
-    // De la última moneda a "Para coleccionistas": el tramo entre ambos es solo la pausa del catálogo.
-    if (cat && herr) s.push([Math.max(0, docTop(herr) - 64), docTop(cat) + cat.offsetHeight - window.innerHeight]);
-    return s.sort(function (a, b) { return a[0] - b[0]; });
-  }
-  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  function animateTo(target) {
-    var from = window.scrollY, dist = target - from;
-    if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, target); return; }
-    busy = true;
-    var prevSnap = root.style.scrollSnapType, prevBeh = root.style.scrollBehavior;
-    root.style.scrollSnapType = 'none'; root.style.scrollBehavior = 'auto';
-    var dur = Math.min(900, 520 + Math.abs(dist) * .25), t0 = performance.now();
-    (function step(now) {
-      var t = Math.min(1, (now - t0) / dur);
-      window.scrollTo(0, from + dist * ease(t));
-      if (t < 1) requestAnimationFrame(step);
-      else { root.style.scrollSnapType = prevSnap; root.style.scrollBehavior = prevBeh; setTimeout(function () { busy = false; }, 120); }
-    })(t0);
-  }
-  document.addEventListener('touchstart', function (e) {
-    if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } else y0 = null;
-    handled = false;
-    onStage = !!(e.target.closest && e.target.closest('.coin-info, input, select, textarea'));
-  }, { passive: true });
-  // al soltar el dedo bajando, si el bloque siguiente ya ocupa buena parte de la pantalla, terminar de llevarlo arriba
-  document.addEventListener('touchend', function (e) {
-    if (!mq.matches || y0 === null || handled || busy || onStage) return;
-    var dy = e.changedTouches[0].clientY - y0;
-    if (dy > -12) return;
-    var y = window.scrollY, st = stops();
-    for (var i = 0; i < st.length; i++) {
-      var rel = st[i][1] - y;
-      if (st[i][0] > y + 8 && rel > 0 && rel < innerHeight * 0.75) { animateTo(st[i][0]); break; }
-    }
-  }, { passive: true });
-  document.addEventListener('touchmove', function (e) {
-    if (!mq.matches || y0 === null) return;
-    if (busy || handled) { if (e.cancelable) e.preventDefault(); return; }
-    var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0, y = window.scrollY;
-    if (Math.abs(dy) < 4 || Math.abs(dy) < Math.abs(dx) || onStage) return;
-    var st = stops(), target = null, i;
-    if (dy < 0) {                                  // scroll hacia abajo: siguiente parada cercana
-      // solo salta si el bloque siguiente ya asoma en pantalla: así no se saltea contenido del bloque actual
-      for (i = 0; i < st.length; i++) if (st[i][0] > y + 60) { if (st[i][1] - y <= innerHeight + 48) target = st[i][0]; break; }
-    } else {                                       // scroll hacia arriba: parada anterior si estamos justo en una
-      for (i = st.length - 1; i > 0; i--) if (Math.abs(y - st[i][0]) <= 24 || (i === 1 && y > 8 && y <= st[1][0] + innerHeight * 0.3)) {
-        // al subir, si el bloque anterior es más alto que la pantalla, ir a su final y no a su inicio
-        target = i > 1 && st[i][1] - st[i - 1][0] > innerHeight + 48 ? st[i][1] - innerHeight : st[i - 1][0];   // al hero siempre va al inicio
-        if (target >= y - 8) target = null;   // ya estamos ahí: scroll libre
-        break;
-      }
-    }
-    if (target !== null) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(target); }
-  }, { passive: false });
 })();
