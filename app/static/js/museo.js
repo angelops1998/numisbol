@@ -96,11 +96,8 @@
   // Moneda de una serie con las dos caras: se da vuelta sola cada tanto o al hacer click.
   const sflip = document.getElementById('sflip');
   if (sflip) {
-    let timer = null;
-    const auto = () => { if (document.visibilityState === 'visible') turn(); else timer = setTimeout(auto, 2000); };
-    const turn = flipper(sflip, () => { timer = setTimeout(auto, 2000); });
-    sflip.parentElement.addEventListener('click', () => { clearTimeout(timer); turn(); });
-    if (motion) timer = setTimeout(auto, 1200);
+    const turn = flipper(sflip);
+    sflip.parentElement.addEventListener('click', () => turn(1400));
   }
 
   // Carrusel de piezas destacadas: miniaturas, flechas, teclado y deslizar.
