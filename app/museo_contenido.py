@@ -377,7 +377,7 @@ _LECCIONES = [
             ("h", "Boliviano, 1864–1869"),
             ("p", "Con el sistema decimal apareció el boliviano, con piezas de 1, un quinto, un décimo y un veinteavo de boliviano, además de 2 y 1 centésimo."),
             ("h", "Melgarejos, 1865"),
-            ("p", "Una emisión corta y muy particular: el melgarejo, el medio melgarejo y el cuarto de melgarejo."),
+            ("p", "Una emisión corta y muy particular: el melgarejo, el medio melgarejo y el cuarto de melgarejo, todos fechados en 1865 y acuñados en Potosí con los bustos de Melgarejo y Muñoz. Su acuñación se suspendió poco después. También existen piezas menores de la misma serie, con otras fechas."),
             ("h", "Peso, 1870–1908"),
             ("p", "Volvió el nombre de peso con una pieza de 1 boliviano y fracciones en centavos: 50 (llamada cuadro), 20 (llamada chirola), 10, 5, 2 y 1 centavo."),
             ("tabla", {"cols": ["Serie", "Años", "Denominaciones"], "filas": [
