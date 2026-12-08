@@ -224,8 +224,8 @@
                                 <span class="img-preview-label">Imagen actual</span>
                             </div>
                             {% endif %}
-                            <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.webp" class="file-input">
-                            <small>JPG, PNG o WebP. Máximo recomendado: 5 MB.</small>
+                            <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.webp" class="file-input" data-coin-crop>
+                            <small>JPG, PNG o WebP. Se recorta en círculo y se comprime automáticamente.</small>
                         </div>
                         <div class="form-group">
                             <label for="image_back">Foto reverso</label>
@@ -235,7 +235,7 @@
                                 <span class="img-preview-label">Imagen actual</span>
                             </div>
                             {% endif %}
-                            <input type="file" id="image_back" name="image_back" accept=".jpg,.jpeg,.png,.webp" class="file-input">
+                            <input type="file" id="image_back" name="image_back" accept=".jpg,.jpeg,.png,.webp" class="file-input" data-coin-crop>
                         </div>
                     </div>
                 </div>
@@ -255,6 +255,7 @@
 
 {% block extra_scripts %}
 <script src="{{ static_v('js/searchable-select.js') }}"></script>
+<script src="{{ static_v('js/coin-crop.js') }}" defer></script>
 <script>
 /* ── Coin Autocomplete ───────────────────────────────── */
 (function () {

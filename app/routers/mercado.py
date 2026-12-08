@@ -17,23 +17,13 @@ from ..routers.coleccion import COUNTRIES, CONDITIONS as CONDITION_GROUPS
 router = APIRouter(prefix="/mercado", tags=["mercado"])
 PER_PAGE = 20
 
-UPLOAD_DIR = "app/static/img/uploads"
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+from ..imagenes import save_upload as _save_upload
 
 CONDITIONS = [c for _, items in CONDITION_GROUPS for c in items]
 
 
 def save_upload(file: UploadFile) -> Optional[str]:
-    if not file or not file.filename:
-        return None
-    ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in (".jpg", ".jpeg", ".png", ".webp"):
-        return None
-    filename = f"{uuid.uuid4().hex}{ext}"
-    path = os.path.join(UPLOAD_DIR, filename)
-    with open(path, "wb") as f:
-        shutil.copyfileobj(file.file, f)
-    return f"/static/img/uploads/{filename}"
+    return _save_upload(file, max_side=1200)
 
 
 # ── Explorar mercado ─────────────────────────────────────────

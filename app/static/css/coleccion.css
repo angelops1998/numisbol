@@ -2448,3 +2448,15 @@ body.serie-panel-abierto { overflow: hidden; }
 }
 .page-title-likes svg { width: .85em; height: .85em; fill: #F4607A; flex-shrink: 0; }
 .btn-likes svg { width: 17px; height: 17px; fill: #F4607A; flex-shrink: 0; }
+
+/* Recorte circular de fotos (coin-crop.js) */
+.coin-crop { margin-top: .6rem; display: flex; flex-direction: column; gap: .5rem; }
+.coin-crop[hidden] { display: none; }
+.coin-crop-canvas { width: 100%; max-width: 360px; height: auto; border-radius: var(--radius, 8px); background: var(--bg-3); touch-action: none; cursor: grab; }
+.coin-crop-canvas:active { cursor: grabbing; }
+.coin-crop-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; max-width: 360px; }
+.coin-crop-size { display: flex; align-items: center; gap: .5rem; flex: 1 1 180px; font-size: var(--font-sm, .875rem); margin: 0; }
+.coin-crop-size input { flex: 1; min-width: 0; accent-color: var(--gold); }
+.coin-crop-off { display: flex; align-items: center; gap: .35rem; font-size: var(--font-sm, .875rem); margin: 0; white-space: nowrap; }
+.coin-crop.is-off .coin-crop-size { opacity: .4; pointer-events: none; }
+.coin-crop-help { color: var(--text-muted); }

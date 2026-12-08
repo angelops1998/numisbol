@@ -14,8 +14,7 @@ from ..paises import COUNTRY_INFO, CONTINENTS
 
 router = APIRouter(prefix="/coleccion", tags=["coleccion"])
 
-UPLOAD_DIR = "app/static/img/uploads"
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+from ..imagenes import save_upload as _save_upload
 
 CONDITIONS = [
     ("Circuladas", [
@@ -383,22 +382,9 @@ def get_custom_options(db: Session, field_name: str) -> list:
     ]
 
 
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
-
 def save_upload(file: UploadFile) -> Optional[str]:
-    if not file or not file.filename:
-        return None
-    ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in (".jpg", ".jpeg", ".png", ".webp"):
-        return None
-    data = file.file.read(MAX_UPLOAD_BYTES + 1)
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="La imagen no puede superar 5 MB.")
-    filename = f"{uuid.uuid4().hex}{ext}"
-    path = os.path.join(UPLOAD_DIR, filename)
-    with open(path, "wb") as f:
-        f.write(data)
-    return f"/static/img/uploads/{filename}"
+    """Fotos de monedas: WebP de 1200 px como máximo."""
+    return _save_upload(file, max_side=1200)
 
 
 PER_PAGE = 24

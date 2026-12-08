@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models.anuncio import Anuncio
 from ..auth import get_current_user
-from ..routers.coleccion import save_upload
+from ..imagenes import save_upload
 
 router = APIRouter(prefix="/admin/anuncios", tags=["anuncios"])
 

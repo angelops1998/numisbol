@@ -7,7 +7,7 @@ from ..database import get_db
 from ..models.blog import BlogPost, BlogCategoria, BlogPostImagen, blog_post_categorias, slugify
 from ..models.user import User
 from ..auth import get_current_user, get_current_user_optional
-from ..routers.coleccion import save_upload
+from ..imagenes import save_upload
 
 from ..templates_config import templates
 router = APIRouter(prefix="/blog", tags=["blog"])

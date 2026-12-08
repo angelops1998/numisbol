@@ -7,3 +7,6 @@ venv/
 app/static/uploads/
 *.db
 .claude/
+
+# Fotos subidas por usuarios (viven solo en el servidor)
+app/static/img/uploads/
