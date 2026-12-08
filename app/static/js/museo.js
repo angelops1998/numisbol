@@ -273,5 +273,5 @@
       vis.forEach(function (c) { setTimeout(function () { c.classList.toggle('girada'); }, i++ * 350); });
     }
   }
-  setTimeout(function () { tick(); setInterval(tick, 4500); }, 900);
+  setTimeout(function () { tick(); setInterval(tick, 3000); }, 300);
 })();
