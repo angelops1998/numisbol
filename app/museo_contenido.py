@@ -315,6 +315,7 @@ _LECCIONES = [
         "minutos": 3,
         "bloques": [
             ("p", "Fabricar una moneda se llama acuñar. Se parte de un cospel, un disco de metal liso con el peso y el diámetro de la moneda, y se lo golpea entre dos cuños para que el diseño quede marcado en ambas caras."),
+            ("fig", {"rect": True, "imgs": [{"src": "img/fab/cospel.webp", "alt": "Cospel de metal liso, sin diseño, visto en ángulo"}], "pie": "Un cospel: un disco de metal liso, sin ningún diseño, listo para recibir el golpe de los cuños."}),
             ("diagrama", "fabricacion"),
             ("h", "Los cuños"),
             ("p", "El cuño es una pieza de acero grabada en hueco, con el diseño al revés. Uno graba el anverso y otro el reverso. Los cuños se desgastan, se rompen y se reemplazan, y cada reemplazo puede traer pequeñas diferencias: de ahí nacen muchas variantes."),
