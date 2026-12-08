@@ -208,9 +208,9 @@ async def publicar_post(
         description    = description.strip() or None,
         listing_type   = ListingType(listing_type) if listing_type in ListingType._value2member_map_ else ListingType.venta,
         price          = to_dec(price),
-        currency       = "USD",
+        currency       = "BOB",
         cost           = to_dec(cost),
-        cost_currency  = "USD",
+        cost_currency  = "BOB",
         coin_name      = (linked_coin.name if linked_coin else coin_name.strip()) or None,
         coin_year      = linked_coin.year if linked_coin else to_int(coin_year),
         coin_country   = (linked_coin.country if linked_coin else coin_country.strip()) or None,
@@ -358,7 +358,7 @@ async def mis_publicaciones_stats(request: Request, db: Session = Depends(get_db
     ).filter(Listing.user_id == uid).one()
     total, activos, reservados, vendidos = counts.total, counts.activos, counts.reservados, counts.vendidos
 
-    # ── Ingresos y costos (todo en USD) ──
+    # ── Ingresos y costos (todo en Bs) ──
     def _vp(l): return float(l.sale_price_actual or l.price or 0)
 
     sold_rows = db.query(

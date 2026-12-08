@@ -282,7 +282,7 @@
               <img class="photo" src="{{ listing.image_url }}" alt="{{ listing.title }}" loading="lazy">
               <div style="min-width:0">
                 <span class="pill">{{ listing.listing_type.value|capitalize }}</span>
-                {% if listing.price %}<div class="price">US$ {{ miles(listing.price|round|int) }}</div>{% endif %}
+                {% if listing.price %}<div class="price">Bs {{ miles(listing.price|round|int) }}</div>{% endif %}
                 <div class="seller">{{ listing.title }}{% if listing.coin_condition %} · {{ listing.coin_condition }}{% endif %}<br>Publicado por {{ listing.seller.username }}</div>
                 <a class="go" href="/mercado/{{ listing.id }}">Ver publicación →</a>
               </div>
@@ -296,7 +296,7 @@
               <img src="{{ static_v('img/home/cuartillo_a.webp') }}" alt="" loading="lazy">
               <div>
                 <span class="pill">Rara</span>
-                <div class="price">US$ 110</div>
+                <div class="price">Bs 1.300</div>
                 <div class="seller">1/4 Sol 1852 · Potosí · VF<br>Publicado en Cochabamba</div>
               </div>
             </div>

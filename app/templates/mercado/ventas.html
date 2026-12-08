@@ -224,12 +224,12 @@
         <div class="vt-summary">
             <div class="vt-sum-card vt-sum-card--green">
                 <div class="vt-sum-label">Ingresos</div>
-                <div class="vt-sum-val">US$ {{ "%.2f"|format(tot_ingreso) }}</div>
+                <div class="vt-sum-val">Bs {{ "%.2f"|format(tot_ingreso) }}</div>
             </div>
             <div class="vt-sum-card vt-sum-card--red">
                 <div class="vt-sum-label">Costos</div>
                 {% if tot_costo > 0 %}
-                <div class="vt-sum-val" style="color:#f87171">US$ {{ "%.2f"|format(tot_costo) }}</div>
+                <div class="vt-sum-val" style="color:#f87171">Bs {{ "%.2f"|format(tot_costo) }}</div>
                 {% else %}
                 <div class="vt-sum-val vt-dim">—</div>
                 {% endif %}
@@ -237,7 +237,7 @@
             <div class="vt-sum-card {% if tot_ganancia is not none %}{% if tot_ganancia >= 0 %}vt-sum-card--amber{% else %}vt-sum-card--red{% endif %}{% endif %}">
                 <div class="vt-sum-label">Ganancia</div>
                 {% if tot_ganancia is not none %}
-                <div class="vt-sum-val">{{ '+' if tot_ganancia >= 0 else '' }}US$ {{ "%.2f"|format(tot_ganancia) }}</div>
+                <div class="vt-sum-val">{{ '+' if tot_ganancia >= 0 else '' }}Bs {{ "%.2f"|format(tot_ganancia) }}</div>
                 <div class="vt-sum-sub">ingresos − costos</div>
                 {% else %}
                 <div class="vt-sum-val vt-dim">—</div>
@@ -274,23 +274,23 @@
                         </td>
                         <td class="vt-pub-price">
                             {% if l.price %}
-                                US$ {{ "%.2f"|format(l.price|float) }}
+                                Bs {{ "%.2f"|format(l.price|float) }}
                             {% else %}<span class="vt-dim">—</span>{% endif %}
                         </td>
                         <td class="vt-price">
                             {% if l.sale_price_actual or l.price %}
-                                US$ {{ "%.2f"|format(venta_val) }}
+                                Bs {{ "%.2f"|format(venta_val) }}
                             {% else %}<span class="vt-dim">—</span>{% endif %}
                         </td>
                         <td class="vt-cost">
                             {% if l.cost %}
-                                US$ {{ "%.2f"|format(costo_val) }}
+                                Bs {{ "%.2f"|format(costo_val) }}
                             {% else %}<span class="vt-dim">—</span>{% endif %}
                         </td>
                         <td>
                             {% if gan is not none %}
                                 <span class="{{ 'vt-ganancia-pos' if gan >= 0 else 'vt-ganancia-neg' }}">
-                                    {{ '+' if gan >= 0 else '' }}US$ {{ "%.2f"|format(gan) }}
+                                    {{ '+' if gan >= 0 else '' }}Bs {{ "%.2f"|format(gan) }}
                                 </span>
                             {% else %}<span class="vt-dim">—</span>{% endif %}
                         </td>
@@ -321,24 +321,24 @@
                 <div class="vt-card-meta">{{ (l.item_type or 'moneda')|capitalize }}{% if l.coin_country %} · {{ l.coin_country }}{% endif %}</div>
                 <div class="vt-card-row">
                     <span>Precio publicado</span>
-                    <span>{% if l.price %}US$ {{ "%.2f"|format(l.price|float) }}{% else %}—{% endif %}</span>
+                    <span>{% if l.price %}Bs {{ "%.2f"|format(l.price|float) }}{% else %}—{% endif %}</span>
                 </div>
                 <div class="vt-card-row">
                     <span>Precio de venta</span>
                     <span>
-                        <strong class="vt-price">US$ {{ "%.2f"|format(venta_val) }}</strong>
+                        <strong class="vt-price">Bs {{ "%.2f"|format(venta_val) }}</strong>
                     </span>
                 </div>
                 {% if l.cost %}
                 <div class="vt-card-row">
                     <span>Costo</span>
-                    <span class="vt-cost">US$ {{ "%.2f"|format(costo_val) }}</span>
+                    <span class="vt-cost">Bs {{ "%.2f"|format(costo_val) }}</span>
                 </div>
                 {% endif %}
                 {% if gan is not none %}
                 <div class="vt-card-row">
                     <span>Ganancia</span>
-                    <span class="{{ 'vt-ganancia-pos' if gan >= 0 else 'vt-ganancia-neg' }}">{{ '+' if gan >= 0 else '' }}US$ {{ "%.2f"|format(gan) }}</span>
+                    <span class="{{ 'vt-ganancia-pos' if gan >= 0 else 'vt-ganancia-neg' }}">{{ '+' if gan >= 0 else '' }}Bs {{ "%.2f"|format(gan) }}</span>
                 </div>
                 {% endif %}
                 {% if l.sale_notes %}

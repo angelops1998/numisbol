@@ -27,7 +27,7 @@ class Listing(Base):
     title       = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
     price       = Column(Numeric(12, 2), nullable=True)
-    currency    = Column(String(3), default="USD", nullable=False)  # siempre USD
+    currency    = Column(String(3), default="BOB", nullable=False)  # siempre Bs
     listing_type= Column(SAEnum(ListingType), default=ListingType.venta, nullable=False)
     status      = Column(SAEnum(ListingStatus), default=ListingStatus.activo, nullable=False)
 
@@ -43,7 +43,7 @@ class Listing(Base):
     image_back_url = Column(String(500), nullable=True)
 
     cost              = Column(Numeric(12, 2), nullable=True)   # costo de adquisición
-    cost_currency     = Column(String(3), default="USD", nullable=True)
+    cost_currency     = Column(String(3), default="BOB", nullable=True)
 
     sale_notes        = Column(Text, nullable=True)
     sale_price_actual = Column(Numeric(12, 2), nullable=True)

@@ -257,7 +257,7 @@
                     {% if ingreso > 0 %}
                     <div class="fin-row">
                         <span class="fin-label">Ventas</span>
-                        <span class="fin-val fin-green">US$ {{ "%.2f"|format(ingreso) }}</span>
+                        <span class="fin-val fin-green">Bs {{ "%.2f"|format(ingreso) }}</span>
                     </div>
                     {% else %}
                     <div class="fin-empty">Sin ventas registradas</div>
@@ -272,7 +272,7 @@
                     {% if costo > 0 %}
                     <div class="fin-row">
                         <span class="fin-label">Costos</span>
-                        <span class="fin-val fin-red">US$ {{ "%.2f"|format(costo) }}</span>
+                        <span class="fin-val fin-red">Bs {{ "%.2f"|format(costo) }}</span>
                     </div>
                     {% else %}
                     <div class="fin-empty">Sin costos registrados</div>
@@ -285,7 +285,7 @@
                 <div class="fin-section-title">{{ '🟢' if ganancia is not none and ganancia >= 0 else '🔴' if ganancia is not none else '⚪' }} Ganancia</div>
                 {% if ganancia is not none %}
                 <div class="fin-ganancia-val {% if ganancia >= 0 %}fin-green{% else %}fin-red{% endif %}">
-                    {{ '+' if ganancia >= 0 else '' }}US$ {{ "%.2f"|format(ganancia) }}
+                    {{ '+' if ganancia >= 0 else '' }}Bs {{ "%.2f"|format(ganancia) }}
                 </div>
                 <div class="fin-ganancia-lbl">ingresos − costos</div>
                 {% else %}
@@ -305,7 +305,7 @@
                     {% if m.n > 0 %}
                     <div class="mes-n">{{ m.n }} <span style="font-size:.65rem;font-weight:500;color:#a3e635">venta{{ 's' if m.n != 1 }}</span></div>
                     {% if m.usd > 0 %}
-                    <div class="mes-usd">US$ {{ "%.0f"|format(m.usd) }}</div>
+                    <div class="mes-usd">Bs {{ "%.0f"|format(m.usd) }}</div>
                     {% endif %}
                     {% else %}
                     <div class="mes-n mes-vacio">—</div>
