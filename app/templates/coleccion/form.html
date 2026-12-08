@@ -314,7 +314,7 @@
                             <label>Variante</label>
                             <div id="varianteWrap"></div>
                             <input type="hidden" name="variante_id" id="varianteHidden"
-                                value="{{ coin.variante_id if coin and coin.variante_id else '' }}">
+                                value="{{ coin.variante_id if coin and coin.variante_id else (prefill_variante or '') }}">
                             <small>Vinculá esta moneda a una variante para seguir tu progreso en <strong>Mi Colección → Series</strong>.</small>
                         </div>
                         {% endif %}
@@ -529,7 +529,7 @@ initSearchableSelects({ freeTextFields: ['mint', 'currency_unit'] });
     if (!serieSS || !varianteWrap || !varianteHidden) return;
 
     const SERIES = {{ series_data | tojson }};
-    const varianteActual = {{ coin.variante_id if coin and coin.variante_id else 'null' }};
+    const varianteActual = {{ coin.variante_id if coin and coin.variante_id else (prefill_variante or 'null') }};
 
     function renderDeshabilitado() {
         varianteWrap.innerHTML = '';

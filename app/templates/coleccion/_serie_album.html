@@ -1,0 +1,46 @@
+{# Variantes de una serie como álbum de coleccionista: una plancha por ensayador,
+   un hueco por variante. Las que tenés se ven con tu foto (o una moneda de plata
+   si no subiste foto); las que faltan, como hueco vacío con el año grabado.
+   Espera: f (ficha de la serie con f.album), tengo {variante_id: coin_id},
+   fotos {variante_id: (anverso, reverso)}, rarezas. Al tocar un hueco, el JS de
+   series.html arma la ficha debajo de la plancha con los data-* del botón. #}
+{% set rnom = {} %}{% for c, n, _d in rarezas %}{% set _ = rnom.update({c: n}) %}{% endfor %}
+<div class="alb">
+  {% if f.album.ceca %}<p class="alb-ceca">Todas acuñadas en <b>{{ f.album.ceca }}</b></p>{% endif %}
+  {% for g in f.album.grupos %}
+  <section class="alb-grp">
+    {% if g.cod or g.nombre %}
+    <header class="alb-h">
+      {% if g.cod %}<span class="alb-cod">{{ g.cod }}</span>{% endif %}
+      <h3>{{ g.nombre or g.cod }}</h3>
+      {% if g.periodos %}<span class="alb-per">{{ g.periodos|join(' · ') }}</span>{% endif %}
+      <span class="alb-cnt"><b>{{ g.vars|selectattr('v.id', 'in', tengo)|list|length }}</b> de {{ g.vars|length }}</span>
+    </header>
+    {% endif %}
+    <div class="alb-plancha">
+      {% for x in g.vars %}{% set v = x.v %}{% set si = v.id in tengo %}{% set foto = fotos.get(v.id) if si else none %}
+      <button type="button" class="vslot{% if si %} vslot--si{% endif %}{% if foto %} vslot--foto{% endif %}"
+              data-vsearch="{{ v.anio or '' }} {{ v.ensayador or '' }} {{ v.ceca or '' }} {{ v.nota or '' }}"
+              data-tengo="{{ 1 if si else 0 }}" data-anio="{{ v.anio or '—' }}"
+              data-cod="{{ g.cod }}" data-ens="{{ g.nombre }}" data-ceca="{{ v.ceca or '' }}" data-tir="{{ v.mintage or '' }}"
+              data-nota="{{ v.nota or '' }}" data-rar="{{ x.r or '' }}" data-rarn="{{ rnom.get(x.r, '') }}"
+              data-href="{{ '/coleccion/%d' % tengo[v.id] if si else '/coleccion/agregar?variante=%d' % v.id }}"
+              {% if foto %}data-img="{{ foto[0] }}" data-imgr="{{ foto[1] or '' }}"{% endif %}
+              aria-label="{{ v.anio or 'Sin año' }}{% if g.cod %} {{ g.cod }}{% endif %}: {{ 'la tenés' if si else 'te falta' }}{% if x.r %}, {{ rnom.get(x.r, '')|lower }}{% endif %}">
+        <span class="vslot-hole">
+          {% if foto %}<img src="{{ foto[0] }}" alt="" loading="lazy" draggable="false">{% else %}<em>{{ v.anio or '—' }}</em>{% endif %}
+          {% if x.r %}<span class="vslot-dot rar-{{ x.r|lower }}"></span>{% endif %}
+        </span>
+        {% if foto %}<span class="vslot-anio">{{ v.anio or '—' }}</span>{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+    <div class="alb-ficha" hidden></div>
+  </section>
+  {% endfor %}
+  {% set usadas = [] %}{% for g in f.album.grupos %}{% for x in g.vars %}{% if x.r and x.r not in usadas %}{% set _ = usadas.append(x.r) %}{% endif %}{% endfor %}{% endfor %}
+  <p class="alb-leyenda">
+    {% for c, n, _d in rarezas if c in usadas %}<span class="rar-{{ c|lower }}"><i></i>{{ n }}</span>{% endfor %}
+    <span>Tocá una moneda para ver su ficha</span>
+  </p>
+</div>

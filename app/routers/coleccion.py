@@ -1,3 +1,4 @@
+import re
 import os, shutil, uuid
 from typing import Optional
 from ..templates_config import templates
@@ -15,6 +16,7 @@ from ..paises import COUNTRY_INFO, CONTINENTS
 router = APIRouter(prefix="/coleccion", tags=["coleccion"])
 
 from ..imagenes import save_upload as _save_upload
+from ..museo_contenido import RAREZAS as RAREZAS_MUSEO
 
 CONDITIONS = [
     ("Circuladas", [
@@ -617,22 +619,46 @@ async def paises(request: Request, db: Session = Depends(get_db)):
 
 
 # ── Series: progreso de la colección ─────────────────────────
+def _album(serie, rareza) -> dict:
+    """Variantes de la serie agrupadas por ensayador, como planchas de álbum.
+    "FE — Fortunato Eguivar (1867-1890)" → código FE, nombre y período."""
+    grupos = {}
+    for v in sorted(serie.variantes, key=lambda v: (v.anio or 9999, v.id)):
+        cod, nom, per = "", (v.ensayador or "").strip(), ""
+        if "—" in nom:
+            a, b = (x.strip() for x in nom.split("—", 1))
+            if len(a) <= 8:
+                cod, nom = a, b
+        m = re.search(r"\(([^)]*)\)\s*$", nom)
+        if m:
+            per, nom = m.group(1).replace("-", "–"), nom[:m.start()].strip()
+        g = grupos.setdefault(cod or nom, {"cod": cod, "nombre": nom, "periodos": [], "vars": []})
+        if per and per not in g["periodos"]:
+            g["periodos"].append(per)
+        g["vars"].append({"v": v, "r": rareza(v.nota)})
+    cecas = {v.ceca for v in serie.variantes if v.ceca}
+    return {"grupos": list(grupos.values()), "ceca": cecas.pop() if len(cecas) == 1 else None}
+
 @router.get("/series", response_class=HTMLResponse)
 async def series_progreso(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
 
     # Las series se agrupan por sala igual que en el museo, con la misma ficha
     # (moneda, años) y el avance del usuario encima.
-    from .museo import _salas
+    from .museo import _salas, rareza
     salas, series, fichas = _salas(db)
 
-    # Variantes que el usuario posee: {variante_id: coin_id}
-    rows = (db.query(Coin.variante_id, Coin.id)
+    # Variantes que el usuario posee: {variante_id: coin_id}, y sus fotos para
+    # el álbum: {variante_id: (anverso, reverso)}, de la primera que tenga foto.
+    rows = (db.query(Coin.variante_id, Coin.id, Coin.image_url, Coin.image_back_url)
             .filter(Coin.user_id == user.id, Coin.variante_id != None)
-            .all())
-    tengo = {}
-    for vid, cid in rows:
+            .order_by(Coin.id).all())
+    tengo, fotos = {}, {}
+    for vid, cid, img, img_r in rows:
         tengo.setdefault(vid, cid)
+        if img and vid not in fotos:
+            fotos[vid] = (img, img_r)
+            tengo[vid] = cid   # "Ver mi moneda" lleva a la que tiene la foto
 
     por_id = {s.id: s for s in series}
     progreso = []
@@ -641,7 +667,7 @@ async def series_progreso(request: Request, db: Session = Depends(get_db)):
         total = len(s.variantes)
         tenidas = sum(1 for v in s.variantes if v.id in tengo)
         pct = round(tenidas * 100 / total) if total else 0
-        f.update(serie=s, total=total, tenidas=tenidas, pct=pct,
+        f.update(serie=s, total=total, tenidas=tenidas, pct=pct, album=_album(s, rareza),
                  estado="completa" if total and pct == 100 else ("vacia" if not tenidas else "empezada"))
         progreso.append(f)
     for sala in salas:
@@ -662,7 +688,8 @@ async def series_progreso(request: Request, db: Session = Depends(get_db)):
     }
 
     return templates.TemplateResponse(request, "coleccion/series.html", {
-        "user": user, "progreso": progreso, "salas": salas, "tengo": tengo, "resumen": resumen,
+        "user": user, "progreso": progreso, "salas": salas, "tengo": tengo, "fotos": fotos,
+        "resumen": resumen, "rarezas": RAREZAS_MUSEO,
     })
 
 
@@ -728,7 +755,9 @@ async def agregar_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     return templates.TemplateResponse(request, "coleccion/form.html",
         _form_ctx(db, {"user": user, "coin": None,
-                       "action": "/coleccion/agregar", "title": "Agregar moneda"})
+                       "action": "/coleccion/agregar", "title": "Agregar moneda",
+                       # Desde el álbum de series: la variante que falta ya viene elegida.
+                       "prefill_variante": int(v) if (v := request.query_params.get("variante", "")).isdigit() else None})
     )
 
 

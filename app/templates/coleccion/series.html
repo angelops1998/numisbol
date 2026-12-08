@@ -127,9 +127,7 @@
   {% for f in progreso %}
   <div class="serie-detalle" data-serie-id="{{ f.id }}">
     {% if f.serie.variantes %}
-    {% with serie = f.serie %}
-    {% include "coleccion/_serie_variantes.html" %}
-    {% endwith %}
+    {% include "coleccion/_serie_album.html" %}
     {% else %}
     <p class="serie-panel-vacio">Esta serie no tiene variantes cargadas todavía.</p>
     {% endif %}
@@ -255,7 +253,7 @@
             id, card, det, sala: salaDe.get(card.dataset.sala),
             hits:   card.querySelector('.cs-hits'),
             ws:     palabras(card.dataset.nombre),
-            filas:  det ? [...det.querySelectorAll('.vficha')].map(tr => ({
+            filas:  det ? [...det.querySelectorAll('.vslot')].map(tr => ({
                         el: tr, ws: palabras(tr.dataset.vsearch),
                     })) : [],
             visible: true,
@@ -357,8 +355,15 @@
             if (ok) mostradas++;
             if (!pasaBusqueda) ocultasPorBusqueda++;
         }
-        let j = 0;   // orden de entrada de las fichas visibles (animación escalonada)
+        let j = 0;   // orden de entrada de las monedas visibles (animación escalonada)
         for (const f of abierta.filas) if (!f.el.hidden) f.el.style.setProperty('--j', j++);
+        // Una plancha sin monedas visibles no se muestra; la ficha abierta de una
+        // moneda que quedó oculta se cierra.
+        if (abierta.det) abierta.det.querySelectorAll('.alb-grp').forEach(g => {
+            g.hidden = !g.querySelector('.vslot:not([hidden])');
+            const sel = g.querySelector('.vslot.sel');
+            if (sel && sel.hidden) cerrarFicha(g);
+        });
         const total = abierta.filas.length;
         const pct = +abierta.card.dataset.pct;
         pFraccion.textContent = abierta.card.dataset.fraccion
@@ -382,9 +387,52 @@
         }
     }
 
+    // ── Ficha de una moneda del álbum ───────────────────────
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    function cerrarFicha(g) {
+        const sel = g.querySelector('.vslot.sel');
+        if (sel) { sel.classList.remove('sel'); sel.setAttribute('aria-expanded', 'false'); }
+        g.querySelector('.alb-ficha').hidden = true;
+    }
+    function ficha(slot) {
+        const g = slot.closest('.alb-grp');
+        const caja = g.querySelector('.alb-ficha');
+        const yaAbierta = slot.classList.contains('sel');
+        g.closest('.alb').querySelectorAll('.alb-grp').forEach(cerrarFicha);
+        if (yaAbierta) return;
+        const d = slot.dataset, si = d.tengo === '1';
+        const caras = d.img
+            ? '<img src="' + esc(d.img) + '" alt="Tu moneda, anverso">' + (d.imgr ? '<img src="' + esc(d.imgr) + '" alt="Tu moneda, reverso">' : '')
+            : '<span class="af-hueco' + (si ? ' si' : '') + '"><em>' + esc(d.anio) + '</em></span>';
+        const dato = (l, v) => v ? '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>' : '';
+        const nota = d.nota && !(d.rarn && d.nota.length <= 30) ? d.nota : '';
+        caja.innerHTML =
+            '<div class="af-caras">' + caras + '</div>' +
+            '<div class="af-body">' +
+              '<div class="af-top"><span class="af-anio">' + esc(d.anio) + '</span>' +
+              (d.rar ? '<span class="rar rar-' + d.rar.toLowerCase() + '"><i></i>' + esc(d.rarn) + '</span>' : '') + '</div>' +
+              '<dl>' + dato('Ensayador', (d.cod ? '<b>' + esc(d.cod) + '</b> ' : '') + esc(d.ens)) +
+                       dato('Ceca', esc(d.ceca)) + dato('Tirada', esc(d.tir)) + '</dl>' +
+              (nota ? '<p class="af-nota">' + esc(nota) + '</p>' : '') +
+              '<a class="af-cta' + (si ? '' : ' falta') + '" href="' + esc(d.href) + '">' +
+                (si ? 'Ver mi moneda <span aria-hidden="true">→</span>' : '+ Agregar a mi colección') + '</a>' +
+            '</div>';
+        caja.hidden = false;
+        slot.classList.add('sel');
+        slot.setAttribute('aria-expanded', 'true');
+        caja.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    pBody.addEventListener('click', e => {
+        const slot = e.target.closest('.vslot');
+        if (slot) ficha(slot);
+    });
+
     function abrir(it, foco) {
         if (!it) return;
-        if (abierta && abierta.det) detalles.appendChild(abierta.det);
+        if (abierta && abierta.det) {
+            abierta.det.querySelectorAll('.alb-grp').forEach(cerrarFicha);
+            detalles.appendChild(abierta.det);
+        }
 
         abierta = it;
         ultimoFoco = foco || it.card;
@@ -438,7 +486,10 @@
         setTimeout(() => {
             if (panel.classList.contains('abierto')) return;   // se reabrió mientras tanto
             panel.hidden = true; fondo.hidden = true;
-            if (abierta && abierta.det) detalles.appendChild(abierta.det);
+            if (abierta && abierta.det) {
+                abierta.det.querySelectorAll('.alb-grp').forEach(cerrarFicha);
+                detalles.appendChild(abierta.det);
+            }
             abierta = null;
         }, 250);
         history.replaceState(null, '', location.pathname + location.search);
