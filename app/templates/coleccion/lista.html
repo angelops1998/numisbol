@@ -203,11 +203,6 @@
                                 {% if coin.year %}{{ coin.year }}{% endif %}{% if coin.year and coin.country %} · {% endif %}{% if coin.country %}{{ coin.country }}{% endif %}{% if coin.material %} · {{ coin.material }}{% endif %}
                             </div>
                             <div class="cl-foot">
-                                {% if coin.condition %}
-                                {% set cond_parts = coin.condition.split(' – ') %}
-                                {% set cond_num = cond_parts[0] | int(default=0) %}
-                                <span class="cl-grade {% if cond_num >= 60 %}g-mint{% elif cond_num >= 40 %}g-au{% elif cond_num >= 20 %}g-vf{% else %}g-circ{% endif %}" title="{{ coin.condition }}">{{ cond_parts[0] }}{% if cond_parts|length > 1 %} · {{ cond_parts[1].split(' → ')[0] }}{% endif %}</span>
-                                {% endif %}
                                 {% if coin.estimated_value %}
                                 <span class="cl-value">US$ {{ "%.2f"|format(coin.estimated_value) }}</span>
                                 {% endif %}
