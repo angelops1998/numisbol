@@ -187,7 +187,7 @@
     var cards  = [].slice.call(document.querySelectorAll('.cp-c'));
     var empty  = document.getElementById('emptyMsg');
 
-    var svg = null, formas = {}, puntos = [], vista = VISTAS[''].slice(), fijo = null, estado;
+    var svg = null, formas = {}, puntos = [], vista = VISTAS[''].slice(), fijo = null, estado, chicos = [];
     estado = { cont: '', f: 'all', q: '' };
 
     // ── Mapa ──────────────────────────────────────────────────
@@ -209,6 +209,13 @@
                 var b = el.getBBox();
                 el.style.setProperty('--d', Math.round(300 + (b.x + b.width / 2) * 1.1) + 'ms');
             }
+        });
+        Object.keys(formas).forEach(function (iso) {
+            if (!DATA[iso]) return;
+            var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+            formas[iso].forEach(function (el) { var b = el.getBBox(); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); });
+            var t = Math.max(x1 - x0, y1 - y0);
+            if (t < 12) chicos.push([iso, (x0 + x1) / 2, (y0 + y1) / 2, t]);
         });
         svg.classList.add(quieto ? 'listo' : 'enciende');
         ancho = holder.clientWidth;
@@ -350,14 +357,49 @@
         tip.hidden = false;
         var r = stage.getBoundingClientRect();
         var w = tip.offsetWidth, h = tip.offsetHeight;
+        // Se aparta del país entero, no solo del cursor, para no taparlo.
+        var b = caja(iso), arr = cy - 34, abj = cy + 34;
+        if (b) { arr = Math.max(Math.min(b.top, cy - 34), cy - 110); abj = Math.min(Math.max(b.bottom, cy + 34), cy + 110); }
         var x = Math.min(Math.max(cx - r.left - w / 2, 8), r.width - w - 8);
-        var y = cy - r.top - h - 16;
-        if (y < 8) y = cy - r.top + 18;
+        var y = arr - r.top - h - 12;
+        if (y < 8) y = Math.min(abj - r.top + 12, r.height - h - 8);
         tip.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    }
+    function caja(iso) {
+        var t = Infinity, b = -Infinity;
+        (formas[iso] || []).forEach(function (el) { var q = el.getBoundingClientRect(); t = Math.min(t, q.top); b = Math.max(b, q.bottom); });
+        return t < b ? { top: t, bottom: b } : null;
+    }
+    // Países diminutos (Macao, Andorra, islas): se eligen con solo pasar cerca.
+    function chicoCerca(cx, cy, rad) {
+        var m = svg && svg.getScreenCTM(); if (!m) return null;
+        var mejor = null, dm = rad;
+        chicos.forEach(function (c) {
+            if (c[3] * m.a > 14) return;   // con este zoom ya se ve grande
+            var d = Math.hypot(m.a * c[1] + m.e - cx, m.d * c[2] + m.f - cy);
+            if (d < dm) { dm = d; mejor = c[0]; }
+        });
+        return mejor;
+    }
+    function paisEn(e, rad) {
+        var el = e.target.closest('[data-iso]');
+        var iso = el && !el.classList.contains('x') ? el.dataset.iso : null;
+        return chicoCerca(e.clientX, e.clientY, rad) || iso;
     }
     function ocultarTip() { if (!fijo) tip.hidden = true; }
 
+    var anillo = null;
     function resaltar(iso, on) {
+        var c = chicos.filter(function (k) { return k[0] === iso; })[0];
+        if (c && svg) {
+            if (!anillo) { anillo = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); anillo.setAttribute('class', 'cp-anillo'); }
+            if (on) {
+                var m = svg.getScreenCTM();
+                anillo.setAttribute('cx', c[1]); anillo.setAttribute('cy', c[2]);
+                anillo.setAttribute('r', (Math.max(c[3] * m.a / 2 + 4, 7) / m.a).toFixed(2));
+                svg.appendChild(anillo);
+            } else if (anillo.parentNode) anillo.parentNode.removeChild(anillo);
+        }
         (formas[iso] || []).forEach(function (el) {
             el.classList.toggle('hl', on);
             if (on && el.parentNode) el.parentNode.appendChild(el);   // al frente, para que se vea el borde
@@ -366,8 +408,7 @@
 
     holder.addEventListener('pointermove', function (e) {
         if (fijo || e.pointerType !== 'mouse' || arrastro) return;
-        var el = e.target.closest('[data-iso]');
-        var iso = el && !el.classList.contains('x') ? el.dataset.iso : null;
+        var iso = paisEn(e, 12);
         if (holder._iso && holder._iso !== iso) resaltar(holder._iso, false);
         holder._iso = iso;
         if (iso) { resaltar(iso, true); mostrarTip(iso, e.clientX, e.clientY, false); }
@@ -379,10 +420,10 @@
     });
     holder.addEventListener('click', function (e) {
         if (arrastro) return;
-        var el = e.target.closest('[data-iso]');
+        var iso = paisEn(e, e.pointerType === 'mouse' ? 12 : 20);
         if (fijo) { resaltar(fijo, false); fijo = null; tip.hidden = true; }
-        if (!el || el.classList.contains('x')) return;
-        var iso = el.dataset.iso, d = DATA[iso], n = d[2] + d[3];
+        if (!iso || !DATA[iso]) return;
+        var d = DATA[iso], n = d[2] + d[3];
         if (n && e.pointerType === 'mouse') { location.href = '/coleccion?pais=' + encodeURIComponent(d[0]); return; }
         if (!n && e.pointerType === 'mouse') { irATarjeta(iso); return; }
         // Táctil: el primer toque fija la etiqueta con su enlace.

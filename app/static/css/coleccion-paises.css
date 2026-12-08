@@ -78,6 +78,7 @@
 .cp-svg .on[data-lv="3"] { fill: var(--lv3); }
 .cp-svg .on[data-lv="4"] { fill: var(--lv4); }
 .cp-svg .off.hl { fill: #6a7382; stroke: var(--muted); stroke-width: 1.2; }
+.cp-svg .cp-anillo { fill: rgba(255,227,184,.18); stroke: #fff4e2; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
 .cp-svg .on.hl { fill: #ffe3b8; stroke: #fff4e2; stroke-width: 1.4; }
 
 /* Islas diminutas: punto, y las que tenés laten. */
