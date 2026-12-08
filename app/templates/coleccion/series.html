@@ -177,11 +177,31 @@
   </div>
   <p class="serie-panel-vacio" id="seriePanelSinFilas" hidden></p>
 </aside>
+
+{# ── Foto de tu moneda en grande (con zoom) ──────────── #}
+<div class="anuncio-lightbox cs-lb" id="coinLb" role="dialog" aria-modal="true" aria-label="Foto de tu moneda">
+  <button class="lightbox-close" id="coinLbClose" title="Cerrar">✕</button>
+  <button class="lightbox-prev" id="coinLbPrev" aria-label="Otra cara">&#8249;</button>
+  <button class="lightbox-next" id="coinLbNext" aria-label="Otra cara">&#8250;</button>
+  <div class="lb-content">
+    <div class="lightbox-img-wrap" id="coinLbWrap">
+      <img src="" alt="" id="coinLbImg" draggable="false">
+    </div>
+    <p class="cs-lb-cap" id="coinLbCap"></p>
+    <div class="lb-zoom-bar">
+      <button class="lb-zoom-btn" id="coinLbZoomOut" title="Alejar">−</button>
+      <span class="lb-zoom-label" id="coinLbZoomLabel">100%</span>
+      <button class="lb-zoom-btn" id="coinLbZoomIn" title="Acercar">+</button>
+      <button class="lb-zoom-btn lb-zoom-btn-sm" id="coinLbZoomReset" title="Restablecer">⟲</button>
+    </div>
+  </div>
+</div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script src="{{ static_v('js/museo.js') }}" defer></script>
+<script src="{{ static_v('js/lightbox-zoom.js') }}"></script>
 <script>
 (function () {
     const grid = document.getElementById('serieGrid');
@@ -402,7 +422,7 @@
         if (yaAbierta) return;
         const d = slot.dataset, si = d.tengo === '1';
         const caras = d.img
-            ? '<img src="' + esc(d.img) + '" alt="Tu moneda, anverso">' + (d.imgr ? '<img src="' + esc(d.imgr) + '" alt="Tu moneda, reverso">' : '')
+            ? '<img src="' + esc(d.img) + '" alt="Tu moneda, anverso" tabindex="0" title="Ver en grande">' + (d.imgr ? '<img src="' + esc(d.imgr) + '" alt="Tu moneda, reverso" tabindex="0" title="Ver en grande">' : '')
             : '<span class="af-hueco' + (si ? ' si' : '') + '"><em>' + esc(d.anio) + '</em></span>';
         const dato = (l, v) => v ? '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>' : '';
         const nota = d.nota && !(d.rarn && d.nota.length <= 30) ? d.nota : '';
@@ -425,6 +445,25 @@
     pBody.addEventListener('click', e => {
         const slot = e.target.closest('.vslot');
         if (slot) ficha(slot);
+        // Tocar una foto de la ficha la abre en grande, con las dos caras.
+        const foto = e.target.closest('.af-caras img');
+        if (foto && visor) {
+            const caja = foto.closest('.alb-ficha');
+            const titulo = caja.querySelector('.af-anio').textContent + (pTitulo.textContent ? ' · ' + pTitulo.textContent : '');
+            const caras = [...caja.querySelectorAll('.af-caras img')];
+            visor.openWith(caras.map((im, i) => ({ src: im.src, alt: im.alt,
+                caption: titulo + ' — ' + (i ? 'Reverso' : 'Anverso') })), caras.indexOf(foto));
+        }
+    });
+    pBody.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.af-caras img')) { e.preventDefault(); e.target.click(); }
+    });
+    const visor = window.initLightboxZoom && window.initLightboxZoom({
+        lb: 'coinLb', wrap: 'coinLbWrap', img: 'coinLbImg', label: 'coinLbZoomLabel', caption: 'coinLbCap',
+        close: 'coinLbClose', prev: 'coinLbPrev', next: 'coinLbNext',
+        zoomIn: 'coinLbZoomIn', zoomOut: 'coinLbZoomOut', zoomReset: 'coinLbZoomReset',
+        dinamico: true,
+        onClose: () => { const s = pBody.querySelector('.af-caras img'); if (s) s.focus({ preventScroll: true }); },
     });
 
     function abrir(it, foco) {
@@ -550,7 +589,12 @@
     pPrev.addEventListener('click', () => { const v = vecinas(); if (v.prev) abrir(v.prev, v.prev.card); });
     pNext.addEventListener('click', () => { const v = vecinas(); if (v.next) abrir(v.next, v.next.card); });
 
+    // Las teclas con el visor de fotos abierto son del visor: se marca en la fase de
+    // captura, antes de que el visor se cierre con Escape y parezca que no estaba.
+    let teclaDelVisor = null;
+    document.addEventListener('keydown', e => { teclaDelVisor = visor && visor.isOpen() ? e : null; }, true);
     document.addEventListener('keydown', e => {
+        if (teclaDelVisor === e) return;
         if (e.key === 'Escape' && abierta) { cerrar(); return; }
         if (e.key === 'Escape' && document.activeElement === input && input.value) {
             input.value = ''; filtrar(); return;

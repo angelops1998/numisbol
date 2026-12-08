@@ -31,7 +31,9 @@
             var inner = el.querySelector('img');
             return el.dataset.src || (inner ? (inner.dataset.full || inner.currentSrc || inner.src) : '');
         }).filter(Boolean);
-        if (!sources.length) return null;
+        // cfg.dinamico: sin disparadores fijos; las fotos llegan con openWith().
+        if (!sources.length && !cfg.dinamico) return null;
+        var lista = null;   // [{src, alt, caption}] de openWith()
 
         /* Pie de foto: data-caption del disparador o el texto de cfg.captionFrom */
         function captionOf(trigger) {
@@ -97,10 +99,10 @@
             cur = (i + sources.length) % sources.length;
             reset();
             img.src = sources[cur];
-            var trigger = triggers[cur];
+            var trigger = lista ? null : triggers[cur];
             var inner = trigger && trigger.querySelector('img');
-            img.alt = inner ? inner.alt : '';
-            if (caption) caption.textContent = captionOf(trigger);
+            img.alt = lista ? (lista[cur].alt || '') : (inner ? inner.alt : '');
+            if (caption) caption.textContent = lista ? (lista[cur].caption || '') : captionOf(trigger);
             lb.classList.add('lb-open');
             document.body.style.overflow = 'hidden';
             var multi = sources.length > 1;
@@ -245,7 +247,14 @@
             if (lb.classList.contains('lb-open')) apply(scale, ox, oy);
         });
 
-        return { open: show, close: close, reset: reset };
+        function openWith(items, i) {
+            lista = items;
+            sources = items.map(function (x) { return x.src; });
+            show(i || 0);
+        }
+
+        return { open: show, openWith: openWith, close: close, reset: reset,
+                 isOpen: function () { return lb.classList.contains('lb-open'); } };
     }
 
     window.initLightboxZoom = initLightboxZoom;

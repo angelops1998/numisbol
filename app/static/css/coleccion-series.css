@@ -194,6 +194,14 @@
 .cs .alb-ficha[hidden] { display: none; }
 .cs .af-caras { display: flex; gap: 12px; }
 .cs .af-caras img { width: 128px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; filter: drop-shadow(0 12px 16px rgba(0,0,0,.6)); }
+@media (hover: hover) { .cs .af-caras img { transition: transform .35s var(--ease); } .cs .af-caras img:hover { transform: scale(1.04); } }
+.cs .af-caras img { cursor: zoom-in; }
+.cs .af-caras img:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
+
+/* Visor de la foto en grande: la sala en penumbra con un foco sobre la moneda */
+.cs .cs-lb { background: radial-gradient(circle at 50% 45%, rgba(227,192,126,.08), transparent 55%), rgba(10,11,13,.96); }
+.cs .cs-lb .lightbox-img-wrap img { filter: drop-shadow(0 30px 50px rgba(0,0,0,.7)); }
+.cs .cs-lb-cap { margin: 0; font: 500 12px/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); text-align: center; padding-inline: 16px; }
 .cs .af-hueco { display: grid; place-items: center; width: 110px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #121317, #1a1c21 70%); box-shadow: inset 0 3px 10px rgba(0,0,0,.85); }
 .cs .af-hueco em { font: 600 26px/1 var(--f-serif); font-style: normal; color: #4f535c; }
 .cs .af-hueco.si { background: radial-gradient(circle at 35% 30%, #f6f7f9, #b9c0ca 55%, #666e7a); box-shadow: 0 12px 18px rgba(0,0,0,.55), inset 0 0 0 5px rgba(255,255,255,.18); }
