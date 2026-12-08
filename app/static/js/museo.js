@@ -97,7 +97,10 @@
   const sflip = document.getElementById('sflip');
   if (sflip) {
     const turn = flipper(sflip);
-    sflip.parentElement.addEventListener('click', () => turn(1400));
+    let t = 0;
+    const auto = () => { clearTimeout(t); if (motion) t = setTimeout(() => { if (document.visibilityState === 'visible') turn(1100); auto(); }, 3000); };
+    sflip.parentElement.addEventListener('click', () => { turn(900); auto(); });
+    auto();
   }
 
   // Carrusel de piezas destacadas: miniaturas, flechas, teclado y deslizar.
