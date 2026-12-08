@@ -255,3 +255,23 @@
     if (target !== null) { handled = true; if (e.cancelable) e.preventDefault(); animateTo(target, tel); }
   }, { passive: false });
 })();
+
+/* Táctil (sin hover): las monedas de las vitrinas visibles se dan vuelta solas cada tanto, escalonadas. */
+(function () {
+  if (matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  var cards = document.querySelectorAll('.vit');
+  if (!cards.length) return;
+  var vis = new Set();
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.intersectionRatio >= 0.6) vis.add(e.target); else vis.delete(e.target); });
+  }, { threshold: [0, 0.6] });
+  cards.forEach(function (c) { if (c.querySelector('.vit-flip')) io.observe(c); });
+  function tick() {
+    if (!document.hidden) {
+      var i = 0;
+      vis.forEach(function (c) { setTimeout(function () { c.classList.toggle('girada'); }, i++ * 350); });
+    }
+  }
+  setTimeout(function () { tick(); setInterval(tick, 4500); }, 900);
+})();

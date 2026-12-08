@@ -252,6 +252,7 @@ body.page-museo { background: #16171b; }
 .mu .vit-flip .face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(calc(var(--thick) / 2)); }
 .mu .vit-flip .face.r { transform: rotateY(180deg) translateZ(calc(var(--thick) / 2)); }
 @media (hover: hover) { .mu .vit:hover .vit-flip { transform: rotateY(180deg); } }
+.mu .vit.girada .vit-flip { transform: rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) { .mu .vit-flip { transition: none; } }
 .mu .vit-when { font: 500 12px/1 var(--f-mono); color: var(--gold-2); letter-spacing: .08em; }
 .mu .vit h3 { font-size: 22px; line-height: 1.15; }
