@@ -4,11 +4,11 @@
    El mapa es app/static/img/mundo.svg (scripts/generar_mapa.py).
    ============================================================ */
 .cp {
-  --off:  #4a525f;
-  --lv1:  #96613f;
-  --lv2:  #cf8f5c;
-  --lv3:  #e8a872;
-  --lv4:  #efcd82;
+  --off:  #2a2d34;
+  --lv1:  #5c4c30;
+  --lv2:  #86703f;
+  --lv3:  #b8975a;
+  --lv4:  #e3c07e;
 }
 .cp [hidden] { display: none !important; }
 .cp .cl-links a[aria-current="page"] { color: var(--ink); }
@@ -36,7 +36,7 @@
 }
 .cp-cont:first-child { border-left: 0; }
 .cp-cont:hover { color: var(--ink); background: rgba(255,255,255,.025); }
-.cp-cont[aria-selected="true"] { color: var(--ink); background: rgba(232,168,114,.08); }
+.cp-cont[aria-selected="true"] { color: var(--ink); background: rgba(227,192,126,.08); }
 .cp-cont[aria-selected="true"]::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--copper);
   animation: cp-grow 450ms var(--ease) both; transform-origin: left center;
@@ -51,7 +51,7 @@
 .cp-stage {
   position: relative; aspect-ratio: 1000 / 444; overflow: hidden; touch-action: manipulation;
   background:
-    radial-gradient(60% 80% at 50% 45%, rgba(232,168,114,.07), transparent 70%),
+    radial-gradient(60% 80% at 50% 45%, rgba(227,192,126,.07), transparent 70%),
     var(--bg-2);
 }
 .cp-svg, .cp-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -105,7 +105,7 @@
   pointer-events: none; animation: cp-tip 180ms var(--ease);
 }
 .cp-tip:has(.cp-tip-link:not([hidden])) { pointer-events: auto; }
-.cp-tip--on { border-color: rgba(232,168,114,.55); }
+.cp-tip--on { border-color: rgba(227,192,126,.55); }
 @keyframes cp-tip { from { opacity: 0; } }
 .cp-tip-flag { width: 32px; height: 24px; border-radius: 4px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
 .cp-tip-text { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
@@ -181,7 +181,7 @@
   color: var(--ink); text-decoration: none;
   transition: transform 260ms var(--ease), border-color 260ms var(--ease), background-color 260ms var(--ease), box-shadow 260ms var(--ease);
 }
-.cp-c--have { background: linear-gradient(165deg, var(--panel-2), var(--panel)); border-color: rgba(232,168,114,.38); }
+.cp-c--have { background: linear-gradient(165deg, var(--panel-2), var(--panel)); border-color: rgba(227,192,126,.38); }
 .cp-c--have:hover { color: var(--ink); border-color: var(--copper); }
 .cp-c--miss { background: transparent; border-style: dashed; }
 .cp-c--miss:hover { border-color: var(--muted); background: rgba(255,255,255,.02); }
@@ -202,7 +202,7 @@
 .cp-c-meta { font: 400 11.5px/1.2 var(--f-data); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cp-c-n {
   flex: none; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center;
-  background: rgba(232,168,114,.16); color: var(--copper); font: 600 13px/1 var(--f-data);
+  background: rgba(227,192,126,.16); color: var(--copper); font: 600 13px/1 var(--f-data);
 }
 
 /* ── Vacío ────────────────────────────────────────────────── */
@@ -222,7 +222,7 @@
 @keyframes cp-pop { from { opacity: 0; transform: scale(.94); } }
 @keyframes cp-grow { from { transform: scaleX(0); } }
 @keyframes cp-flash {
-  0%, 60% { box-shadow: 0 0 0 3px var(--copper), 0 0 30px rgba(232,168,114,.35); border-color: var(--copper); }
+  0%, 60% { box-shadow: 0 0 0 3px var(--copper), 0 0 30px rgba(227,192,126,.35); border-color: var(--copper); }
 }
 
 /* ── Responsive ───────────────────────────────────────────── */

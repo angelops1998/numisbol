@@ -380,7 +380,7 @@
 .coin-picker-trigger:focus,
 .coin-picker.cp-open .coin-picker-trigger {
     border-color: var(--accent-dim);
-    box-shadow: 0 0 0 3px rgba(176,176,208,.1);
+    box-shadow: 0 0 0 3px rgba(227,192,126,.1);
     outline: none;
 }
 
@@ -482,7 +482,7 @@
     transition: background var(--transition);
 }
 .cp-item:hover { background: rgba(255,255,255,.05); }
-.cp-item.cp-selected { background: rgba(176,176,208,.1); }
+.cp-item.cp-selected { background: rgba(227,192,126,.1); }
 
 /* Imagen en la lista */
 .cp-item-img {
@@ -560,7 +560,7 @@
 }
 .coin-ac-field:focus-within {
     border-color: var(--accent-dim);
-    box-shadow: 0 0 0 3px rgba(176,176,208,.1);
+    box-shadow: 0 0 0 3px rgba(227,192,126,.1);
 }
 .coin-ac-input {
     flex: 1;
@@ -731,7 +731,7 @@
 .ss-display:focus,
 .searchable-select.open .ss-display {
     border-color: var(--accent-dim);
-    box-shadow: 0 0 0 3px rgba(176,176,208,.1);
+    box-shadow: 0 0 0 3px rgba(227,192,126,.1);
     outline: none;
 }
 .ss-value {
@@ -804,7 +804,7 @@
     word-break: break-word;
 }
 .ss-option:hover { background: rgba(255,255,255,.06); color: var(--text-primary); }
-.ss-option.ss-selected { background: rgba(176,176,208,.12); color: var(--text-primary); font-weight: 600; }
+.ss-option.ss-selected { background: rgba(227,192,126,.12); color: var(--text-primary); font-weight: 600; }
 .ss-option.ss-hidden { display: none; }
 
 /* ── Modal de venta ─────────────────────────────────────────── */

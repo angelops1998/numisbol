@@ -2,22 +2,22 @@
    NumisBol — Inicio "Casa de Moneda"
    Todo va dentro de .cm para no chocar con main.css.
    ============================================================ */
-body.page-home { background: #2b3039; }
+body.page-home { background: #16171b; }
 /* Layout: la Casa de Moneda. Un taller en pizarra clara-oscura: la prensa acuña en el hero, la plata brilla en los títulos, y el resto del recorrido se mueve como una línea de producción. */
 .cm {
-  --bg:      #2b3039;   /* pizarra: oscuro, pero no negro */
-  --bg-2:    #323843;
-  --panel:   #39404b;
-  --panel-2: #424a57;
-  --line:    #4d5562;
-  --ink:     #f3f0ea;
-  --muted:   #b6bbc4;
+  --bg:      #16171b;   /* pizarra: oscuro, pero no negro */
+  --bg-2:    #1c1e23;
+  --panel:   #22252b;
+  --panel-2: #2a2d34;
+  --line:    #33363e;
+  --ink:     #f2eee6;
+  --muted:   #aeb2ba;
   --silver:  #e4e8ee;
-  --copper:  #e8a872;
-  --gold:    #efcd82;
+  --copper:  #e3c07e;
+  --gold:    #e3c07e;
   --potosi:  #d3d9e1;
-  --lapaz:   #efcd82;
-  --oruro:   #e8a872;
+  --lapaz:   #e3c07e;
+  --oruro:   #e3c07e;
 
   --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --f-body:    "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -131,9 +131,9 @@ body.page-home { background: #2b3039; }
 .cm .glow:hover::after { opacity: 1; }
 .cm .press-top { margin-block: var(--s2) var(--s3); display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; font: 400 12px/1 var(--f-data); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 .cm .press-top .live { display: inline-flex; align-items: center; gap: 8px; }
-.cm .press-top .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--copper); box-shadow: 0 0 0 0 rgba(232,168,114,.6); }
+.cm .press-top .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--copper); box-shadow: 0 0 0 0 rgba(227,192,126,.6); }
 .cm.anim .press-top .live i { animation: pulse 2s var(--ease-out) infinite; }
-@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(232,168,114,0); } 100% { box-shadow: 0 0 0 0 rgba(232,168,114,0); } }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(227,192,126,0); } 100% { box-shadow: 0 0 0 0 rgba(227,192,126,0); } }
 .cm .press { --coin: min(300px, 66vw, max(170px, 25vh)); }
 .cm .stage { position: relative; height: max(clamp(240px, min(42vw, 32vh), 440px), calc(var(--coin) + 64px)); display: grid; place-items: center; perspective: 1100px; z-index: 1; }
 .cm .die {
@@ -482,7 +482,7 @@ body.page-home { background: #2b3039; }
 .cm .hero-stats, .cm .scroll-cue { display: none; }
 @media (max-width: 920px) {
   .cm .cm-hero { position: relative; overflow: hidden; }
-  .cm .cm-hero::before { content: ""; position: absolute; width: 130vw; height: 130vw; left: -30vw; top: 12vh; border-radius: 50%; background: radial-gradient(circle, rgba(200,205,215,.2), rgba(232,164,106,.07) 45%, transparent 70%); pointer-events: none; }
+  .cm .cm-hero::before { content: ""; position: absolute; width: 130vw; height: 130vw; left: -30vw; top: 12vh; border-radius: 50%; background: radial-gradient(circle, rgba(200,205,215,.2), rgba(227,192,126,.07) 45%, transparent 70%); pointer-events: none; }
   .cm .cm-hero::after { content: ""; position: absolute; width: 80vw; height: 80vw; right: -40vw; top: 8vh; border-radius: 50%; border: 1px solid rgba(255,255,255,.07); box-shadow: 0 0 0 28px rgba(255,255,255,.025); pointer-events: none; }
   .cm .cm-hero .wrap > div:first-child { position: relative; z-index: 1; }
   .cm .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin: clamp(16px, 3vh, 32px) 0 0; padding-top: var(--s3); border-top: 1px solid var(--line); text-align: center; }

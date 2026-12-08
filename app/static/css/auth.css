@@ -4,8 +4,8 @@
    cobre, Archivo ancho y JetBrains Mono para rótulos.
    ============================================================ */
 body.page-auth {
-  --a-bg: #2b3039; --a-bg-2: #323843; --a-panel: #39404b; --a-line: #4d5562;
-  --a-ink: #f3f0ea; --a-muted: #b6bbc4; --a-copper: #e8a872; --a-gold: #efcd82;
+  --a-bg: #16171b; --a-bg-2: #1c1e23; --a-panel: #22252b; --a-line: #33363e;
+  --a-ink: #f2eee6; --a-muted: #aeb2ba; --a-copper: #e3c07e; --a-gold: #e3c07e;
   --a-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --a-data: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --a-ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -20,7 +20,7 @@ body.page-auth .auth-wrapper {
 body.page-auth .auth-wrapper::before {
   content: ""; position: absolute; z-index: -1; width: 900px; height: 900px; max-width: 160vw; max-height: 160vw;
   left: 50%; top: 40%; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(circle, rgba(200,205,215,.16), rgba(232,164,106,.06) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(200,205,215,.16), rgba(227,192,126,.06) 45%, transparent 70%);
   pointer-events: none;
 }
 body.page-auth .auth-wrapper::after {
@@ -85,7 +85,7 @@ body.page-auth .whatsapp-prefix { background: var(--a-bg-2); border-right-color:
 body.page-auth .form-group input::placeholder { color: #7d8592; }
 body.page-auth .form-group input:focus,
 body.page-auth .input-whatsapp:focus-within {
-  border-color: var(--a-copper); box-shadow: 0 0 0 3px rgba(232,168,114,.18);
+  border-color: var(--a-copper); box-shadow: 0 0 0 3px rgba(227,192,126,.18);
 }
 /* El autocompletado del navegador no pinta el campo de celeste */
 body.page-auth .form-group input:-webkit-autofill,

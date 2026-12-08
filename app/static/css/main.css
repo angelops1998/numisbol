@@ -1,7 +1,7 @@
 /* ============================================================
    NumisBol — Diseño profesional
    Público: adultos/gente mayor. Prioridad: legibilidad y claridad.
-   Paleta: carbón oscuro + blanco de alto contraste
+   Paleta: la del Museo — carbón cálido, crema y dorado
    ============================================================ */
 
 .visually-hidden {
@@ -16,26 +16,26 @@
 
 :root {
     /* Fondos — carbón, no negro puro (menos cansador para la vista) */
-    --bg:           #1A1A1F;
-    --bg-2:         #141418;
-    --bg-card:      #22222A;
-    --bg-input:     #2A2A34;
+    --bg:           #16171b;
+    --bg-2:         #1c1e23;
+    --bg-card:      #22252b;
+    --bg-input:     #2a2d34;
 
     /* Bordes */
-    --border:       #32323E;
-    --border-light: #3E3E4E;
+    --border:       #33363e;
+    --border-light: #44474f;
 
     /* Texto */
-    --text-primary: #FFFFFF;   /* títulos — blanco puro */
-    --text-body:    #E0E0EC;   /* cuerpo — blanco suave */
-    --text-muted:   #A0A0BC;   /* secundario */
-    --text-dim:     #A0A0BC;   /* secundario (antes #66667A, muy oscuro) */
-    --text-faint:   #66667A;   /* placeholders e íconos dentro de inputs */
+    --text-primary: #f2eee6;   /* títulos — blanco puro */
+    --text-body:    #e4e0d8;   /* cuerpo — blanco suave */
+    --text-muted:   #aeb2ba;   /* secundario */
+    --text-dim:     #aeb2ba;   /* secundario (antes #7c818b, muy oscuro) */
+    --text-faint:   #7c818b;   /* placeholders e íconos dentro de inputs */
 
     /* Acento — plateado frío */
-    --accent:       #E8E8FF;
-    --accent-hover: #FFFFFF;
-    --accent-dim:   #B0B0D0;
+    --accent:       #e3c07e;
+    --accent-hover: #f0d295;
+    --accent-dim:   #b8975a;
 
     /* Semánticos */
     --success:      #2E7D52;
@@ -315,12 +315,12 @@ img { max-width: 100%; display: block; }
 
 /* Primario: fondo gris medio, texto blanco */
 .btn-primary {
-    background: #3A3A4E;
+    background: #2a2d34;
     color: var(--text-primary);
-    border-color: #4A4A62;
+    border-color: #44474f;
 }
 .btn-primary:hover {
-    background: #4A4A62;
+    background: #44474f;
     border-color: var(--accent-dim);
     color: var(--accent-hover);
 }
@@ -632,7 +632,7 @@ input[type=number] { -moz-appearance: textfield; }
 .form-group input:focus,
 .form-group textarea:focus {
     border-color: var(--accent-dim);
-    box-shadow: 0 0 0 3px rgba(144,144,184,.12);
+    box-shadow: 0 0 0 3px rgba(227,192,126,.12);
 }
 .form-group input::placeholder,
 .form-group textarea::placeholder { color: var(--text-dim); }
@@ -655,7 +655,7 @@ input[type=number] { -moz-appearance: textfield; }
 }
 .input-whatsapp:focus-within {
     border-color: var(--accent-dim);
-    box-shadow: 0 0 0 3px rgba(176,176,208,.1);
+    box-shadow: 0 0 0 3px rgba(227,192,126,.1);
 }
 .whatsapp-prefix {
     display: flex;
@@ -1429,7 +1429,7 @@ input[type=number] { -moz-appearance: textfield; }
 .ss-sheet-list { list-style: none; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; padding-bottom: env(safe-area-inset-bottom, 0); }
 .ss-sheet-option { padding: 1rem 1.25rem; font-size: var(--font-base); color: var(--text-body); border-bottom: 1px solid rgba(255,255,255,.04); cursor: pointer; display: flex; align-items: center; gap: .6rem; -webkit-tap-highlight-color: transparent; }
 .ss-sheet-option:active { background: rgba(255,255,255,.06); }
-.ss-sheet-option.ss-sheet-selected { background: rgba(176,176,208,.12); color: var(--text-primary); font-weight: 600; }
+.ss-sheet-option.ss-sheet-selected { background: rgba(227,192,126,.12); color: var(--text-primary); font-weight: 600; }
 .ss-sheet-option.ss-sheet-hidden { display: none; }
 .ss-sheet-check { font-size: .85rem; color: var(--accent); flex-shrink: 0; visibility: hidden; width: 1em; }
 .ss-sheet-option.ss-sheet-selected .ss-sheet-check { visibility: visible; }
@@ -1472,11 +1472,11 @@ input[type=number] { -moz-appearance: textfield; }
    la estructura y el JS del menú siguen siendo los mismos.
    ============================================================ */
 :root {
-    --cm-ink:    #f3f0ea;
-    --cm-muted:  #b6bbc4;
-    --cm-line:   #4d5562;
-    --cm-copper: #e8a872;
-    --cm-gold:   #efcd82;
+    --cm-ink:    #f2eee6;
+    --cm-muted:  #aeb2ba;
+    --cm-line:   #33363e;
+    --cm-copper: #e3c07e;
+    --cm-gold:   #e3c07e;
     --cm-wide:   "Archivo", "Helvetica Neue", Arial, sans-serif;
     --cm-ease:   cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -1486,7 +1486,7 @@ input[type=number] { -moz-appearance: textfield; }
     transition: background-color 300ms var(--cm-ease), border-color 300ms var(--cm-ease);
 }
 .navbar.scrolled {
-    background: rgba(32, 36, 43, .82);
+    background: rgba(22, 23, 27, .82);
     backdrop-filter: blur(14px) saturate(1.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     border-bottom-color: var(--cm-line);
@@ -1538,8 +1538,8 @@ input[type=number] { -moz-appearance: textfield; }
     font-family: var(--cm-wide);
 }
 .nav-user.open .nav-username, .nav-user:focus-within .nav-username { border-color: var(--cm-muted); background: rgba(255,255,255,.04); }
-.nav-dropdown, .nav-tooltip { background: #323843; border-color: var(--cm-line); border-radius: 14px; }
-.nav-tooltip::before { background: #323843; border-color: var(--cm-line); }
+.nav-dropdown, .nav-tooltip { background: #1c1e23; border-color: var(--cm-line); border-radius: 14px; }
+.nav-tooltip::before { background: #1c1e23; border-color: var(--cm-line); }
 .nav-dropdown a { border-bottom-color: var(--cm-line); }
 .nav-toggle { border-color: var(--cm-line); color: var(--cm-ink); border-radius: 10px; }
 
@@ -1562,7 +1562,7 @@ input[type=number] { -moz-appearance: textfield; }
 
 @media (max-width: 1080px) {
     .nav-container { padding: 0 1rem; }
-    .nav-links { top: 100%; background: #2b3039; border-bottom-color: var(--cm-line); }
+    .nav-links { top: 100%; background: #16171b; border-bottom-color: var(--cm-line); }
     .nav-links .nav-link { color: var(--cm-ink); padding: .85rem 1.5rem; }
     .nav-links .nav-link::after { display: none; }
     .nav-links .nav-divider + * { border-top-color: var(--cm-line); }

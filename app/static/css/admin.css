@@ -207,7 +207,7 @@
 .admin-table textarea.form-input:focus,
 .admin-table select.form-input:focus {
     border-color: var(--accent-dim);
-    box-shadow: 0 0 0 3px rgba(144,144,184,.12);
+    box-shadow: 0 0 0 3px rgba(227,192,126,.12);
 }
 .admin-table input.form-input::placeholder,
 .admin-table textarea.form-input::placeholder { color: var(--text-dim); }
@@ -228,7 +228,7 @@
 }
 .admin-main select:focus {
     border-color: var(--accent-dim);
-    box-shadow: 0 0 0 3px rgba(144,144,184,.12);
+    box-shadow: 0 0 0 3px rgba(227,192,126,.12);
 }
 .admin-main select option,
 .admin-main select optgroup {
@@ -268,7 +268,7 @@
 .admin-main .sx-card input.form-input:focus,
 .admin-main .sx-card textarea.form-input:focus {
     border-color: var(--accent-dim);
-    box-shadow: 0 0 0 3px rgba(144,144,184,.12);
+    box-shadow: 0 0 0 3px rgba(227,192,126,.12);
 }
 .admin-main .sx-card .form-input::placeholder { color: var(--text-faint); }
 .admin-main .sx-card select.form-input,
@@ -321,7 +321,7 @@
     transition: all var(--transition);
 }
 .sx-chip:hover { color: var(--text-primary); border-color: var(--border-light); }
-.sx-chip.is-on { background: #3A3A4E; color: var(--text-primary); border-color: #4A4A62; }
+.sx-chip.is-on { background: #2a2d34; color: var(--text-primary); border-color: #44474f; }
 
 /* Tabla de series */
 .sx-tabla { table-layout: fixed; }
@@ -411,7 +411,7 @@
 .sd-fila.is-guardada td { background: rgba(74,222,128,.08) !important; }
 .sd-fila.is-nueva td { background: rgba(96,165,250,.1) !important; }
 .sd-guardar:disabled { opacity: .35; cursor: default; }
-.sd-fila.is-sucia .sd-guardar { background: #3A3A4E; color: var(--text-primary); border-color: #fb923c; }
+.sd-fila.is-sucia .sd-guardar { background: #2a2d34; color: var(--text-primary); border-color: #fb923c; }
 .sd-estado { display: block; font-size: .72rem; color: #4ade80; min-height: 1em; margin-top: .2rem; white-space: normal; }
 .sd-precio-btn {
     width: 100%; text-align: left; background: transparent; cursor: pointer;
