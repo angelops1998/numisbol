@@ -1,13 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Iniciar sesión — NumisBol{% endblock %}
 
+{% block body_class %}page-auth{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/auth.css') }}">{% endblock %}
+
 {% block content %}
 <div class="auth-wrapper">
     <div class="auth-card">
 
         <div class="auth-header">
-            <h1>Iniciar sesión</h1>
-            <p>Ingresá con tu cuenta de NumisBol</p>
+            <div class="auth-coin" aria-hidden="true"><div class="in"><img src="{{ static_v('img/home/cuartillo_a.webp') }}" alt=""><img class="b" src="{{ static_v('img/home/cuartillo_r.webp') }}" alt=""></div></div>
+            <span class="auth-eyebrow">Bienvenido de vuelta</span>
+            <h1>Iniciar <span class="silver">sesión</span></h1>
+            <p>Entra a tu colección, tus anuncios y el museo.</p>
         </div>
 
         {% if error %}
@@ -41,7 +46,7 @@
                         type="password"
                         id="password"
                         name="password"
-                        placeholder="Su contraseña"
+                        placeholder="Tu contraseña"
                         required
                         autocomplete="current-password"
                     >
@@ -51,18 +56,18 @@
 
             <div class="auth-submit">
                 <button type="submit" class="btn btn-primary btn-full btn-lg">
-                    Iniciar sesión
+                    Entrar <span class="arrow" aria-hidden="true">→</span>
                 </button>
             </div>
 
-            <div style="text-align:center; margin-top:.75rem;">
-                <a href="/auth/recuperar" class="forgot-link">¿Olvidó su contraseña?</a>
+            <div class="auth-forgot">
+                <a href="/auth/recuperar" class="forgot-link">¿Olvidaste tu contraseña?</a>
             </div>
         </form>
 
         <div class="auth-footer">
-            ¿No tiene cuenta? &nbsp;
-            <a href="/auth/registro">Registrarse gratis</a>
+            ¿No tienes cuenta? &nbsp;
+            <a href="/auth/registro">Crear cuenta gratis</a>
         </div>
     </div>
 </div>

@@ -5,6 +5,7 @@ document.querySelectorAll('.toggle-password').forEach(btn => {
         if (!input) return;
         input.type = input.type === 'password' ? 'text' : 'password';
         btn.textContent = input.type === 'password' ? '👁' : '🙈';
+        btn.classList.toggle('is-on', input.type !== 'password');
     });
 });
 
