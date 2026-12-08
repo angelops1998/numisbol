@@ -188,6 +188,7 @@
       <img src="" alt="" id="coinLbImg" draggable="false">
     </div>
     <p class="cs-lb-cap" id="coinLbCap"></p>
+    <a class="cs-lb-link" id="coinLbLink" href="#">Ver mi moneda <span aria-hidden="true">→</span></a>
     <div class="lb-zoom-bar">
       <button class="lb-zoom-btn" id="coinLbZoomOut" title="Alejar">−</button>
       <span class="lb-zoom-label" id="coinLbZoomLabel">100%</span>
@@ -415,6 +416,18 @@
         g.querySelector('.alb-ficha').hidden = true;
     }
     function ficha(slot) {
+        const d0 = slot.dataset;
+        // Tu moneda con foto se abre directo en grande; la ficha queda para las demás.
+        if (d0.img && visor) {
+            slot.closest('.alb').querySelectorAll('.alb-grp').forEach(cerrarFicha);
+            const titulo = d0.anio + (d0.cod ? ' ' + d0.cod : '') + ' · ' + pTitulo.textContent;
+            const caras = [d0.img, d0.imgr].filter(Boolean);
+            lbLink.href = d0.href;
+            visorDesde = slot;
+            visor.openWith(caras.map((src, i) => ({ src, alt: 'Tu moneda, ' + (i ? 'reverso' : 'anverso'),
+                caption: titulo + ' — ' + (i ? 'Reverso' : 'Anverso') })), 0);
+            return;
+        }
         const g = slot.closest('.alb-grp');
         const caja = g.querySelector('.alb-ficha');
         const yaAbierta = slot.classList.contains('sel');
@@ -445,25 +458,15 @@
     pBody.addEventListener('click', e => {
         const slot = e.target.closest('.vslot');
         if (slot) ficha(slot);
-        // Tocar una foto de la ficha la abre en grande, con las dos caras.
-        const foto = e.target.closest('.af-caras img');
-        if (foto && visor) {
-            const caja = foto.closest('.alb-ficha');
-            const titulo = caja.querySelector('.af-anio').textContent + (pTitulo.textContent ? ' · ' + pTitulo.textContent : '');
-            const caras = [...caja.querySelectorAll('.af-caras img')];
-            visor.openWith(caras.map((im, i) => ({ src: im.src, alt: im.alt,
-                caption: titulo + ' — ' + (i ? 'Reverso' : 'Anverso') })), caras.indexOf(foto));
-        }
     });
-    pBody.addEventListener('keydown', e => {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.af-caras img')) { e.preventDefault(); e.target.click(); }
-    });
+    const lbLink = document.getElementById('coinLbLink');
+    let visorDesde = null;
     const visor = window.initLightboxZoom && window.initLightboxZoom({
         lb: 'coinLb', wrap: 'coinLbWrap', img: 'coinLbImg', label: 'coinLbZoomLabel', caption: 'coinLbCap',
         close: 'coinLbClose', prev: 'coinLbPrev', next: 'coinLbNext',
         zoomIn: 'coinLbZoomIn', zoomOut: 'coinLbZoomOut', zoomReset: 'coinLbZoomReset',
         dinamico: true,
-        onClose: () => { const s = pBody.querySelector('.af-caras img'); if (s) s.focus({ preventScroll: true }); },
+        onClose: () => { if (visorDesde) visorDesde.focus({ preventScroll: true }); },
     });
 
     function abrir(it, foco) {
