@@ -56,6 +56,7 @@
 }
 .cp-svg, .cp-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cp-svg { transform-origin: 0 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.cp-svg.zoom { touch-action: none; }   /* acercado: el dedo mueve el mapa en todas direcciones */
 .cp-svg.mueve { will-change: transform; cursor: grabbing; }
 /* Mientras se mueve, nada repinta el SVG: el movimiento queda en la GPU. */
 .cp-svg.mueve * { animation-play-state: paused !important; transition: none !important; }
@@ -64,10 +65,10 @@
   color: var(--muted); font: 400 13px/1 var(--f-data);
 }
 
-.cp-svg .mapa-globo { fill: #252a32; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.cp-svg .mapa-grilla { fill: none; stroke: rgba(255,255,255,.045); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cp-svg .mapa-globo { fill: #252a32; stroke: var(--line); stroke-width: calc(1px * var(--u, 1)); }
+.cp-svg .mapa-grilla { fill: none; stroke: rgba(255,255,255,.045); stroke-width: calc(1px * var(--u, 1)); }
 .cp-svg [data-iso] {
-  fill: var(--off); stroke: #252a32; stroke-width: .7; vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  fill: var(--off); stroke: #252a32; stroke-width: calc(.7px * var(--u, 1)); stroke-linejoin: round;
   transition: fill 250ms var(--ease), opacity 400ms var(--ease), stroke 200ms var(--ease);
 }
 .cp-svg .x { fill: #3b424d; pointer-events: none; }
@@ -77,16 +78,16 @@
 .cp-svg .on[data-lv="2"] { fill: var(--lv2); }
 .cp-svg .on[data-lv="3"] { fill: var(--lv3); }
 .cp-svg .on[data-lv="4"] { fill: var(--lv4); }
-.cp-svg .off.hl { fill: #6a7382; stroke: var(--muted); stroke-width: 1.2; }
-.cp-svg .cp-anillo { fill: rgba(255,227,184,.18); stroke: #fff4e2; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
-.cp-svg .on.hl { fill: #ffe3b8; stroke: #fff4e2; stroke-width: 1.4; }
+.cp-svg .off.hl { fill: #6a7382; stroke: var(--muted); stroke-width: calc(1.2px * var(--u, 1)); }
+.cp-svg .cp-anillo { fill: rgba(255,227,184,.18); stroke: #fff4e2; stroke-width: calc(1.5px * var(--u, 1)); pointer-events: none; }
+.cp-svg .on.hl { fill: #ffe3b8; stroke: #fff4e2; stroke-width: calc(1.4px * var(--u, 1)); }
 
 /* Islas diminutas: punto, y las que tenés laten. */
 .cp-svg circle[data-iso] { stroke: transparent; stroke-width: 0; }
 .cp-svg circle.off { fill: #7a8290; opacity: .55; }
 .cp-svg circle.on { stroke: var(--gold); stroke-opacity: 0; animation: cp-ping 2.4s var(--ease) infinite; }
 @media (hover: none) { .cp-svg circle.on { animation-iteration-count: 3; } }
-@keyframes cp-ping { 0% { stroke-width: 0; stroke-opacity: .7; } 80%, 100% { stroke-width: 14; stroke-opacity: 0; } }
+@keyframes cp-ping { 0% { stroke-width: 0; stroke-opacity: .7; } 80%, 100% { stroke-width: calc(14px * var(--u, 1)); stroke-opacity: 0; } }
 
 /* Encendido de oeste a este al cargar. */
 .cp-svg svg.enciende path.on { animation: cp-on 1100ms var(--ease) backwards; animation-delay: var(--d, 0ms); }
@@ -238,7 +239,7 @@
   .cp-stats dd { font-size: 26px; }
   .cp-legend { left: 8px; bottom: 8px; gap: .55rem; padding: 5px 9px; font-size: 10px; }
   /* Más alto que el mapa: el mundo llena la altura y se arrastra a los costados. */
-  .cp-stage { aspect-ratio: 1.8; }
+  .cp-stage { aspect-ratio: 1.35; }
   .cp-legend {
     position: static; justify-content: center; gap: 1rem; padding: 10px 12px; border-radius: 0;
     border-top: 1px solid var(--line); background: transparent; backdrop-filter: none;
@@ -246,7 +247,11 @@
   .cp-reset { right: 8px; top: 8px; height: 32px; padding: 0 11px; }
 }
 @media (max-width: 640px) {
-  .cp-map { border-radius: 18px; margin-inline: -4px; }
+  /* De borde a borde: el mapa gana todo el ancho de la pantalla. */
+  .cp-map {
+    border-radius: 0; border-inline: 0;
+    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  }
   .cp-toolbar { gap: .6rem; }
   .cp-search { flex: 1 1 100%; }
   .cp-seg { width: 100%; }

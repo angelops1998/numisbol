@@ -230,8 +230,8 @@
         var a = prop(), b = VISTAS[c] || VISTAS[''];
         if (!c && a < 1000 / 444 - .01) {
             // Mundo en pantalla angosta: alto completo, se recortan los bordes del Pacífico.
-            var w = 444 * a;
-            return [500 - w / 2, 0, w, 444];
+            var w = 444 * a;   // centrado en América–Europa–África; el resto, arrastrando
+            return [Math.max(0, 400 - w / 2), 0, w, 444];
         }
         var cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2, bw = b[2], bh = b[3];
         if (bw / bh > a) bh = bw / a; else bw = bh * a;
@@ -249,6 +249,11 @@
     function vbSet(v) {
         vista = v;
         svg.setAttribute('viewBox', v.map(function (n) { return n.toFixed(1); }).join(' '));
+        // Bordes en unidades del mapa equivalentes a px de pantalla. (Sin
+        // non-scaling-stroke: ese obliga a redibujar el SVG en cada cuadro
+        // mientras se arrastra.)
+        holder.style.setProperty('--u', (v[2] / (holder.clientWidth || 1000)).toFixed(4));
+        holder.classList.toggle('zoom', v[3] < 440);
         // Los puntos de islas no crecen con el zoom.
         var r = (2.6 * Math.pow(v[2] / 1000, .85)).toFixed(2);
         puntos.forEach(function (c) { c.setAttribute('r', r); });
