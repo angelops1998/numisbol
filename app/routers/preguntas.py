@@ -5,7 +5,7 @@ from sqlalchemy import func
 from ..database import get_db
 from ..models.pregunta import Pregunta, Respuesta
 from ..auth import get_current_user, get_current_user_optional
-from ..templates_config import templates, invalidar_preguntas_pendientes
+from ..templates_config import templates, marcar_preguntas_vistas, AVISO_PREGUNTAS_USUARIO
 from ..routers.coleccion import save_upload
 
 router = APIRouter(prefix="/preguntas", tags=["preguntas"])
@@ -104,12 +104,27 @@ async def nueva_post(
                         image_1_url=img1, image_2_url=img2)
     db.add(pregunta)
     db.commit()
-    invalidar_preguntas_pendientes()
     db.refresh(pregunta)
     return RedirectResponse(url=f"/preguntas/{pregunta.id}", status_code=302)
 
 
 # ── Detalle ────────────────────────────────────────────────────────────────────
+
+# ── Aviso al admin ─────────────────────────────────────────────────────────────
+
+@router.get("/aviso/visto")
+async def aviso_visto(request: Request, ir: int = 0, db: Session = Depends(get_db)):
+    """Marca como vistas las preguntas nuevas y, si se pide, abre una."""
+    user = get_current_user(request, db)
+    if user.is_admin and user.username == AVISO_PREGUNTAS_USUARIO:
+        marcar_preguntas_vistas(db, user)
+    destino = f"/preguntas/{ir}" if ir > 0 else request.headers.get("referer") or "/preguntas"
+    if not destino.startswith("/") and "://" in destino:
+        from urllib.parse import urlparse
+        u = urlparse(destino)
+        destino = (u.path or "/") + (f"?{u.query}" if u.query else "")
+    return RedirectResponse(url=destino, status_code=303)
+
 
 @router.get("/{pid}", response_class=HTMLResponse)
 async def detalle(pid: int, request: Request, db: Session = Depends(get_db)):
@@ -122,7 +137,6 @@ async def detalle(pid: int, request: Request, db: Session = Depends(get_db)):
 
     pregunta.views = (pregunta.views or 0) + 1
     db.commit()
-    invalidar_preguntas_pendientes()
 
     return templates.TemplateResponse(request, "preguntas/detalle.html", {
         "user": user, "pregunta": pregunta,
@@ -155,7 +169,6 @@ async def responder(
 
     db.add(Respuesta(pregunta_id=pid, user_id=user.id, cuerpo=cuerpo.strip()))
     db.commit()
-    invalidar_preguntas_pendientes()
     return RedirectResponse(url=f"/preguntas/{pid}#respuestas", status_code=302)
 
 
@@ -173,7 +186,6 @@ async def marcar_mejor(pid: int, rid: int, request: Request, db: Session = Depen
     if respuesta:
         respuesta.is_best = True
     db.commit()
-    invalidar_preguntas_pendientes()
     return RedirectResponse(url=f"/preguntas/{pid}#respuestas", status_code=302)
 
 
@@ -187,7 +199,6 @@ async def cerrar(pid: int, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403)
     pregunta.is_closed = not pregunta.is_closed
     db.commit()
-    invalidar_preguntas_pendientes()
     return RedirectResponse(url=f"/preguntas/{pid}", status_code=302)
 
 
@@ -201,5 +212,4 @@ async def eliminar(pid: int, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403)
     db.delete(pregunta)
     db.commit()
-    invalidar_preguntas_pendientes()
     return RedirectResponse(url="/preguntas", status_code=302)

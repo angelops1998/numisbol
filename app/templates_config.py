@@ -43,30 +43,51 @@ templates.env.filters["markdown"] = render_md
 templates.env.filters["tojson"]   = tojson_filter
 
 
-# ── Aviso al admin: preguntas sin responder ──────────────────────────────────
-import time as _time
-_pend_cache = {"t": 0.0, "n": 0}
+# ── Aviso al admin: pregunta nueva en la comunidad ───────────────────────────
+# Solo este usuario ve el aviso.
+AVISO_PREGUNTAS_USUARIO = "angelops"
 
-def preguntas_sin_responder() -> int:
-    """Cantidad de preguntas abiertas sin ninguna respuesta (cache de 60 s)."""
-    if _time.time() - _pend_cache["t"] < 60:
-        return _pend_cache["n"]
+
+def _clave_visto(user_id: int) -> str:
+    return f"preguntas_visto_{user_id}"
+
+
+def avisos_preguntas(user) -> list:
+    """Preguntas de otros usuarios publicadas después de la última que el admin vio."""
+    if not user or not getattr(user, "is_admin", False) or user.username != AVISO_PREGUNTAS_USUARIO:
+        return []
     from .database import SessionLocal
-    from .models.pregunta import Pregunta, Respuesta
+    from .models.pregunta import Pregunta
+    from .models.setting import AppSetting
     db = SessionLocal()
     try:
-        n = (db.query(Pregunta)
-               .filter(Pregunta.is_closed.isnot(True),
-                       ~Pregunta.respuestas.any())
-               .count())
+        fila = db.get(AppSetting, _clave_visto(user.id))
+        if fila is None:
+            # Primera vez: arrancar desde la última pregunta existente, sin avisar el pasado.
+            ultimo = db.query(Pregunta.id).order_by(Pregunta.id.desc()).limit(1).scalar() or 0
+            db.add(AppSetting(key=_clave_visto(user.id), value=str(ultimo)))
+            db.commit()
+            return []
+        visto = int(fila.value or 0)
+        return (db.query(Pregunta.id, Pregunta.titulo)
+                  .filter(Pregunta.id > visto, Pregunta.user_id != user.id)
+                  .order_by(Pregunta.id.desc()).limit(10).all())
     except Exception:
-        n = _pend_cache["n"]
+        return []
     finally:
         db.close()
-    _pend_cache.update(t=_time.time(), n=n)
-    return n
 
-def invalidar_preguntas_pendientes():
-    _pend_cache["t"] = 0.0
 
-templates.env.globals["preguntas_sin_responder"] = preguntas_sin_responder
+def marcar_preguntas_vistas(db, user) -> None:
+    from .models.pregunta import Pregunta
+    from .models.setting import AppSetting
+    ultimo = db.query(Pregunta.id).order_by(Pregunta.id.desc()).limit(1).scalar() or 0
+    fila = db.get(AppSetting, _clave_visto(user.id))
+    if fila is None:
+        db.add(AppSetting(key=_clave_visto(user.id), value=str(ultimo)))
+    else:
+        fila.value = str(ultimo)
+    db.commit()
+
+
+templates.env.globals["avisos_preguntas"] = avisos_preguntas

@@ -43,8 +43,7 @@
                 {% endif %}
                 <a href="/blog"       class="nav-link">Blog</a>
                 {% if user %}
-                {% set _pend = preguntas_sin_responder() if user.is_admin else 0 %}
-                <a href="/preguntas{% if _pend %}?sin_respuesta=1{% endif %}" class="nav-link">Preguntas{% if _pend %} <span class="nav-badge" title="Preguntas sin responder">{{ _pend }}</span>{% endif %}</a>
+                <a href="/preguntas" class="nav-link">Preguntas</a>
                 {% else %}
                 <div class="nav-link-wrap">
                     <span class="nav-link nav-link-locked">
@@ -82,10 +81,27 @@
                 {% endif %}
             </div>
 
-            <button class="nav-toggle" id="navToggle" aria-label="Menú">☰{% if user and user.is_admin and preguntas_sin_responder() %}<span class="nav-toggle-dot" aria-hidden="true"></span>{% endif %}</button>
+            <button class="nav-toggle" id="navToggle" aria-label="Menú">☰</button>
         </div>
     </nav>
     <div class="nav-overlay" id="navOverlay"></div>
+
+    {% set _avisos = avisos_preguntas(user) if user else [] %}
+    {% if _avisos %}
+    <div class="aviso-admin" role="status">
+        <span class="aviso-admin-icon" aria-hidden="true">📩</span>
+        <div class="aviso-admin-txt">
+            {% if _avisos|length == 1 %}
+            <strong>Nueva pregunta:</strong>
+            <a href="/preguntas/aviso/visto?ir={{ _avisos[0].id }}">{{ _avisos[0].titulo }}</a>
+            {% else %}
+            <strong>{{ _avisos|length }} preguntas nuevas:</strong>
+            {% for a in _avisos %}<a href="/preguntas/aviso/visto?ir={{ a.id }}">{{ a.titulo }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+            {% endif %}
+        </div>
+        <a href="/preguntas/aviso/visto" class="aviso-admin-x" aria-label="Cerrar aviso">✕</a>
+    </div>
+    {% endif %}
 
     {% if messages %}
     <div class="flash-container" role="alert">
