@@ -502,3 +502,77 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 @keyframes cn-sliver { 0%, 30% { opacity: 1; transform: translate(0, 0) rotate(0); } 55%, 100% { opacity: 0; transform: translate(26px, 60px) rotate(35deg); } }
 @keyframes cn-res { 0%, 50% { opacity: 0; } 58%, 92% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mu .canto-set [class^="cn-"] { animation: none !important; } }
+
+/* Animaciones de otras lecciones (peso, imán, sonido, densidad, mula, monograma) */
+.mu .anim-fig svg { width: 100%; max-width: 540px; height: auto; display: block; margin-inline: auto; color: var(--gold); border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.015); }
+.mu .anim-fig [class^="a-"] { transform-box: fill-box; transform-origin: center; }
+/* peso, 9s */
+.mu .a-pe-ca, .mu .a-pe-la { animation: pe-a 9s infinite; } .mu .a-pe-la { animation-name: pe-la; }
+.mu .a-pe-cb { animation: pe-b 9s infinite; } .mu .a-pe-lb { animation: pe-lb 9s infinite; }
+.mu .a-pe-d0 { animation: pe-d0 9s infinite; } .mu .a-pe-d1i { animation: pe-d1i 9s infinite; } .mu .a-pe-d1 { animation: pe-d1 9s infinite; }
+.mu .a-pe-d2i { animation: pe-d2i 9s infinite; } .mu .a-pe-d2 { animation: pe-d2 9s infinite; }
+.mu .a-pe-ra { animation: pe-ra 9s infinite; } .mu .a-pe-rb { animation: pe-rb 9s infinite; }
+@keyframes pe-a { 0%, 3% { opacity: 0; transform: translateY(-70px); } 4% { opacity: 1; transform: translateY(-70px); } 12%, 44% { opacity: 1; transform: translateY(0); } 50%, 100% { opacity: 0; transform: translateY(-70px); } }
+@keyframes pe-b { 0%, 51% { opacity: 0; transform: translateY(-70px); } 52% { opacity: 1; transform: translateY(-70px); } 60%, 92% { opacity: 1; transform: translateY(0); } 98%, 100% { opacity: 0; transform: translateY(-70px); } }
+@keyframes pe-la { 0%, 3% { opacity: 0; } 4%, 46% { opacity: 1; } 48%, 100% { opacity: 0; } }
+@keyframes pe-lb { 0%, 51% { opacity: 0; } 52%, 94% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes pe-d0 { 0%, 12% { opacity: 1; } 12.1%, 47.9% { opacity: 0; } 48%, 60% { opacity: 1; } 60.1%, 94.9% { opacity: 0; } 95%, 100% { opacity: 1; } }
+@keyframes pe-d1i { 0%, 12% { opacity: 0; } 12.1%, 14.9% { opacity: 1; } 15%, 100% { opacity: 0; } }
+@keyframes pe-d1 { 0%, 14.9% { opacity: 0; } 15%, 47.9% { opacity: 1; } 48%, 100% { opacity: 0; } }
+@keyframes pe-d2i { 0%, 60% { opacity: 0; } 60.1%, 62.9% { opacity: 1; } 63%, 100% { opacity: 0; } }
+@keyframes pe-d2 { 0%, 62.9% { opacity: 0; } 63%, 94.9% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes pe-ra { 0%, 17% { opacity: 0; } 20%, 45% { opacity: 1; } 47%, 100% { opacity: 0; } }
+@keyframes pe-rb { 0%, 65% { opacity: 0; } 68%, 93% { opacity: 1; } 95%, 100% { opacity: 0; } }
+/* imán, 8s */
+.mu .a-im-mag { animation: im-mag 8s infinite; } .mu .a-im-cb { animation: im-cb 8s infinite; }
+.mu .a-im-ta { animation: im-ta 8s infinite; } .mu .a-im-tb { animation: im-tb 8s infinite; }
+@keyframes im-mag { 0% { opacity: 0; transform: translate(0, 0); } 4% { opacity: 1; transform: translate(0, 0); } 14%, 30% { transform: translate(0, 40px); } 38% { transform: translate(0, 0); } 48% { transform: translate(180px, 0); } 58%, 66% { transform: translate(180px, 40px); } 76%, 92% { opacity: 1; transform: translate(180px, 0); } 96%, 100% { opacity: 0; transform: translate(180px, 0); } }
+@keyframes im-cb { 0%, 59% { opacity: 1; transform: translateY(0); } 61%, 66% { transform: translateY(-22px); } 76%, 92% { opacity: 1; transform: translateY(-62px); } 96% { opacity: 0; transform: translateY(-62px); } 97% { opacity: 0; transform: translateY(0); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes im-ta { 0%, 15% { opacity: 0; } 19%, 93% { opacity: .8; } 97%, 100% { opacity: 0; } }
+@keyframes im-tb { 0%, 60% { opacity: 0; } 63%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
+/* sonido, 6s */
+.mu .a-so-tap1 { animation: so-tap1 6s infinite; } .mu .a-so-tap2 { animation: so-tap2 6s infinite; }
+.mu .a-so-ring1 { animation: so-ring1 6s infinite; } .mu .a-so-ring2 { animation: so-ring2 6s infinite; }
+.mu .a-so-w1 { animation: so-w1 6s infinite; } .mu .a-so-w2 { animation: so-w2 6s infinite; }
+@keyframes so-tap1 { 0% { transform: translate(8px, -6px); } 3% { transform: translate(0, 0); } 7%, 100% { transform: translate(8px, -6px); } }
+@keyframes so-tap2 { 0%, 50% { transform: translate(8px, -6px); } 53% { transform: translate(0, 0); } 57%, 100% { transform: translate(8px, -6px); } }
+@keyframes so-ring1 { 0%, 3% { opacity: 0; transform: scale(1); } 4% { opacity: .8; transform: scale(1); } 24%, 100% { opacity: 0; transform: scale(1.55); } }
+@keyframes so-ring2 { 0%, 53% { opacity: 0; transform: scale(1); } 54% { opacity: .7; transform: scale(1); } 60%, 100% { opacity: 0; transform: scale(1.35); } }
+@keyframes so-w1 { 0%, 3% { stroke-dashoffset: 1; opacity: 1; } 40%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes so-w2 { 0%, 53% { stroke-dashoffset: 1; opacity: 1; } 62%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* densidad, 9s */
+.mu .a-de-s1 { animation: de-s1 9s infinite; } .mu .a-de-s2 { animation: de-s2 9s infinite; } .mu .a-de-s3 { animation: de-s3 9s infinite; }
+.mu .a-de-c { animation: de-c 9s infinite; } .mu .a-de-b { animation: de-b 9s infinite; }
+.mu .anim-fig .a-de-w { transform-origin: 50% 100%; animation: de-w 9s infinite; }
+.mu .a-de-p { animation: de-p 9s infinite; } .mu .a-de-f { animation: de-f 9s infinite; }
+@keyframes de-s1 { 0%, 25% { opacity: 1; } 27%, 100% { opacity: .3; } }
+@keyframes de-s2 { 0%, 25% { opacity: .3; } 27%, 55% { opacity: 1; } 57%, 100% { opacity: .3; } }
+@keyframes de-s3 { 0%, 55% { opacity: .3; } 57%, 95% { opacity: 1; } 98%, 100% { opacity: .3; } }
+@keyframes de-c { 0%, 26% { opacity: 0; transform: translateY(-125px); } 28% { opacity: 1; transform: translateY(-125px); } 46%, 95% { opacity: 1; transform: translateY(0); } 99%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes de-w { 0%, 37% { transform: scaleY(1); } 46%, 95% { transform: scaleY(1.149); } 99%, 100% { transform: scaleY(1); } }
+@keyframes de-b { 0%, 46% { opacity: 0; } 50%, 95% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes de-p { 0%, 58% { opacity: 0; transform: translateY(89px); } 60% { opacity: 1; transform: translateY(89px); } 70%, 95% { opacity: 1; transform: translateY(0); } 99%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes de-f { 0%, 57% { opacity: 0; } 61%, 95% { opacity: 1; } 99%, 100% { opacity: 0; } }
+/* mula, 9s */
+.mu .a-ml-go1 { animation: ml-go1 9s infinite; } .mu .a-ml-go2 { animation: ml-go2 9s infinite; } .mu .a-ml-dim { animation: ml-dim 9s infinite; }
+.mu .a-ml-flash { animation: ml-flash 9s infinite; } .mu .a-ml-anv { animation: ml-anv 9s infinite; } .mu .a-ml-rev { animation: ml-rev 9s infinite; } .mu .a-ml-t { animation: ml-t 9s infinite; }
+@keyframes ml-go1 { 0%, 14% { opacity: 1; transform: translate(0, 0); } 32% { transform: translate(105px, 106px); } 38% { opacity: 1; transform: translate(122px, 106px); } 42%, 96% { opacity: 0; transform: translate(122px, 106px); } 97% { opacity: 0; transform: translate(0, 0); } 100% { opacity: 1; transform: translate(0, 0); } }
+@keyframes ml-go2 { 0%, 14% { opacity: 1; transform: translate(0, 0); } 32% { transform: translate(-105px, 106px); } 38% { opacity: 1; transform: translate(-122px, 106px); } 42%, 96% { opacity: 0; transform: translate(-122px, 106px); } 97% { opacity: 0; transform: translate(0, 0); } 100% { opacity: 1; transform: translate(0, 0); } }
+@keyframes ml-dim { 0%, 8% { opacity: 1; } 13%, 94% { opacity: .22; } 100% { opacity: 1; } }
+@keyframes ml-flash { 0%, 37% { opacity: 0; transform: scale(.6); } 40% { opacity: .85; transform: scale(1); } 48%, 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes ml-anv { 0%, 39% { opacity: 0; transform: scaleX(1); } 42%, 62% { opacity: 1; transform: scaleX(1); } 66%, 100% { opacity: 1; transform: scaleX(0); } }
+@keyframes ml-rev { 0%, 66% { opacity: 1; transform: scaleX(0); } 70%, 92% { opacity: 1; transform: scaleX(1); } 96%, 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes ml-t { 0%, 44% { opacity: 0; } 48%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
+/* monograma, 7s */
+.mu .a-mo-o { animation: mo-o 7s infinite; } .mu .a-mo-lb { animation: mo-lb 7s infinite; }
+.mu .a-mo-p { animation: mo-p 7s infinite; } .mu .a-mo-t { animation: mo-t 7s infinite; } .mu .a-mo-s { animation: mo-s 7s infinite; } .mu .a-mo-i { animation: mo-i 7s infinite; }
+@keyframes mo-o { 0%, 12% { opacity: 1; } 20%, 90% { opacity: .15; } 98%, 100% { opacity: 1; } }
+@keyframes mo-lb { 0%, 50% { opacity: 0; } 56%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes mo-p { 0%, 24% { transform: translate(0, 0) scale(1); } 48%, 90% { transform: translate(var(--px, 104px), 110px) scale(1.8); } 98%, 100% { transform: translate(0, 0) scale(1); } }
+@keyframes mo-t { 0%, 24% { transform: translate(0, 0) scale(1); } 48%, 90% { transform: translate(18px, 98px) scale(1.8); } 98%, 100% { transform: translate(0, 0) scale(1); } }
+@keyframes mo-s { 0%, 24% { transform: translate(0, 0) scale(1); } 48%, 90% { transform: translate(-54px, 110px) scale(1.8); } 98%, 100% { transform: translate(0, 0) scale(1); } }
+@keyframes mo-i { 0%, 24% { transform: translate(0, 0) scale(1); } 48%, 90% { transform: translate(-84px, 128px) scale(1.4); } 98%, 100% { transform: translate(0, 0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .mu .anim-fig [class^="a-"] { animation: none !important; }
+  .mu .a-pe-cb, .mu .a-pe-lb, .mu .a-pe-rb, .mu .a-pe-d2, .mu .a-ml-anv, .mu .a-ml-flash, .mu .a-im-tb { display: none; }
+}
