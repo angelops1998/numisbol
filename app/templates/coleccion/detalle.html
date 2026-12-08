@@ -100,6 +100,7 @@
                     {% with serie = serie_info.serie, tengo = serie_info.tengo, current_id = coin.variante_id %}
                     {% include "coleccion/_serie_variantes.html" %}
                     {% endwith %}
+                    <p class="cd-legend"><span><i class="l-act"></i>Esta</span><span><i class="l-si"></i>La tengo</span><span><i class="l-no"></i>Me falta</span></p>
                 </section>
                 {% endif %}
 

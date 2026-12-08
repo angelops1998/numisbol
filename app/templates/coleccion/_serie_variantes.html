@@ -54,7 +54,7 @@
 
         <div class="vficha-datos">
             {% if col.ensayador %}
-            <div class="vficha-dato">
+            <div class="vficha-dato vficha-dato--ens">
                 <span class="vficha-label">Ensayador</span>
                 <span class="vficha-valor">
                     {% if ens_codigo %}<b class="vficha-cod">{{ ens_codigo }}</b>{% endif %}
@@ -64,13 +64,13 @@
             </div>
             {% endif %}
             {% if col.ceca %}
-            <div class="vficha-dato">
+            <div class="vficha-dato vficha-dato--ceca">
                 <span class="vficha-label">Ceca</span>
                 <span class="vficha-valor">{{ v.ceca or '—' }}</span>
             </div>
             {% endif %}
             {% if col.mintage %}
-            <div class="vficha-dato">
+            <div class="vficha-dato vficha-dato--tir">
                 <span class="vficha-label">Tirada</span>
                 <span class="vficha-valor">{{ v.mintage or '—' }}</span>
             </div>

@@ -70,3 +70,32 @@
   .cd-spec { grid-template-columns: 1fr; }
   .cd-actions { grid-template-columns: 1fr; }
 }
+
+/* ── Serie: fichas compactas en grilla, paleta cobre ───────── */
+.cd .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.cd .vficha { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 12px 12px 11px; border-radius: 14px;
+  background: transparent; border: 1px dashed var(--line); box-shadow: none; transition: border-color 200ms var(--ease), background-color 200ms var(--ease); }
+.cd .vficha:hover { border-color: var(--muted); transform: none; }
+.cd .vficha--tengo { background: var(--panel); border: 1px solid var(--line); }
+.cd .vficha--tengo:hover { border-color: var(--copper); }
+.cd .vficha--actual { background: linear-gradient(150deg, rgba(232,168,114,.28), rgba(239,205,130,.08)); border: 1px solid var(--copper); box-shadow: none; }
+.cd .vficha-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 0; }
+.cd .vficha-anio { font: 800 18px/1 var(--f-wide); font-stretch: 115%; letter-spacing: -0.01em; color: var(--muted); }
+.cd .vficha--tengo .vficha-anio, .cd .vficha--actual .vficha-anio { color: var(--ink); }
+.cd .vficha-anio a { color: inherit; border-bottom: 0; text-decoration: none; }
+.cd .vficha-anio a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.cd .vficha-marca { width: 18px; height: 18px; font-size: 10px; flex-shrink: 0; }
+.cd .vficha-marca--si { background: var(--copper); color: #2a1a0e; box-shadow: none; }
+.cd .vficha-marca--actual { background: var(--gold); color: transparent; box-shadow: 0 0 0 3px rgba(239,205,130,.25); }
+.cd .vficha-marca--no { border: 1px dashed var(--line); background: transparent; }
+.cd .vficha-datos { gap: 0; }
+.cd .vficha-dato--ceca, .cd .vficha-dato--tir, .cd .vficha-label, .cd .vficha-ens, .cd .vficha-esta, .cd .vficha-nota { display: none; }
+.cd .vficha-dato { display: block; }
+.cd .vficha-valor { display: block; }
+.cd .vficha-cod { font: 500 11px/1 var(--f-data); letter-spacing: .04em; color: var(--muted); background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+.cd .vficha-nota--rara { display: block; margin: 0; padding: 0; border: 0; font: 500 10px/1 var(--f-data); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.cd-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; color: var(--muted); font: 400 11px/1 var(--f-data); letter-spacing: .06em; }
+.cd-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.cd-legend .l-act { background: var(--copper); }
+.cd-legend .l-si { background: var(--panel-2); border: 1px solid var(--line); }
+.cd-legend .l-no { border: 1px dashed var(--muted); }
