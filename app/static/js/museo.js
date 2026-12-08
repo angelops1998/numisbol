@@ -14,18 +14,6 @@
     mu.classList.add('no-js');
   }
 
-  // Inclinación suave de la moneda de una serie al mover el mouse.
-  const tilt = mu.querySelector('.tilt');
-  if (tilt && window.matchMedia('(hover: hover)').matches) {
-    const box = tilt.parentElement;
-    box.addEventListener('mousemove', (e) => {
-      const r = box.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      tilt.style.transform = `perspective(900px) rotateY(${x * 22}deg) rotateX(${-y * 22}deg)`;
-    });
-    box.addEventListener('mouseleave', () => { tilt.style.transform = ''; });
-  }
-
   // Moneda de una serie con las dos caras: se levanta y se da vuelta en 3D,
   // sola cada tanto o al hacer click (mismo giro que la prensa del inicio).
   const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;

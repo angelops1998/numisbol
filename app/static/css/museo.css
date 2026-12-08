@@ -136,7 +136,6 @@ body.page-museo { background: #16171b; }
 .mu .pz-tab span { display: grid; gap: 3px; }
 .mu .pz-tab b { font: 600 18px/1 var(--f-serif); letter-spacing: 0; color: var(--ink); }
 .mu .pz-tab:hover { color: var(--ink); }
-.mu .pz-tab:hover img { transform: rotate(-20deg); }
 .mu .pz-tab.on { border-color: var(--gold-2); color: var(--gold); background: linear-gradient(180deg, rgba(227,192,126,.10), rgba(227,192,126,.03)); }
 .mu .pz-track { height: clamp(380px, calc(100svh - 360px), 480px); display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); outline-offset: 4px; }
 .mu .pz-track::-webkit-scrollbar { display: none; }
@@ -188,7 +187,6 @@ body.page-museo { background: #16171b; }
   .mu .sala-coins .mini { width: 88px; margin-left: -34px; transition: transform .5s var(--ease); transition-delay: calc(var(--k) * 40ms); filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
   .mu .sala-go { display: block; font-size: 26px; color: var(--faint); transition: transform .3s var(--ease), color .3s; }
   .mu .sala-link:hover .sala-num, .mu .sala-link:hover h3 { color: var(--gold); }
-  .mu .sala-link:hover .mini { transform: translateX(calc(var(--k) * 14px)) rotate(calc(var(--k) * 6deg)); }
   .mu .sala-link:hover .sala-go { transform: translateX(6px); color: var(--gold); }
 }
 .mu .medal { width: 100%; height: auto; display: block; }
@@ -253,7 +251,6 @@ body.page-museo { background: #16171b; }
 .mu .vit-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.4s cubic-bezier(.45,0,.2,1); }
 .mu .vit-flip .face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(calc(var(--thick) / 2)); }
 .mu .vit-flip .face.r { transform: rotateY(180deg) translateZ(calc(var(--thick) / 2)); }
-@media (hover: hover) { .mu .vit:hover .vit-flip { transform: rotateY(180deg) rotateX(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .mu .vit-flip { transition: none; } }
 .mu .vit-when { font: 500 12px/1 var(--f-mono); color: var(--gold-2); letter-spacing: .08em; }
 .mu .vit h3 { font-size: 22px; line-height: 1.15; }
