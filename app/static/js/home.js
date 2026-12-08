@@ -466,7 +466,7 @@
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } else y0 = null;
     handled = false;
-    onStage = !!(e.target.closest && e.target.closest('.stage, .coin-info, input, select, textarea'));
+    onStage = !!(e.target.closest && e.target.closest('.coin-info, input, select, textarea'));
   }, { passive: true });
   // al soltar el dedo bajando, si el bloque siguiente ya ocupa buena parte de la pantalla, terminar de llevarlo arriba
   document.addEventListener('touchend', function (e) {
