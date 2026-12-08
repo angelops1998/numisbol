@@ -327,6 +327,17 @@ body.page-museo { background: #16171b; }
 .mu .grado strong { font: 600 17px/1.1 var(--f-serif); margin-top: 4px; }
 .mu .grado p { font-size: 12.5px; line-height: 1.45; color: var(--faint); }
 
+/* Hero desktop: todo el bloque cabe en el alto del viewport */
+@media (min-width: 960px) {
+  .mu-hero { padding: clamp(20px, 4vh, 56px) 0 clamp(24px, 4vh, 56px); min-height: calc(100svh - 88px); display: grid; align-items: center; }
+  .mu-hero h1 { font-size: clamp(40px, min(7vw, 9vh), 84px); margin: clamp(10px, 2vh, 20px) 0 clamp(12px, 2.4vh, 24px); }
+  .mu-hero .lede { font-size: clamp(16px, 2.1vh, 19px); }
+  .mu-hero-stats { margin: clamp(16px, 3vh, 36px) 0; padding-top: clamp(14px, 2.6vh, 28px); }
+  .mu-hero .vitrina { padding-top: 0; }
+  .mu-hero .vcoin { width: clamp(150px, min(24vw, 38vh), 320px); }
+  .mu-hero .placa { margin-top: clamp(8px, 1.8vh, 18px); }
+}
+
 /* Hero móvil: centrado y compacto para que los botones entren en pantalla */
 @media (max-width: 959px) {
   .mu-hero { padding: 28px 0 48px; }
