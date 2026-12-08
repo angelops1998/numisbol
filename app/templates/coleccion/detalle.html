@@ -1,91 +1,78 @@
 {% extends "base.html" %}
 {% block title %}{{ coin.name }} — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}">{% endblock %}
+{% block body_class %}page-cl{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}">
+<link rel="stylesheet" href="{{ static_v('css/coleccion-lista.css') }}">
+<link rel="stylesheet" href="{{ static_v('css/coleccion-detalle.css') }}">{% endblock %}
 
 {% block content %}
-<div class="page-wrapper">
-    <div class="page-header">
+<div class="page-wrapper cl cd" id="cl">
+<script>(function(){var r=document.getElementById('cl');if(document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('anim');setTimeout(function(){r.classList.add('settled')},2200);})();</script>
+
+    <header class="cl-head cd-head">
         <div class="container">
-            <div class="page-header-inner">
-                <div>
-                    <p class="page-breadcrumb">
-                        {% if es_dueno %}
-                        <a href="/coleccion">Mi Colección</a> /
-                        {% else %}
-                        <a href="/admin/coleccion">Colecciones</a> /
-                        <a href="/admin/coleccion?uid={{ coin.user_id }}">@{{ coin.owner.username }}</a> /
-                        {% endif %}
-                        {{ coin.name }}
-                    </p>
-                    <h1 class="page-title" style="font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:-.5px">{{ coin.name }}</h1>
-                    {% if coin.denomination %}<p class="page-subtitle" style="font-size:1.1rem">{{ coin.denomination }}{% if coin.currency_unit %} · {{ coin.currency_unit }}{% endif %}</p>{% endif %}
-                </div>
-                {% if es_dueno %}
-                <a href="/coleccion" class="btn btn-outline">← Volver a mi colección</a>
-                {% else %}
-                <a href="/admin/coleccion?uid={{ coin.user_id }}" class="btn btn-outline">← Volver al panel</a>
-                {% endif %}
-            </div>
+            <a class="cd-back rise" style="--i:0" href="{% if es_dueno %}/coleccion{% else %}/admin/coleccion?uid={{ coin.user_id }}{% endif %}">
+                <span aria-hidden="true">←</span> {% if es_dueno %}Mi colección{% else %}@{{ coin.owner.username }}{% endif %}
+            </a>
+            <span class="cl-eyebrow rise" style="--i:1">{{ coin.category or 'Pieza' }}{% if coin.country %} · {{ coin.country }}{% endif %}</span>
+            <h1 class="cl-title cd-title rise" style="--i:2">{{ coin.name }}</h1>
+            {% if coin.denomination %}<p class="cl-sub rise" style="--i:3">{{ coin.denomination }}{% if coin.currency_unit %} {{ coin.currency_unit }}{% endif %}{% if coin.year %} · {{ coin.year }}{% endif %}</p>{% endif %}
         </div>
-    </div>
+    </header>
 
     <div class="container">
-        <div class="detail-layout">
+        <div class="cd-layout">
 
-            <!-- Carrusel de imágenes -->
             {% set imgs = [] %}
             {% if coin.image_url %}{% set imgs = imgs + [{'src': coin.image_url, 'label': 'Anverso'}] %}{% endif %}
             {% if coin.image_back_url %}{% set imgs = imgs + [{'src': coin.image_back_url, 'label': 'Reverso'}] %}{% endif %}
 
-            <div class="coin-carousel" id="coinCarousel">
-                {% if imgs %}
-                <div class="coin-carousel-track" id="coinCarouselTrack">
-                    {% for im in imgs %}
-                    <div class="coin-carousel-slide coin-lb-trigger" data-src="{{ im.src }}" data-index="{{ loop.index0 }}" style="cursor:zoom-in">
-                        <img src="{{ im.src }}" alt="{{ im.label }} de {{ coin.name }}">
-                        <span class="detail-img-label">{{ im.label }}</span>
+            <div class="cd-media rise" style="--i:3">
+                <div class="coin-carousel cd-carousel" id="coinCarousel">
+                    {% if imgs %}
+                    <div class="coin-carousel-track" id="coinCarouselTrack">
+                        {% for im in imgs %}
+                        <div class="coin-carousel-slide coin-lb-trigger" data-src="{{ im.src }}" data-index="{{ loop.index0 }}" style="cursor:zoom-in">
+                            <img src="{{ im.src }}" alt="{{ im.label }} de {{ coin.name }}">
+                            <span class="detail-img-label">{{ im.label }}</span>
+                        </div>
+                        {% endfor %}
                     </div>
-                    {% endfor %}
+                    {% if imgs | length > 1 %}
+                    <button class="coin-car-arrow coin-car-prev" id="coinCarPrev" aria-label="Anterior">&#8249;</button>
+                    <button class="coin-car-arrow coin-car-next" id="coinCarNext" aria-label="Siguiente">&#8250;</button>
+                    <div class="coin-car-dots" id="coinCarDots">
+                        {% for im in imgs %}
+                        <button class="coin-car-dot {% if loop.first %}coin-car-dot-active{% endif %}" data-idx="{{ loop.index0 }}" aria-label="{{ im.label }}"></button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="detail-img-placeholder cd-placeholder"><span>🪙</span><p>Sin fotografía</p></div>
+                    {% endif %}
                 </div>
-                {% if imgs | length > 1 %}
-                <button class="coin-car-arrow coin-car-prev" id="coinCarPrev" aria-label="Anterior">&#8249;</button>
-                <button class="coin-car-arrow coin-car-next" id="coinCarNext" aria-label="Siguiente">&#8250;</button>
-                <div class="coin-car-dots" id="coinCarDots">
-                    {% for im in imgs %}
-                    <button class="coin-car-dot {% if loop.first %}coin-car-dot-active{% endif %}" data-idx="{{ loop.index0 }}"></button>
-                    {% endfor %}
-                </div>
-                {% endif %}
-                {% else %}
-                <div class="detail-img-placeholder">
-                    <span>🪙</span>
-                    <p>Sin fotografía</p>
-                </div>
-                {% endif %}
+                {% if imgs %}<p class="cd-hint">Tocá la imagen para ampliarla</p>{% endif %}
             </div>
 
-            <!-- Datos -->
-            <div class="detail-info">
-
+            <div class="cd-info">
                 {% if coin.condition %}
-                <div class="detail-condition" style="margin-bottom:1.25rem;padding:.6rem 1rem;background:var(--surface);border-radius:var(--radius);font-weight:600;font-size:var(--font-sm)">
-                    {{ coin.condition.split(' → ')[0] }}
-                    {% if ' → ' in coin.condition %}
-                    <span style="color:var(--text-muted);font-weight:400"> · {{ coin.condition.split(' → ')[1] }}</span>
-                    {% endif %}
+                {% set cpart = coin.condition.split(' → ') %}
+                <div class="cd-grade rise" style="--i:4">
+                    <span class="cd-label">Conservación</span>
+                    <strong>{{ cpart[0] }}</strong>
+                    {% if cpart|length > 1 %}<p>{{ cpart[1] }}</p>{% endif %}
                 </div>
                 {% endif %}
 
-                <div class="detail-fields">
-                    {% macro field(label, value) %}
-                    {% if value %}
-                    <div class="detail-field">
-                        <span class="detail-field-label">{{ label }}</span>
-                        <span class="detail-field-value">{{ value }}</span>
-                    </div>
-                    {% endif %}
-                    {% endmacro %}
+                {% if coin.estimated_value or coin.purchase_price %}
+                <dl class="cl-stats cd-money rise" style="--i:5">
+                    {% if coin.estimated_value %}<div><dt>Valor estimado</dt><dd><small>US$</small> {{ "%.2f"|format(coin.estimated_value) }}</dd></div>{% endif %}
+                    {% if coin.purchase_price %}<div><dt>Precio de compra</dt><dd><small>US$</small> {{ "%.2f"|format(coin.purchase_price) }}</dd></div>{% endif %}
+                </dl>
+                {% endif %}
 
+                {% macro field(label, value) %}{% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}{% endmacro %}
+                <dl class="cd-spec rise" style="--i:6">
                     {{ field("Año", coin.year) }}
                     {{ field("País", coin.country) }}
                     {{ field("Ceca", coin.mint) }}
@@ -93,135 +80,71 @@
                     {{ field("Material", coin.material) }}
                     {{ field("Categoría", coin.category) }}
                     {{ field("Cantidad", coin.quantity if coin.quantity and coin.quantity > 1 else None) }}
-
-                    {% if coin.estimated_value %}
-                    <div class="detail-field">
-                        <span class="detail-field-label">Valor estimado</span>
-                        <span class="detail-field-value detail-value-highlight">US$ {{ "%.2f"|format(coin.estimated_value) }}</span>
-                    </div>
-                    {% endif %}
-
-                    {% if coin.purchase_price %}
-                    <div class="detail-field">
-                        <span class="detail-field-label">Precio de compra</span>
-                        <span class="detail-field-value">US$ {{ "%.2f"|format(coin.purchase_price) }}</span>
-                    </div>
-                    {% endif %}
-
-                    <div class="detail-field">
-                        <span class="detail-field-label">Registrada el</span>
-                        <span class="detail-field-value">{{ coin.created_at.strftime("%d/%m/%Y") }}</span>
-                    </div>
-                </div>
+                    {{ field("Registrada", coin.created_at.strftime("%d/%m/%Y")) }}
+                </dl>
 
                 {% if coin.description %}
-                <div class="detail-description" style="margin-top:1.5rem">
-                    <h3>Descripción</h3>
-                    <p>{{ coin.description }}</p>
-                </div>
+                <section class="cd-block">
+                    <h2 class="cd-label">Descripción</h2>
+                    <p class="cd-desc">{{ coin.description }}</p>
+                </section>
                 {% endif %}
 
                 {% if serie_info %}
-                <!-- Progreso de la serie -->
-                <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-top:1.5rem">
-                    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.35rem">
-                        <p style="font-size:.7rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin:0;flex:1">Serie: {{ serie_info.serie.nombre }}</p>
-                        <span style="font-size:.88rem;font-weight:700;color:{% if serie_info.pct == 100 %}#4ade80{% else %}var(--accent){% endif %};white-space:nowrap">
-                            {{ serie_info.tenidas }} / {{ serie_info.total }}
-                            {% if serie_info.pct == 100 %}· ¡Completa! 🏆{% else %}· {{ serie_info.pct }}%{% endif %}
-                        </span>
+                <section class="cd-block cd-serie">
+                    <div class="cd-serie-head">
+                        <h2 class="cd-label">Serie · {{ serie_info.serie.nombre }}</h2>
+                        <span class="cd-serie-n{% if serie_info.pct == 100 %} done{% endif %}">{{ serie_info.tenidas }}/{{ serie_info.total }}{% if serie_info.pct == 100 %} · completa{% else %} · {{ serie_info.pct }}%{% endif %}</span>
                     </div>
-                    <div style="height:7px;background:var(--bg-2);border-radius:6px;overflow:hidden;margin-bottom:1rem">
-                        <div style="height:100%;width:{{ serie_info.pct }}%;border-radius:6px;background:{% if serie_info.pct == 100 %}#4ade80{% else %}var(--accent){% endif %}"></div>
-                    </div>
+                    <div class="cd-bar"><span style="width:{{ serie_info.pct }}%"></span></div>
                     {% with serie = serie_info.serie, tengo = serie_info.tengo, current_id = coin.variante_id %}
                     {% include "coleccion/_serie_variantes.html" %}
                     {% endwith %}
-                </div>
+                </section>
                 {% endif %}
 
                 {% if es_dueno %}
-                <!-- Visibilidad y compartir -->
-                <div class="share-box">
-                    <div class="share-box-header">
+                <section class="cd-block cd-vis">
+                    <div class="cd-vis-row">
                         <div>
-                            <p class="share-box-label">Visibilidad</p>
-                            <p class="share-box-desc">
-                                {% if coin.is_public %}
-                                Esta pieza es <strong>pública</strong> — está listada en
-                                <a href="/monedas" style="color:var(--accent)">Monedas públicas</a>
-                                y cualquier persona que entre a NumisBol puede verla.
-                                {% else %}
-                                Esta pieza es <strong>privada</strong> — solo vos la ves.
-                                {% endif %}
+                            <h2 class="cd-label">Visibilidad</h2>
+                            <p class="cd-vis-state">
+                                {% if coin.is_public %}<strong>Pública</strong> — aparece en <a href="/monedas">Monedas públicas</a>.
+                                {% else %}<strong>Privada</strong> — solo vos la ves.{% endif %}
                             </p>
                         </div>
                         <form method="post" action="/coleccion/{{ coin.id }}/toggle-publico"
                               {% if not coin.is_public %}onsubmit="return confirm('Al hacerla pública, esta pieza va a aparecer en la sección Monedas públicas y cualquier persona que entre a NumisBol podrá verla junto a tu nombre de usuario. ¿Continuar?')"{% endif %}>
-                {{ csrf_input(request) }}
-                            <button type="submit" class="btn {% if coin.is_public %}btn-outline share-toggle-on{% else %}btn-outline{% endif %}">
-                                {% if coin.is_public %}🔓 Pública{% else %}🔒 Privada{% endif %}
-                            </button>
+                            {{ csrf_input(request) }}
+                            <button type="submit" class="cd-switch{% if coin.is_public %} on{% endif %}" aria-pressed="{{ 'true' if coin.is_public else 'false' }}" aria-label="Cambiar visibilidad"><span></span></button>
                         </form>
                     </div>
-
                     {% if not coin.is_public %}
-                    <div class="visibility-warning" style="margin-top:1rem">
-                        <span class="visibility-warning-icon">⚠</span>
-                        <div>
-                            <strong>Hacerla pública la muestra a toda la comunidad</strong>
-                            <p>
-                                No se comparte solo por enlace: aparece listada en
-                                <a href="/monedas">Monedas públicas</a> junto a tu nombre de usuario.
-                                El valor estimado y el precio de compra nunca se muestran.
-                            </p>
-                        </div>
+                    <p class="cd-note">Hacerla pública la lista junto a tu usuario. El valor estimado y el precio de compra nunca se muestran.</p>
+                    {% else %}
+                    <div class="cd-share">
+                        <button class="cl-btn cl-btn-ghost" id="shareCopyBtn" data-url="{{ request.url_for('moneda_publica', coin_id=coin.id) }}">Copiar enlace</button>
+                        <a class="cl-btn cl-btn-ghost" target="_blank" rel="noopener"
+                           href="https://wa.me/?text={{ (coin.name ~ ' — NumisBol: ' ~ request.url_for('moneda_publica', coin_id=coin.id)) | urlencode }}">WhatsApp</a>
                     </div>
+                    <p class="cd-note" id="shareCopyFeedback" style="display:none;color:var(--gold)">¡Enlace copiado!</p>
                     {% endif %}
+                </section>
 
-                    {% if coin.is_public %}
-                    <div class="share-btns" style="margin-top:1rem">
-                        <button class="btn btn-outline share-copy-btn" id="shareCopyBtn"
-                                data-url="{{ request.url_for('moneda_publica', coin_id=coin.id) }}">
-                            📋 Copiar enlace
-                        </button>
-                        <a class="btn btn-whatsapp" target="_blank" rel="noopener"
-                           href="https://wa.me/?text={{ (coin.name ~ ' — NumisBol: ' ~ request.url_for('moneda_publica', coin_id=coin.id)) | urlencode }}">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                            WhatsApp
-                        </a>
-                    </div>
-                    <p class="share-copy-feedback" id="shareCopyFeedback" style="display:none;color:var(--success,#22c55e);font-size:var(--font-sm);margin-top:.5rem">¡Enlace copiado!</p>
-                    {% endif %}
-                </div>
-
-                <!-- Acciones -->
-                <div class="detail-actions" style="margin-top:1.5rem;gap:1.25rem">
-                    <a href="/coleccion/{{ coin.id }}/editar" class="btn btn-outline" style="flex:1;text-align:center">✏ Editar</a>
-                    <form method="post" action="/coleccion/{{ coin.id }}/eliminar" style="flex:1"
-                          onsubmit="return confirm('¿Está seguro de eliminar esta moneda?')">
-                {{ csrf_input(request) }}
-                        <button type="submit" class="btn btn-danger" style="width:100%">🗑 Eliminar</button>
+                <div class="cd-actions">
+                    <a href="/coleccion/{{ coin.id }}/editar" class="cl-btn cl-btn-copper">Editar pieza <span class="arrow" aria-hidden="true">→</span></a>
+                    <form method="post" action="/coleccion/{{ coin.id }}/eliminar" onsubmit="return confirm('¿Está seguro de eliminar esta moneda?')">
+                        {{ csrf_input(request) }}
+                        <button type="submit" class="cl-btn cd-btn-danger">Eliminar</button>
                     </form>
                 </div>
                 {% else %}
-                <!-- Vista de admin: pieza de otro coleccionista, solo lectura -->
-                <div class="share-box">
-                    <p class="share-box-label">Vista de administrador</p>
-                    <p class="share-box-desc">
-                        Esta pieza es de <strong>@{{ coin.owner.username }}</strong>
-                        {% if coin.owner.full_name %}({{ coin.owner.full_name }}){% endif %}.
-                        Solo la estás viendo: no se puede editar, eliminar ni cambiar su visibilidad desde acá.
-                    </p>
-                    <p class="share-box-desc" style="margin-top:.5rem">
-                        Visibilidad: <strong>{% if coin.is_public %}pública{% else %}privada{% endif %}</strong>
-                        {% if coin.is_public %}
-                        — <a href="{{ request.url_for('moneda_publica', coin_id=coin.id) }}" style="color:var(--accent)">ver ficha pública</a>
-                        {% endif %}
-                    </p>
-                </div>
+                <section class="cd-block">
+                    <h2 class="cd-label">Vista de administrador</h2>
+                    <p class="cd-desc">Pieza de <strong>@{{ coin.owner.username }}</strong>{% if coin.owner.full_name %} ({{ coin.owner.full_name }}){% endif %}. Solo lectura.
+                    Visibilidad: <strong>{% if coin.is_public %}pública{% else %}privada{% endif %}</strong>{% if coin.is_public %} — <a href="{{ request.url_for('moneda_publica', coin_id=coin.id) }}">ver ficha pública</a>{% endif %}</p>
+                </section>
                 {% endif %}
-
             </div>
         </div>
     </div>

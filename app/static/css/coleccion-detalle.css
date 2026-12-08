@@ -1,0 +1,72 @@
+/* NumisBol — Detalle de pieza (estilo "Casa de Moneda"). Usa variables y botones de coleccion-lista.css */
+.cd { --bg-card: var(--panel); --border: var(--line); --border-light: var(--line); --accent: var(--copper); --text-dim: var(--muted); --text-muted: var(--muted); }
+.cd-head { padding: 1.75rem 0 1.75rem; }
+.cd-back { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 1.4rem; color: var(--muted); font: 500 13px/1 var(--f-data); letter-spacing: .06em; text-decoration: none; padding: 6px 0; }
+.cd-back:hover { color: var(--ink); }
+.cd-back span { transition: transform 220ms var(--ease); }
+.cd-back:hover span { transform: translateX(-4px); }
+.cd-head .cl-eyebrow { display: flex; }
+.cd-title { font-size: clamp(30px, 5vw, 56px); overflow-wrap: anywhere; }
+
+.cd-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; align-items: start; padding-bottom: 4rem; }
+.cd-media { position: sticky; top: 90px; }
+.cd-carousel { border-radius: 24px; border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 42%, #4a525f 0%, var(--bg-2) 62%, #262a32 100%); }
+.cd-carousel .coin-carousel-slide img { padding: 7%; filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+.cd .detail-img-label { left: 14px; bottom: 14px; background: rgba(20,22,27,.7); font: 500 11px/1 var(--f-data); letter-spacing: .1em; text-transform: uppercase; padding: 7px 11px; color: var(--ink); }
+.cd .coin-car-arrow { border-radius: 999px; width: 40px; height: 40px; }
+.cd .coin-car-dots { bottom: 18px; }
+.cd .coin-car-dot-active { background: var(--gold); }
+.cd-placeholder { height: 100%; border: 0; }
+.cd-hint { margin-top: .75rem; text-align: center; color: var(--muted); font: 400 11px/1 var(--f-data); letter-spacing: .08em; }
+
+.cd-label { display: block; margin: 0; font: 500 11px/1.2 var(--f-data); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cd-grade { padding: 1.2rem 1.4rem; border-radius: 18px; background: linear-gradient(135deg, rgba(232,168,114,.16), rgba(239,205,130,.05)); border: 1px solid rgba(232,168,114,.35); }
+.cd-grade strong { display: block; margin-top: .55rem; font: 800 22px/1.15 var(--f-wide); font-stretch: 115%; color: var(--gold); }
+.cd-grade p { margin: .4rem 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+.cd-money { margin-top: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.cd-money dd { font-size: clamp(24px, 3vw, 32px); }
+
+.cd-spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 1.5rem 0 0; gap: 0 1.5rem; }
+.cd-spec div { padding: .95rem 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.cd-spec dt { font: 400 11px/1 var(--f-data); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.cd-spec dd { margin: .5rem 0 0; font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+
+.cd-block { margin-top: 2rem; }
+.cd-desc { margin-top: .75rem; color: var(--ink); opacity: .9; line-height: 1.65; font-size: 15px; white-space: pre-line; }
+.cd-desc a, .cd-vis a { color: var(--copper); }
+
+.cd-serie { padding: 1.3rem; border-radius: 18px; background: var(--bg-2); border: 1px solid var(--line); }
+.cd-serie-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+.cd-serie-n { font: 600 13px/1 var(--f-data); color: var(--copper); white-space: nowrap; }
+.cd-serie-n.done { color: #7ad79a; }
+.cd-bar { height: 6px; border-radius: 6px; background: var(--panel); margin: .9rem 0 1.1rem; overflow: hidden; }
+.cd-bar span { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--copper), var(--gold)); }
+
+.cd-vis { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.cd-vis-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.cd-vis-state { margin-top: .55rem; color: var(--muted); font-size: 14px; }
+.cd-vis-state strong { color: var(--ink); }
+.cd-switch { flex-shrink: 0; width: 56px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); position: relative; cursor: pointer; padding: 0; transition: background 200ms var(--ease); }
+.cd-switch span { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); transition: transform 240ms var(--ease), background 200ms; }
+.cd-switch.on { background: rgba(232,168,114,.3); border-color: var(--copper); }
+.cd-switch.on span { transform: translateX(24px); background: var(--gold); }
+.cd-note { margin-top: .75rem; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.cd-share { display: flex; gap: .75rem; margin-top: 1rem; flex-wrap: wrap; }
+
+.cd-actions { display: grid; grid-template-columns: 1fr auto; gap: .75rem; margin-top: 2rem; }
+.cd-actions .cl-btn { width: 100%; }
+.cd-btn-danger { background: transparent; color: #f08a80; border-color: rgba(240,138,128,.4); }
+.cd-btn-danger:hover { background: rgba(240,138,128,.12); border-color: #f08a80; }
+
+@media (max-width: 860px) {
+  .cd-layout { grid-template-columns: 1fr; gap: 1.75rem; }
+  .cd-media { position: static; }
+  .cd-head { padding: 1.25rem 0 1.25rem; }
+  .cd-back { margin-bottom: 1rem; }
+}
+@media (max-width: 380px) {
+  .cd-spec { grid-template-columns: 1fr; }
+  .cd-actions { grid-template-columns: 1fr; }
+}
