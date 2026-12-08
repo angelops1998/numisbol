@@ -76,6 +76,7 @@
           <a class="cm-btn cm-btn-ghost magnet" href="#catalogo">Ver el catálogo</a>
           {% endif %}
         </div>
+        {% if not user %}<p class="hero-login fade" style="--i:6">¿Ya tienes cuenta? <a href="/auth/login">Inicia sesión</a></p>{% endif %}
         <dl class="hero-stats fade" style="--i:7">
           <div><dt>Series de monedas</dt><dd>{{ miles(stats.series) }}</dd></div>
           <div><dt>Monedas catalogadas</dt><dd>{{ miles(stats.variantes) }}</dd></div>
@@ -386,6 +387,7 @@
           <h2 class="wide">Tu colección merece <span class="silver">un catálogo</span></h2>
           <p>Crear la cuenta es gratis. Empiezas con una sola moneda y el catálogo hace el resto.</p>
           <div class="ctas"><a class="cm-btn cm-btn-copper magnet" href="/auth/registro">Crear cuenta gratis <span class="arrow" aria-hidden="true">→</span></a></div>
+          <p class="hero-login">¿Ya tienes cuenta? <a href="/auth/login">Inicia sesión</a></p>
         </div>
         {% endif %}
         <div class="edge-coin" aria-hidden="true"><div class="in"><img class="a" src="{{ static_v('img/home/cuartillo_a.webp') }}" alt="" loading="lazy"><img class="b" src="{{ static_v('img/home/cuartillo_r.webp') }}" alt="" loading="lazy"></div></div>

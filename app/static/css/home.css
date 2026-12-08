@@ -91,6 +91,8 @@ body.page-home { background: #2b3039; }
 @keyframes lineUp { from { transform: translateY(105%); } }
 .cm .lede { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 38ch; }
 .cm .ctas { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+.cm .hero-login { margin: var(--s3) 0 0; font-size: 15px; color: var(--muted); }
+.cm .hero-login a { color: var(--copper); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .cm.anim .fade { animation: fadeUp 800ms var(--ease-out) both; animation-delay: calc(var(--i) * 90ms); }
 @keyframes fadeUp { from { opacity: .001; transform: translateY(14px); } }
 .cm.settled .line > span, .cm.settled .fade { animation: none !important; }
@@ -112,6 +114,7 @@ body.page-home { background: #2b3039; }
   .cm .cm-hero .lede { margin-inline: auto; }
   .cm .cm-hero .ctas { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; margin-inline: auto; }
   .cm .cm-hero .ctas .cm-btn { justify-content: center; text-align: center; }
+  .cm .cm-hero .hero-login { margin-top: clamp(8px, 1.4vh, 16px); font-size: 14px; }
 }
 /* Prensa de volante */
 .cm .press {
@@ -560,6 +563,12 @@ body.page-home { background: #2b3039; }
   .cm .counters-epocas li { padding: 4px 10px; }
   .cm #herramientas .head p { display: none; }
   .cm .tools-index a { padding: 11px 14px; }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .cm .cm-hero .hero-login { margin-top: 6px; }
+  .cm .hero-stats { margin-top: 10px; padding-top: 8px; }
+  .cm .scroll-cue { margin-top: 8px; }
+  .cm .scroll-cue span { display: none; }
 }
 @media (max-width: 760px) and (max-height: 620px) {
   .cm .counters-epocas { display: none; }
