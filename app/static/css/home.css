@@ -316,6 +316,15 @@ body.page-home { background: #2b3039; }
   .cm .epoch p { margin-inline: auto; }
   .cm .epoch .facts { justify-content: center; width: 100%; }
 }
+/* Móvil: sin anclado; las tarjetas se deslizan de lado con el dedo */
+@media (max-width: 760px) {
+  .cm .epochs { height: auto; }
+  .cm .epochs-sticky { position: static; height: auto; padding: var(--s8) 0 var(--s4); }
+  .cm .epochs-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 8px; transform: none !important; will-change: auto; }
+  .cm .epochs-track::-webkit-scrollbar { display: none; }
+  .cm .epoch { scroll-snap-align: center; will-change: auto; }
+  .cm .epoch .medal { will-change: auto; }
+}
 @media (max-width: 760px) and (max-height: 700px) {
   .cm .epoch p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 }

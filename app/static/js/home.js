@@ -284,7 +284,8 @@
   const etrack = $('#etrack'), rail = $('#rail'), epochsEl = $('#catalogo');
   if (etrack) {
     const ecards = [...etrack.children], rbtns = [...rail.children];
-    const pinned = motion;
+    // En móvil, carrusel con swipe nativo: el anclado movido por JS se trababa en Android.
+    const pinned = motion && !matchMedia('(max-width: 760px)').matches;
     // Medidas cacheadas: leer rects en cada frame forzaba layout y daba tirones.
     let total = 0, maxX = 0, base = 0, geo = [], eTop = 0, curX = 0;
     const measure = () => {
@@ -320,12 +321,25 @@
       if (best !== lastBest) { rbtns.forEach((b, i) => b.classList.toggle('on', i === best)); lastBest = best; }
     };
     rbtns.forEach((b, i) => b.addEventListener('click', () => {
-      if (!pinned) { ecards[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); return; }
+      if (!pinned) { etrack.scrollTo({ left: ecards[i].offsetLeft - ecards[0].offsetLeft - (etrack.clientWidth - ecards[i].offsetWidth) / 2, behavior: 'smooth' }); return; }
       const total = epochsEl.offsetHeight - innerHeight;
       const maxX = etrack.scrollWidth - etrack.parentElement.clientWidth;
       const p = Math.min(1, ecards[i].offsetLeft / maxX) * 0.76 + 0.12;
       scrollTo({ top: epochsEl.getBoundingClientRect().top + scrollY + p * total, behavior: 'smooth' });
     }));
+    if (!pinned) {
+      // Carrusel nativo: el riel sigue a la tarjeta visible.
+      let t2 = false;
+      const sync = () => {
+        t2 = false;
+        const mx = etrack.scrollWidth - etrack.clientWidth, p = mx > 0 ? etrack.scrollLeft / mx : 0;
+        rail.style.setProperty('--p', p.toFixed(4));
+        const best = Math.round(p * (ecards.length - 1));
+        if (best !== lastBest) { rbtns.forEach((b, i) => b.classList.toggle('on', i === best)); lastBest = best; }
+      };
+      etrack.addEventListener('scroll', () => { if (!t2) { t2 = true; requestAnimationFrame(sync); } }, { passive: true });
+      sync();
+    }
     if (pinned) {
       let ticking = false;
       addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; epochFx(); }); } }, { passive: true });
