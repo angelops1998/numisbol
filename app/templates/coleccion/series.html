@@ -86,7 +86,7 @@
       </header>
       <div class="vitrinas">
         {% for f in s.series %}
-        <a href="#serie-{{ f.id }}" class="vit cs-vit cs-vit--{{ f.estado }} reveal" style="--d:{{ (loop.index0 % 4) * 60 }}ms"
+        <a href="#serie-{{ f.id }}" class="vit cs-vit cs-vit--{{ f.estado }} reveal" style="--d:{{ (loop.index0 % 4) * 60 }}ms;--i:{{ n.i }}"
            data-serie-id="{{ f.id }}" data-sala="{{ s.key }}" data-estado="{{ f.estado }}"
            data-pct="{{ f.pct }}" data-faltan="{{ f.total - f.tenidas }}" data-orden="{{ n.i }}"
            data-nombre="{{ f.nombre }}" data-fraccion="{{ f.tenidas }} / {{ f.total }} variantes">
