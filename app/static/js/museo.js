@@ -98,8 +98,8 @@
   if (sflip) {
     const turn = flipper(sflip);
     let t = 0;
-    const auto = () => { clearTimeout(t); if (motion) t = setTimeout(() => { if (document.visibilityState === 'visible') turn(1800); auto(); }, 3000); };
-    sflip.parentElement.addEventListener('click', () => { turn(1400); auto(); });
+    const auto = () => { clearTimeout(t); if (motion) t = setTimeout(() => { if (document.visibilityState === 'visible') turn(3000); auto(); }, 3000); };
+    sflip.parentElement.addEventListener('click', () => { turn(2400); auto(); });
     auto();
   }
 
