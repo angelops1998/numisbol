@@ -41,3 +41,32 @@ def tojson_filter(value, indent=None):
 
 templates.env.filters["markdown"] = render_md
 templates.env.filters["tojson"]   = tojson_filter
+
+
+# ── Aviso al admin: preguntas sin responder ──────────────────────────────────
+import time as _time
+_pend_cache = {"t": 0.0, "n": 0}
+
+def preguntas_sin_responder() -> int:
+    """Cantidad de preguntas abiertas sin ninguna respuesta (cache de 60 s)."""
+    if _time.time() - _pend_cache["t"] < 60:
+        return _pend_cache["n"]
+    from .database import SessionLocal
+    from .models.pregunta import Pregunta, Respuesta
+    db = SessionLocal()
+    try:
+        n = (db.query(Pregunta)
+               .filter(Pregunta.is_closed.isnot(True),
+                       ~Pregunta.respuestas.any())
+               .count())
+    except Exception:
+        n = _pend_cache["n"]
+    finally:
+        db.close()
+    _pend_cache.update(t=_time.time(), n=n)
+    return n
+
+def invalidar_preguntas_pendientes():
+    _pend_cache["t"] = 0.0
+
+templates.env.globals["preguntas_sin_responder"] = preguntas_sin_responder

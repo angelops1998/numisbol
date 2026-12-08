@@ -33,7 +33,9 @@
         <!-- Toolbar -->
         <div class="pq-toolbar">
             <span class="pq-toolbar-count">
-                {% if q %}
+                {% if sin_respuesta %}
+                    <strong>{{ total }}</strong> pregunta{{ 's' if total != 1 }} sin responder · <a href="/preguntas">ver todas</a>
+                {% elif q %}
                     <strong>{{ total }}</strong> resultado{{ 's' if total != 1 }} para "<em>{{ q }}</em>"
                 {% else %}
                     <strong>{{ total }}</strong> pregunta{{ 's' if total != 1 }} en la comunidad
@@ -89,7 +91,7 @@
             </a>
             {% endfor %}
         </div>
-
+        {% set base = '/preguntas?' ~ ('q=' ~ q ~ '&' if q) ~ ('sin_respuesta=1&' if sin_respuesta) %}
         {% if total_paginas > 1 %}
         {% set base = '/preguntas?' ~ ('q=' ~ q ~ '&' if q) %}
         <div class="pq-pagination">

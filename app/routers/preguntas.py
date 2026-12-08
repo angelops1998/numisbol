@@ -5,7 +5,7 @@ from sqlalchemy import func
 from ..database import get_db
 from ..models.pregunta import Pregunta, Respuesta
 from ..auth import get_current_user, get_current_user_optional
-from ..templates_config import templates
+from ..templates_config import templates, invalidar_preguntas_pendientes
 from ..routers.coleccion import save_upload
 
 router = APIRouter(prefix="/preguntas", tags=["preguntas"])
@@ -22,7 +22,7 @@ def _base_ctx(request, db):
 
 @router.get("", response_class=HTMLResponse)
 async def lista(request: Request, db: Session = Depends(get_db),
-                q: str = "", pagina: int = 1):
+                q: str = "", pagina: int = 1, sin_respuesta: int = 0):
     user = get_current_user_optional(request, db)
     if not user:
         return templates.TemplateResponse(request, "preguntas/acceso_requerido.html", {})
@@ -31,6 +31,8 @@ async def lista(request: Request, db: Session = Depends(get_db),
     if q.strip():
         like = f"%{q.strip()}%"
         query = query.filter(Pregunta.titulo.ilike(like))
+    if sin_respuesta:
+        query = query.filter(Pregunta.is_closed.isnot(True), ~Pregunta.respuestas.any())
 
     total = query.count()
     total_paginas = max(1, (total + PER_PAGE - 1) // PER_PAGE)
@@ -49,7 +51,7 @@ async def lista(request: Request, db: Session = Depends(get_db),
 
     return templates.TemplateResponse(request, "preguntas/lista.html", {
         "user": user, "preguntas": preguntas, "resp_counts": resp_counts,
-        "q": q, "pagina": pagina, "total": total, "total_paginas": total_paginas,
+        "q": q, "sin_respuesta": sin_respuesta, "pagina": pagina, "total": total, "total_paginas": total_paginas,
     })
 
 
@@ -102,6 +104,7 @@ async def nueva_post(
                         image_1_url=img1, image_2_url=img2)
     db.add(pregunta)
     db.commit()
+    invalidar_preguntas_pendientes()
     db.refresh(pregunta)
     return RedirectResponse(url=f"/preguntas/{pregunta.id}", status_code=302)
 
@@ -119,6 +122,7 @@ async def detalle(pid: int, request: Request, db: Session = Depends(get_db)):
 
     pregunta.views = (pregunta.views or 0) + 1
     db.commit()
+    invalidar_preguntas_pendientes()
 
     return templates.TemplateResponse(request, "preguntas/detalle.html", {
         "user": user, "pregunta": pregunta,
@@ -151,6 +155,7 @@ async def responder(
 
     db.add(Respuesta(pregunta_id=pid, user_id=user.id, cuerpo=cuerpo.strip()))
     db.commit()
+    invalidar_preguntas_pendientes()
     return RedirectResponse(url=f"/preguntas/{pid}#respuestas", status_code=302)
 
 
@@ -168,6 +173,7 @@ async def marcar_mejor(pid: int, rid: int, request: Request, db: Session = Depen
     if respuesta:
         respuesta.is_best = True
     db.commit()
+    invalidar_preguntas_pendientes()
     return RedirectResponse(url=f"/preguntas/{pid}#respuestas", status_code=302)
 
 
@@ -181,6 +187,7 @@ async def cerrar(pid: int, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403)
     pregunta.is_closed = not pregunta.is_closed
     db.commit()
+    invalidar_preguntas_pendientes()
     return RedirectResponse(url=f"/preguntas/{pid}", status_code=302)
 
 
@@ -194,4 +201,5 @@ async def eliminar(pid: int, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403)
     db.delete(pregunta)
     db.commit()
+    invalidar_preguntas_pendientes()
     return RedirectResponse(url="/preguntas", status_code=302)

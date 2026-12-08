@@ -1584,3 +1584,16 @@ input[type=number] { -moz-appearance: textfield; }
 }
 html { -webkit-tap-highlight-color: transparent; }  /* sin el recuadro azul al tocar en móvil */
 :focus:not(:focus-visible) { outline: none; }
+
+/* Aviso al admin: preguntas sin responder */
+.nav-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px;
+    border-radius: 9px; background: #dc2626; color: #fff;
+    font-size: 11px; font-weight: 700; line-height: 1; vertical-align: 2px;
+}
+.nav-toggle { position: relative; }
+.nav-toggle-dot {
+    position: absolute; top: 4px; right: 2px; width: 9px; height: 9px;
+    border-radius: 50%; background: #dc2626;
+}

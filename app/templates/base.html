@@ -43,7 +43,8 @@
                 {% endif %}
                 <a href="/blog"       class="nav-link">Blog</a>
                 {% if user %}
-                <a href="/preguntas" class="nav-link">Preguntas</a>
+                {% set _pend = preguntas_sin_responder() if user.is_admin else 0 %}
+                <a href="/preguntas{% if _pend %}?sin_respuesta=1{% endif %}" class="nav-link">Preguntas{% if _pend %} <span class="nav-badge" title="Preguntas sin responder">{{ _pend }}</span>{% endif %}</a>
                 {% else %}
                 <div class="nav-link-wrap">
                     <span class="nav-link nav-link-locked">
@@ -81,7 +82,7 @@
                 {% endif %}
             </div>
 
-            <button class="nav-toggle" id="navToggle" aria-label="Menú">☰</button>
+            <button class="nav-toggle" id="navToggle" aria-label="Menú">☰{% if user and user.is_admin and preguntas_sin_responder() %}<span class="nav-toggle-dot" aria-hidden="true"></span>{% endif %}</button>
         </div>
     </nav>
     <div class="nav-overlay" id="navOverlay"></div>
