@@ -47,7 +47,7 @@ body.page-auth .auth-coin img { position: absolute; inset: 0; width: 100%; heigh
 body.page-auth .auth-coin img.b { transform: rotateY(180deg); }
 @keyframes authSpin { to { transform: rotateY(360deg); } }
 
-body.page-auth .auth-header { margin-bottom: 22px; }
+body.page-auth .auth-header { margin-bottom: 22px; text-align: center; display: flex; flex-direction: column; align-items: center; }
 body.page-auth .auth-eyebrow {
   display: inline-flex; align-items: center; gap: 10px;
   font: 500 11px/1 var(--a-data); letter-spacing: .14em; text-transform: uppercase; color: var(--a-copper);
@@ -138,6 +138,7 @@ body.page-auth .auth-footer a:hover { color: var(--a-gold); }
 
 body.page-auth .alert { border-radius: 14px; }
 body.page-auth :focus-visible { outline: 2px solid var(--a-gold); outline-offset: 3px; }
+body.page-auth .form-group input:focus-visible { outline: none; }
 
 /* Pantallas bajas: la moneda se achica para que el formulario entre */
 @media (max-height: 700px) {
