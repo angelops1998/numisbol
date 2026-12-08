@@ -552,6 +552,8 @@ _LECCIONES = [
             ("diagrama", "mula"),
             ("fig", {"rect": True, "imgs": [{"src": "img/fab/mula_1841_1856.webp", "alt": "Moneda con anverso fechado 1841 y reverso fechado 1856"}], "pie": "Una mula: el anverso lleva la fecha 1841 y el reverso la fecha 1856, cuños de épocas distintas en una sola pieza."}),
             ("p", "Muchas mulas son errores accidentales y verdaderos. Otras se hicieron a propósito: por necesidad de producir monedas, o para fabricar una rareza destinada a coleccionistas, a veces de forma fraudulenta. Aun así hay mercado para ellas, igual que para las monedas bien acuñadas."),
+            ("fig", {"rect": True, "imgs": [{"src": "img/fab/mula_1857_1853.webp", "alt": "Anverso «Al natalicio del Jefe Supremo» 1857 con reverso «24 de diciembre de 1853»"}], "pie": "Anverso de 1857 dedicado al natalicio del Jefe Supremo, unido a un reverso fechado el 24 de diciembre de 1853."}),
+            ("fig", {"rect": True, "imgs": [{"src": "img/fab/mula_1843_1853.webp", "alt": "Anverso «A la Constitución de 1843» con reverso «Erijida por el J. Manuel Y. Belzu 1853»"}], "pie": "Anverso «A la Constitución de 1843» con un reverso de Belzu de 1853: diez años separan los dos cuños."}),
             ("h", "Qué denominación se le da"),
             ("p", "La denominación de una mula la define el cospel, no los cuños. Si una pieza se acuñó en un cospel de 2 Bs, con el escudo en el anverso y el reverso de 1 Bs, se describe como mula de 2 Bs. Si ese mismo diseño cayó sobre un cospel de 50 centavos, se la describe como moneda de 50 centavos."),
             ("h", "Falsificaciones"),
