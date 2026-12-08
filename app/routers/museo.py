@@ -67,6 +67,8 @@ def _medalla(nombre: str) -> list[str]:
         return "img/home/soles1827_4_r.webp"  # la cara de la fecha, como en los 8 soles
     if up.startswith("2 SOLES 1827"):
         return "img/home/soles1827_2_r.webp"  # la cara de la fecha por defecto
+    if up.startswith("1 SOL 1827"):
+        return "img/home/soles1827_1_r.webp"  # la cara de la fecha por defecto
     m = re.match(r"\s*(\d+(?:/\d+)?)\s+([A-ZÁÉÍÓÚ]+)", nombre.upper())
     den = f"{m.group(1)} {m.group(2)[:3] if m.group(2).startswith('CENT') else m.group(2)[0]}" if m else nombre.split()[0][:6]
     a = _anios(nombre)
@@ -79,6 +81,7 @@ _REVERSOS = {
     "img/home/soles1827_8_a.webp": "img/home/soles1827_8_b.webp",
     "img/home/soles1827_4_r.webp": "img/home/soles1827_4_a.webp",
     "img/home/soles1827_2_r.webp": "img/home/soles1827_2_a.webp",
+    "img/home/soles1827_1_r.webp": "img/home/soles1827_1_a.webp",
 }
 
 
