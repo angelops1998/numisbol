@@ -1,45 +1,44 @@
 {% extends "base.html" %}
-{% from "moneda/_card.html" import coin_card %}
+{% from "moneda/_card.html" import cl_card %}
 {% block title %}Las más gustadas — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}">{% endblock %}
+{% block body_class %}page-cl{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}">
+<link rel="stylesheet" href="{{ static_v('css/coleccion-lista.css') }}">
+<link rel="stylesheet" href="{{ static_v('css/monedas.css') }}">{% endblock %}
 
 {% block content %}
 <div style="display:none">{{ csrf_input(request) }}</div>
-<div class="page-wrapper">
+<div class="page-wrapper cl mp mp-likes" id="cl">
+<script>(function(){var r=document.getElementById('cl');if(document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('anim');setTimeout(function(){r.classList.add('settled')},2200);})();</script>
 
-    <!-- Encabezado -->
-    <div class="page-header">
+    <header class="cl-head">
         <div class="container">
-            <div class="page-header-inner">
-                <div>
-                    <p class="page-breadcrumb"><a href="/">NumisBol</a> / <a href="/monedas">Monedas públicas</a> / Las más gustadas</p>
-                    <h1 class="page-title page-title-likes">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>
-                        Las más gustadas
-                    </h1>
-                    <p class="page-subtitle">
-                        {% if total %}
-                        Las {{ total }} pieza{{ 's' if total != 1 else '' }} que más le gustaron a la comunidad, de la más votada a la menos
-                        {% else %}
-                        El ranking de las piezas que más le gustan a la comunidad
-                        {% endif %}
+            <div class="cl-head-row">
+                <div class="cl-head-text">
+                    <span class="cl-eyebrow rise" style="--i:0">Ranking de la comunidad</span>
+                    <h1 class="cl-title rise" style="--i:1">Las más gustadas</h1>
+                    <p class="cl-sub rise" style="--i:2">
+                        {% if total %}{{ total }} pieza{{ 's' if total != 1 else '' }} con me gusta, de la más votada a la menos
+                        {% else %}El ranking de las piezas que más le gustan a la comunidad{% endif %}
                     </p>
                 </div>
-                <div style="display:flex;gap:.75rem;flex-wrap:wrap">
-                    <a href="/monedas" class="btn btn-outline">Ver todas las públicas</a>
+                <div class="cl-actions rise" style="--i:2">
                     {% if not user %}
-                    <a href="/auth/registro" class="btn btn-primary">Crear cuenta gratis</a>
+                    <a href="/auth/registro" class="cl-btn cl-btn-copper">Crear cuenta gratis <span class="arrow" aria-hidden="true">→</span></a>
                     {% endif %}
+                    <nav class="cl-links" aria-label="Vistas de la galería">
+                        <a href="/monedas">Todas las públicas</a>
+                    </nav>
                 </div>
             </div>
         </div>
-    </div>
+    </header>
 
     <div class="container">
         {% if coins %}
-        <div class="coins-grid">
+        <div class="cl-grid">
             {% for coin in coins %}
-            {{ coin_card(coin, likes, mis_likes, user, rank=(pagina - 1) * per_page + loop.index) }}
+            {{ cl_card(coin, likes, mis_likes, user, rank=(pagina - 1) * per_page + loop.index, i=loop.index0) }}
             {% endfor %}
         </div>
 
@@ -71,10 +70,10 @@
 
         {% else %}
         <div class="empty-state">
-            <div class="empty-icon">🤍</div>
+            <span class="cl-blank cl-blank-lg" aria-hidden="true"></span>
             <h3>Todavía ninguna pieza tiene me gusta</h3>
             <p>Recorré las monedas públicas y tocá el corazón en las que más te gusten:<br>las más votadas van a aparecer acá.</p>
-            <a href="/monedas" class="btn btn-primary btn-lg">Ver monedas públicas</a>
+            <a href="/monedas" class="cl-btn cl-btn-copper">Ver monedas públicas <span class="arrow" aria-hidden="true">→</span></a>
         </div>
         {% endif %}
     </div>

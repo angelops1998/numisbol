@@ -1,0 +1,36 @@
+/* ============================================================
+   NumisBol — Monedas públicas y «Las más gustadas»
+   Se suma a coleccion-lista.css (estilo "Casa de Moneda").
+   ============================================================ */
+
+/* Filtros: 8 campos en escritorio → 4 columnas × 2 filas */
+@media (min-width: 901px) {
+  .mp .filters-body { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mp .filters-form { grid-template-columns: minmax(0, 1fr) 160px; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .mp .filters-body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Dueño + me gusta en el pie de la tarjeta */
+.cl-owner { justify-content: flex-start; flex-wrap: nowrap; gap: .45rem; margin-top: auto; padding-top: .7rem; border-top: 1px solid var(--line); min-width: 0; }
+.cl-body .cl-owner { margin-top: auto; }
+.cl-owner-avatar { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.cl-owner-avatar-ph { background: radial-gradient(circle at 35% 30%, #f4f6f9, #b9c0ca 45%, #8a929e 75%); opacity: .5; }
+.cl-owner-name { font: 400 12px/1.2 var(--f-data); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cl-owner-check { color: var(--gold); font-size: 11px; flex-shrink: 0; }
+.cl .coin-like { color: #f4889b; border-color: transparent; font-family: var(--f-data); }
+.cl .coin-like--card { margin: -.3rem -.4rem -.3rem auto; }
+
+/* Puesto en el ranking */
+.cl-rank {
+  position: absolute; top: 10px; left: 10px; z-index: 2; min-width: 2.2rem; padding: 5px 9px;
+  border-radius: 999px; text-align: center; font: 600 12px/1 var(--f-data);
+  background: rgba(20,22,27,.78); color: var(--ink); border: 1px solid var(--line);
+}
+.cl-rank--1 { background: var(--gold); border-color: var(--gold); color: #2a1a0e; }
+.cl-rank--2 { background: #cfd4dc; border-color: #cfd4dc; color: #1d2026; }
+.cl-rank--3 { background: var(--copper); border-color: var(--copper); color: #2a1a0e; }
+
+/* «Las más gustadas»: sin panel de filtros */
+.mp-likes .cl-grid { margin-bottom: 2rem; }

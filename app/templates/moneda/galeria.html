@@ -1,39 +1,46 @@
 {% extends "base.html" %}
-{% from "moneda/_card.html" import coin_card %}
+{% from "moneda/_card.html" import cl_card %}
 {% block title %}Monedas públicas — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}">{% endblock %}
+{% block body_class %}page-cl{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}">
+<link rel="stylesheet" href="{{ static_v('css/coleccion-lista.css') }}">
+<link rel="stylesheet" href="{{ static_v('css/monedas.css') }}">{% endblock %}
 
 {% block content %}
 <div style="display:none">{{ csrf_input(request) }}</div>
-<div class="page-wrapper">
+<div class="page-wrapper cl mp" id="cl">
+<script>(function(){var r=document.getElementById('cl');if(document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('anim');setTimeout(function(){r.classList.add('settled')},2200);})();</script>
 
     <!-- Encabezado -->
-    <div class="page-header">
+    <header class="cl-head">
         <div class="container">
-            <div class="page-header-inner">
-                <div>
-                    <p class="page-breadcrumb"><a href="/">NumisBol</a> / Monedas públicas</p>
-                    <h1 class="page-title">Monedas públicas</h1>
-                    <p class="page-subtitle">
-                        {{ total_publicas }} pieza{{ 's' if total_publicas != 1 else '' }} que los coleccionistas
-                        eligieron compartir con la comunidad
-                        {% if total_filtrado != total_publicas %} &nbsp;·&nbsp; {{ total_filtrado }} resultado{{ 's' if total_filtrado != 1 else '' }}{% endif %}
+            <div class="cl-head-row">
+                <div class="cl-head-text">
+                    <span class="cl-eyebrow rise" style="--i:0">La comunidad</span>
+                    <h1 class="cl-title rise" style="--i:1">Monedas públicas</h1>
+                    <p class="cl-sub rise" style="--i:2">
+                        {% if total_filtrado != total_publicas %}{{ total_filtrado }} resultado{{ 's' if total_filtrado != 1 else '' }} con los filtros actuales
+                        {% else %}Piezas que los coleccionistas eligieron compartir{% endif %}
                     </p>
                 </div>
-                <div style="display:flex;gap:.75rem;flex-wrap:wrap">
-                    <a href="/monedas/mas-gustadas" class="btn btn-outline btn-likes">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>
-                        Las más gustadas
-                    </a>
+                <div class="cl-actions rise" style="--i:2">
                     {% if user %}
-                    <a href="/coleccion" class="btn btn-outline">Mi colección</a>
+                    <a href="/coleccion" class="cl-btn cl-btn-copper">Mi colección <span class="arrow" aria-hidden="true">→</span></a>
                     {% else %}
-                    <a href="/auth/registro" class="btn btn-primary">Crear cuenta gratis</a>
+                    <a href="/auth/registro" class="cl-btn cl-btn-copper">Crear cuenta gratis <span class="arrow" aria-hidden="true">→</span></a>
                     {% endif %}
+                    <nav class="cl-links" aria-label="Vistas de la galería">
+                        <a href="/monedas/mas-gustadas">Las más gustadas</a>
+                    </nav>
                 </div>
             </div>
+            <dl class="cl-stats rise" style="--i:3">
+                <div><dt>Piezas</dt><dd>{{ total_publicas }}</dd></div>
+                <div><dt>Miembros</dt><dd>{{ coleccionistas|length }}</dd></div>
+                <div><dt>Países</dt><dd>{{ countries|length }}</dd></div>
+            </dl>
         </div>
-    </div>
+    </header>
 
     <div class="container">
         <!-- Botón toggle filtros (solo mobile) -->
@@ -50,7 +57,7 @@
 
             <!-- Panel de filtros -->
             <aside class="filters-panel" id="filtersPanel">
-                <form method="get" action="/monedas" id="filterForm">
+                <form method="get" action="/monedas" id="filterForm" class="filters-form">
                     <div class="filters-header">
                         <span class="filters-title">Filtros</span>
                         <div style="display:flex;align-items:center;gap:.75rem;">
@@ -59,7 +66,8 @@
                         </div>
                     </div>
 
-                    <div class="filter-group">
+                    <div class="filters-body">
+                    <div class="filter-group fg-search">
                         <label class="filter-label">Buscar</label>
                         <input type="search" name="q" value="{{ filters.q }}"
                             placeholder="Nombre, ceca, país, material..."
@@ -226,16 +234,19 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-full">Aplicar filtros</button>
+                    </div>
+                    <div class="filters-footer">
+                        <button type="submit" class="cl-btn cl-btn-copper cl-btn-full">Aplicar</button>
+                    </div>
                 </form>
             </aside>
 
             <!-- Grilla -->
             <main class="coins-area">
                 {% if coins %}
-                <div class="coins-grid">
+                <div class="cl-grid">
                     {% for coin in coins %}
-                    {{ coin_card(coin, likes, mis_likes, user, rank=(((pagina - 1) * per_page + loop.index) if filters.orden == 'likes' and likes.get(coin.id, 0) else None)) }}
+                    {{ cl_card(coin, likes, mis_likes, user, rank=(((pagina - 1) * per_page + loop.index) if filters.orden == 'likes' and likes.get(coin.id, 0) else None), i=loop.index0) }}
                     {% endfor %}
                 </div>
 
@@ -270,18 +281,18 @@
 
                 {% else %}
                 <div class="empty-state">
-                    <div class="empty-icon">🔍</div>
+                    <span class="cl-blank cl-blank-lg" aria-hidden="true"></span>
                     {% if total_publicas %}
                         <h3>Sin resultados</h3>
                         <p>No se encontraron piezas públicas con esos filtros.<br>Intentá con otros criterios.</p>
-                        <a href="/monedas" class="btn btn-outline">Limpiar filtros</a>
+                        <a href="/monedas" class="cl-btn cl-btn-ghost">Limpiar filtros</a>
                     {% else %}
                         <h3>Todavía no hay monedas públicas</h3>
                         <p>Cuando un coleccionista marque una pieza como pública,<br>va a aparecer acá para toda la comunidad.</p>
                         {% if user %}
-                        <a href="/coleccion" class="btn btn-primary btn-lg">Compartir una de mis monedas</a>
+                        <a href="/coleccion" class="cl-btn cl-btn-copper">Compartir una de mis monedas <span class="arrow" aria-hidden="true">→</span></a>
                         {% else %}
-                        <a href="/auth/registro" class="btn btn-primary btn-lg">Crear cuenta gratis</a>
+                        <a href="/auth/registro" class="cl-btn cl-btn-copper">Crear cuenta gratis <span class="arrow" aria-hidden="true">→</span></a>
                         {% endif %}
                     {% endif %}
                 </div>

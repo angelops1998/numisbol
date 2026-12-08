@@ -24,13 +24,6 @@
         {% if coin.material %}
         <div class="coin-item-material">{{ coin.material }}</div>
         {% endif %}
-        {% if coin.condition %}
-        {% set cond_parts = coin.condition.split(' – ') %}
-        {% set cond_num = cond_parts[0] | int(default=0) %}
-        <span class="coin-condition-badge {% if cond_num >= 60 %}cond-mint{% elif cond_num >= 40 %}cond-au{% elif cond_num >= 20 %}cond-vf{% else %}cond-circ{% endif %}">
-            {{ cond_parts[0] }} – {{ cond_parts[1].split(' → ')[0] if cond_parts|length > 1 else '' }}
-        </span>
-        {% endif %}
         {% endif %}
         {% if completo and coin.owner %}
         <div class="coin-item-owner">
@@ -48,6 +41,40 @@
             {{ like_btn(coin.id, n, coin.id in mis_likes, 'coin-like--card', activo) }}
         </div>
         {% endif %}
+    </div>
+</a>
+{% endmacro %}
+
+{# Tarjeta con el estilo "Casa de Moneda" (va dentro de .cl, usa coleccion-lista.css). #}
+{% macro cl_card(coin, likes, mis_likes, user, rank=None, i=0) %}
+{% set n = likes.get(coin.id, 0) %}
+{% set activo = not user or coin.user_id != user.id %}
+<a href="/moneda/{{ coin.id }}" class="cl-card" style="--i:{{ i }}">
+    <div class="cl-well">
+        {% if coin.image_url %}
+            <img src="{{ coin.image_url }}" alt="{{ coin.name }}" loading="lazy">
+        {% else %}
+            <span class="cl-blank" aria-hidden="true"></span>
+        {% endif %}
+        {% if rank %}<span class="cl-rank{% if rank <= 3 %} cl-rank--{{ rank }}{% endif %}">#{{ rank }}</span>{% endif %}
+    </div>
+    <div class="cl-body">
+        <div class="cl-name">{{ coin.name }}</div>
+        <div class="cl-meta">
+            {% if coin.year %}{{ coin.year }}{% endif %}{% if coin.year and coin.country %} · {% endif %}{% if coin.country %}{{ coin.country }}{% endif %}{% if coin.material %} · {{ coin.material }}{% endif %}
+        </div>
+        <div class="cl-foot cl-owner">
+            {% if coin.owner %}
+            {% if coin.owner.avatar_url %}
+            <img src="{{ coin.owner.avatar_url }}" alt="" class="cl-owner-avatar" width="20" height="20" loading="lazy">
+            {% else %}
+            <span class="cl-owner-avatar cl-owner-avatar-ph" aria-hidden="true"></span>
+            {% endif %}
+            <span class="cl-owner-name">{{ coin.owner.username }}</span>
+            {% if coin.owner.is_verified %}<span class="cl-owner-check" title="Coleccionista verificado">✔</span>{% endif %}
+            {% endif %}
+            {{ like_btn(coin.id, n, coin.id in mis_likes, 'coin-like--card', activo) }}
+        </div>
     </div>
 </a>
 {% endmacro %}
