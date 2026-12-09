@@ -138,15 +138,18 @@ def _detalle(nota: str | None) -> str:
         if parte:
             if len(parte) > 40:
                 return ""
-            return parte.capitalize() if parte.isupper() else parte
+            if parte.isupper():  # en mayúsculas: se baja todo menos lo citado entre comillas
+                parte = re.sub(r'"[^"]*"|[^"]+', lambda m: m.group() if m.group().startswith('"') else m.group().lower(), parte)
+                parte = parte[0].upper() + parte[1:]
+            return parte
     return ""
 
 
-def _extremadamente_raras(series, fichas) -> list[dict]:
-    """Series con variantes ER, en el orden del catálogo."""
+def _mas_raras(series, fichas, codigo: str) -> list[dict]:
+    """Series con variantes de la rareza dada, en el orden del catálogo."""
     out = []
     for s, f in zip(series, fichas):
-        vs = [v for v in s.variantes if rareza(v.nota) == "ER"]
+        vs = [v for v in s.variantes if rareza(v.nota) == codigo]
         if vs:
             out.append({"ficha": f, "variantes": [{
                 "anio": v.anio or "", "det": _detalle(v.nota),
@@ -163,7 +166,12 @@ def _ctx(request, db, **kw):
 async def museo_index(request: Request, db: Session = Depends(get_db)):
     salas, series, fichas = _salas(db)
     return templates.TemplateResponse(request, "museo/index.html", _ctx(
-        request, db, salas=salas, er=_extremadamente_raras(series, fichas), piezas=C.PIEZAS, lecciones=C.LECCIONES, modulos=C.MODULOS,
+        request, db, salas=salas, joyas=[g for g in (
+            {"id": "extremadamente-raras", "titulo": "Extremadamente raras", "series": _mas_raras(series, fichas, "ER"),
+             "texto": "se conoce apenas un puñado de ejemplares"},
+            {"id": "rarisimas", "titulo": "Rarísimas", "series": _mas_raras(series, fichas, "RR"),
+             "texto": "aparecen muy de vez en cuando en subastas"},
+        ) if g["series"]], piezas=C.PIEZAS, lecciones=C.LECCIONES, modulos=C.MODULOS,
         glosario=C.GLOSARIO, total_series=len(series),
         total_variantes=sum(len(s.variantes) for s in series),
     ))

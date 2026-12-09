@@ -142,20 +142,26 @@
   </div>
 </section>
 
-{# ── Las extremadamente raras ─────────────────────────── #}
-{% if er %}
-<section class="mu-sec" id="extremadamente-raras">
+{# ── Las piezas más raras del catálogo ───────────────── #}
+{% if joyas %}
+<section class="mu-sec" id="mas-raras">
   <div class="wrap">
     <header class="mu-head reveal">
       <span class="kicker">Las joyas del catálogo</span>
-      <h2>Las extremadamente raras</h2>
-      <p>{{ er|sum(attribute='variantes', start=[])|length }} variantes en {{ er|length }} series de las que se conoce apenas un puñado de ejemplares.</p>
+      <h2>Las más raras</h2>
+      <p>Las variantes más difíciles de conseguir de todo el catálogo boliviano.</p>
     </header>
+    {% for g in joyas %}
+    <div class="er-grupo reveal" id="{{ g.id }}">
+      <h3>{{ g.titulo }}</h3>
+      <p>{{ g.series|sum(attribute='variantes', start=[])|length }} variantes en {{ g.series|length }} series: {{ g.texto }}.</p>
+    </div>
     <ol class="er-list">
-      {% for x in er %}{% set f = x.ficha %}
+      {% set gi = loop.index0 %}
+      {% for x in g.series %}{% set f = x.ficha %}
       <li class="reveal">
         <a href="/museo/serie/{{ f.id }}" class="er-row">
-          <span class="er-coin" aria-hidden="true">{{ medalla(f.medalla, 'er' ~ loop.index0) }}</span>
+          <span class="er-coin" aria-hidden="true">{{ medalla(f.medalla, 'er' ~ gi ~ '-' ~ loop.index0) }}</span>
           <div class="er-body">
             <span class="er-sala">{{ f.sala.titulo if f.sala else '' }}</span>
             <h3>{{ f.nombre }}</h3>
@@ -170,6 +176,7 @@
       </li>
       {% endfor %}
     </ol>
+    {% endfor %}
   </div>
 </section>
 {% endif %}

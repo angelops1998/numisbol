@@ -589,7 +589,12 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
   .mu .a-pe-cb, .mu .a-pe-lb, .mu .a-pe-rb, .mu .a-pe-d2, .mu .a-ml-anv, .mu .a-ml-flash, .mu .a-im-tb { display: none; }
 }
 
-/* Las extremadamente raras */
+/* Las más raras */
+.mu .er-grupo { display: grid; gap: 6px; padding-bottom: 18px; scroll-margin-top: 90px; }
+.mu .er-grupo + .er-list, .mu .er-list + .er-grupo { margin-top: 0; }
+.mu .er-list + .er-grupo { padding-top: 56px; }
+.mu .er-grupo h3 { font-size: 30px; color: var(--gold); }
+.mu .er-grupo p { color: var(--muted); font-size: 15px; }
 .mu .er-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .mu .er-list > li { border-bottom: 1px solid var(--line); }
 .mu .er-row { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start; padding: 22px 0; }
