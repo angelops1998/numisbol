@@ -174,13 +174,22 @@ def _ctx(request, db, **kw):
 @router.get("", response_class=HTMLResponse)
 async def museo_index(request: Request, db: Session = Depends(get_db)):
     salas, series, fichas = _salas(db)
+    grupos = lambda *gs: [g for g in gs if g["series"]]
+    secciones = [s for s in (
+        {"id": "piezas-unicas", "kicker": "Ejemplares únicos", "titulo": "Piezas únicas",
+         "bajada": "Monedas de las que se conoce un solo ejemplar en el mundo.",
+         "grupos": grupos({"id": "unicas", "titulo": "Una conocida", "series": _mas_raras(series, fichas, "U"),
+                           "texto": "se conoce un solo ejemplar"})},
+        {"id": "mas-raras", "kicker": "Las joyas del catálogo", "titulo": "Las más raras",
+         "bajada": "Las variantes más difíciles de conseguir de todo el catálogo boliviano.",
+         "grupos": grupos(
+             {"id": "extremadamente-raras", "titulo": "Extremadamente raras", "series": _mas_raras(series, fichas, "ER"),
+              "texto": "se conoce apenas un puñado de ejemplares"},
+             {"id": "rarisimas", "titulo": "Rarísimas", "series": _mas_raras(series, fichas, "RR"),
+              "texto": "aparecen muy de vez en cuando en subastas"})},
+    ) if s["grupos"]]
     return templates.TemplateResponse(request, "museo/index.html", _ctx(
-        request, db, salas=salas, joyas=[g for g in (
-            {"id": "extremadamente-raras", "titulo": "Extremadamente raras", "series": _mas_raras(series, fichas, "ER"),
-             "texto": "se conoce apenas un puñado de ejemplares"},
-            {"id": "rarisimas", "titulo": "Rarísimas", "series": _mas_raras(series, fichas, "RR"),
-             "texto": "aparecen muy de vez en cuando en subastas"},
-        ) if g["series"]], piezas=C.PIEZAS, lecciones=C.LECCIONES, modulos=C.MODULOS,
+        request, db, salas=salas, secciones=secciones, piezas=C.PIEZAS, lecciones=C.LECCIONES, modulos=C.MODULOS,
         glosario=C.GLOSARIO, total_series=len(series),
         total_variantes=sum(len(s.variantes) for s in series),
     ))
