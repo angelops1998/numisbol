@@ -146,9 +146,9 @@ def _extremadamente_raras(series, fichas) -> list[dict]:
         vs = [v for v in s.variantes if rareza(v.nota) == "ER"]
         if vs:
             out.append({"ficha": f, "variantes": [{
-                "label": " · ".join(p for p in (str(v.anio or ""), (v.ensayador or "").split(" — ")[0].strip(),
-                                                v.ceca or "") if p),
-                "det": _detalle(v.nota)} for v in vs]})
+                "anio": v.anio or "", "det": _detalle(v.nota),
+                "lugar": " · ".join(p for p in ((v.ensayador or "").split(" — ")[0].strip(), v.ceca or "") if p),
+            } for v in vs]})
     return out
 
 

@@ -161,7 +161,7 @@
             <h3>{{ f.nombre }}</h3>
             <ul class="er-vars">
               {% for v in x.variantes %}
-              <li><span class="rar rar-er"><i></i>{{ v.label }}</span>{% if v.det %}<em>{{ v.det }}</em>{% endif %}</li>
+              <li><b>{{ v.anio }}</b>{% if v.det %}<span class="er-det">{{ v.det }}</span>{% endif %}{% if v.lugar %}<small>{{ v.lugar }}</small>{% endif %}</li>
               {% endfor %}
             </ul>
           </div>
