@@ -588,3 +588,24 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
   .mu .anim-fig [class^="a-"] { animation: none !important; }
   .mu .a-pe-cb, .mu .a-pe-lb, .mu .a-pe-rb, .mu .a-pe-d2, .mu .a-ml-anv, .mu .a-ml-flash, .mu .a-im-tb { display: none; }
 }
+
+/* Las extremadamente raras */
+.mu .er-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.mu .er-list > li { border-bottom: 1px solid var(--line); }
+.mu .er-row { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start; padding: 22px 0; }
+.mu .er-coin .medal { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+.mu .er-body { display: grid; gap: 8px; min-width: 0; }
+.mu .er-sala { font: 500 11px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.mu .er-body h3 { font-size: 24px; line-height: 1.15; transition: color .3s; }
+.mu .er-vars { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.mu .er-vars li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.mu .er-vars .rar { white-space: normal; }
+.mu .er-vars em { font-style: normal; font-size: 14px; color: var(--muted); }
+@media (min-width: 720px) {
+  .mu .er-row { grid-template-columns: 80px 1fr 40px; gap: 24px; align-items: center; padding: 26px 0; }
+  .mu .er-coin .medal { width: 80px; height: 80px; }
+  .mu .er-body h3 { font-size: 28px; }
+  .mu .er-row .sala-go { display: block; font-size: 26px; color: var(--faint); transition: transform .3s var(--ease), color .3s; }
+  .mu .er-row:hover h3 { color: var(--gold); }
+  .mu .er-row:hover .sala-go { transform: translateX(6px); color: var(--gold); }
+}

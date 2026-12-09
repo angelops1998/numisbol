@@ -142,6 +142,38 @@
   </div>
 </section>
 
+{# ── Las extremadamente raras ─────────────────────────── #}
+{% if er %}
+<section class="mu-sec" id="extremadamente-raras">
+  <div class="wrap">
+    <header class="mu-head reveal">
+      <span class="kicker">Las joyas del catálogo</span>
+      <h2>Las extremadamente raras</h2>
+      <p>{{ er|sum(attribute='variantes', start=[])|length }} variantes en {{ er|length }} series de las que se conoce apenas un puñado de ejemplares.</p>
+    </header>
+    <ol class="er-list">
+      {% for x in er %}{% set f = x.ficha %}
+      <li class="reveal">
+        <a href="/museo/serie/{{ f.id }}" class="er-row">
+          <span class="er-coin" aria-hidden="true">{{ medalla(f.medalla, 'er' ~ loop.index0) }}</span>
+          <div class="er-body">
+            <span class="er-sala">{{ f.sala.titulo if f.sala else '' }}</span>
+            <h3>{{ f.nombre }}</h3>
+            <ul class="er-vars">
+              {% for v in x.variantes %}
+              <li><span class="rar rar-er"><i></i>{{ v.label }}</span>{% if v.det %}<em>{{ v.det }}</em>{% endif %}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <span class="sala-go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
 {# ── Glosario ─────────────────────────────────────────── #}
 <section class="mu-sec" id="glosario">
   <div class="wrap">

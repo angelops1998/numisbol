@@ -125,15 +125,39 @@ def _salas(db: Session):
     return salas, series, fichas
 
 
+def _detalle(nota: str | None) -> str:
+    """Rasgo corto de la variante (denominación, mula, tipo) sacado de su nota."""
+    for parte in re.split(r"[.\r\n]+", _RAR_RE.sub("", nota or "")):
+        parte = parte.strip(" ,;?")
+        if parte:
+            if len(parte) > 40:
+                return ""
+            return parte.capitalize() if parte.isupper() else parte
+    return ""
+
+
+def _extremadamente_raras(series, fichas) -> list[dict]:
+    """Series con variantes ER, en el orden del catálogo."""
+    out = []
+    for s, f in zip(series, fichas):
+        vs = [v for v in s.variantes if rareza(v.nota) == "ER"]
+        if vs:
+            out.append({"ficha": f, "variantes": [{
+                "label": " · ".join(p for p in (str(v.anio or ""), (v.ensayador or "").split(" — ")[0].strip(),
+                                                v.ceca or "") if p),
+                "det": _detalle(v.nota)} for v in vs]})
+    return out
+
+
 def _ctx(request, db, **kw):
     return {"user": get_current_user_optional(request, db), "rarezas": C.RAREZAS, **kw}
 
 
 @router.get("", response_class=HTMLResponse)
 async def museo_index(request: Request, db: Session = Depends(get_db)):
-    salas, series, _ = _salas(db)
+    salas, series, fichas = _salas(db)
     return templates.TemplateResponse(request, "museo/index.html", _ctx(
-        request, db, salas=salas, piezas=C.PIEZAS, lecciones=C.LECCIONES, modulos=C.MODULOS,
+        request, db, salas=salas, er=_extremadamente_raras(series, fichas), piezas=C.PIEZAS, lecciones=C.LECCIONES, modulos=C.MODULOS,
         glosario=C.GLOSARIO, total_series=len(series),
         total_variantes=sum(len(s.variantes) for s in series),
     ))
