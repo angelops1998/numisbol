@@ -275,3 +275,36 @@
   }
   setTimeout(function () { tick(); setInterval(tick, 3000); }, 300);
 })();
+
+/* "Volver al museo" en la ficha de una serie: vuelve atrás en el historial hasta
+   la página del museo desde donde se entró (aunque se haya pasado por varias
+   series con Anterior/Siguiente), para quedar en el mismo lugar del scroll.
+   Si se llegó desde fuera del museo, el enlace va a /museo como siempre. */
+(function () {
+  const links = document.querySelectorAll('.mu-volver, .mu-volver-fin a');
+  if (!links.length) return;
+  const KEY = 'muSerieDepth';
+  const store = (d) => { try { sessionStorage.setItem(KEY, JSON.stringify({ path: location.pathname, d })); } catch (e) {} };
+  let depth = history.state && history.state.muDepth;
+  if (depth == null) {
+    depth = 0;
+    let ref = null;
+    try { ref = new URL(document.referrer); } catch (e) {}
+    if (ref && ref.origin === location.origin && ref.pathname.startsWith('/museo')) {
+      if (ref.pathname.startsWith('/museo/serie/')) {
+        let prev = null;
+        try { prev = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+        depth = prev && prev.path === ref.pathname && prev.d ? prev.d + 1 : 0;
+      } else {
+        depth = 1;
+      }
+    }
+    try { history.replaceState(Object.assign({}, history.state, { muDepth: depth }), ''); } catch (e) {}
+  }
+  store(depth);
+  window.addEventListener('pageshow', () => store((history.state && history.state.muDepth) || 0));
+  links.forEach((a) => a.addEventListener('click', (ev) => {
+    const d = history.state && history.state.muDepth;
+    if (d > 0) { ev.preventDefault(); history.go(-d); }
+  }));
+})();
