@@ -82,7 +82,7 @@
 
     <ol class="salas">
       {% for s in salas %}
-      <li class="sala reveal">
+      <li class="sala reveal" id="sala-{{ s.key }}">
         <a href="/museo/sala/{{ s.key }}" class="sala-link">
           <span class="sala-num">{{ s.num }}</span>
           <div class="sala-body">

@@ -6,6 +6,7 @@
 <section class="mu-page-hero">
   <span class="bignum" aria-hidden="true">{{ sala.num }}</span>
   <div class="wrap">
+    <a class="mu-volver reveal" href="/museo#sala-{{ sala.key }}"><span aria-hidden="true">←</span> Volver a las salas</a>
     <nav class="crumbs reveal" aria-label="Ruta"><a href="/museo">Museo</a><span>/</span><a href="/museo#recorrido">Salas</a><span>/</span><span>Sala {{ sala.num }}</span></nav>
     <span class="kicker reveal">Sala {{ sala.num }} · {{ sala.cuando }}</span>
     <h1 class="reveal" style="--d:80ms">{{ sala.titulo }}</h1>
@@ -37,6 +38,7 @@
       {% if prev %}<a href="/museo/sala/{{ prev.key }}"><small>← Sala {{ prev.num }}</small>{{ prev.titulo }}</a>{% else %}<span></span>{% endif %}
       {% if next %}<a class="nx" href="/museo/sala/{{ next.key }}"><small>Sala {{ next.num }} →</small>{{ next.titulo }}</a>{% endif %}
     </nav>
+    <div class="mu-volver-fin reveal"><a class="mu-btn ghost" href="/museo#sala-{{ sala.key }}"><span aria-hidden="true">←</span> Volver a las salas</a></div>
   </div>
 </section>
 {% endblock %}

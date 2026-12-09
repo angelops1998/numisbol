@@ -171,7 +171,7 @@ body.page-museo { background: #16171b; }
 
 /* Salas */
 .mu .salas { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.mu .sala { border-bottom: 1px solid var(--line); }
+.mu .sala { border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
 .mu .sala-link { position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 8px 20px; padding: 32px 0; transition: background-color .3s; }
 .mu .sala-num { font: 500 italic 44px/1 var(--f-serif); color: var(--gold-2); transition: color .3s; }
 .mu .sala-when { font: 500 12px/1 var(--f-mono); letter-spacing: .12em; color: var(--faint); }

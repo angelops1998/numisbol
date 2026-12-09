@@ -276,7 +276,7 @@
   setTimeout(function () { tick(); setInterval(tick, 3000); }, 300);
 })();
 
-/* "Volver al museo" en la ficha de una serie: vuelve atrás en el historial hasta
+/* "Volver" en la ficha de una serie o en una sala: vuelve atrás en el historial hasta
    la página del museo desde donde se entró (aunque se haya pasado por varias
    series con Anterior/Siguiente), para quedar en el mismo lugar del scroll.
    Si se llegó desde fuera del museo, el enlace va a /museo como siempre. */
@@ -291,7 +291,8 @@
     let ref = null;
     try { ref = new URL(document.referrer); } catch (e) {}
     if (ref && ref.origin === location.origin && ref.pathname.startsWith('/museo')) {
-      if (ref.pathname.startsWith('/museo/serie/')) {
+      const kind = (p) => p.split('/').slice(0, 3).join('/');   // /museo/serie o /museo/sala
+      if (kind(ref.pathname) === kind(location.pathname) && /^\/museo\/(serie|sala)$/.test(kind(ref.pathname))) {
         let prev = null;
         try { prev = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
         depth = prev && prev.path === ref.pathname && prev.d ? prev.d + 1 : 0;
@@ -308,3 +309,4 @@
     if (d > 0) { ev.preventDefault(); history.go(-d); }
   }));
 })();
+
