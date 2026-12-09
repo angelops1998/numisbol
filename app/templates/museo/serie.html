@@ -53,6 +53,7 @@
         {% if cols.ensayador %}<span role="columnheader">Ensayador</span>{% endif %}
         {% if cols.ceca %}<span role="columnheader">Ceca</span>{% endif %}
         {% if cols.mintage %}<span role="columnheader">Tirada</span>{% endif %}
+        <span role="columnheader">Rareza</span>
         <span role="columnheader">Nota</span>
       </div>
       {% for x in variantes %}{% set v = x.v %}
@@ -61,7 +62,8 @@
         {% if cols.ensayador %}<span role="cell" data-l="Ensayador">{{ v.ensayador or '—' }}</span>{% endif %}
         {% if cols.ceca %}<span role="cell" data-l="Ceca">{{ v.ceca or '—' }}</span>{% endif %}
         {% if cols.mintage %}<span role="cell" data-l="Tirada" class="mono">{{ v.mintage or '—' }}</span>{% endif %}
-        <span role="cell" class="c-nota">{{ rar(x.r, rarezas) }}{% if x.nota %}<span class="nota">{{ x.nota }}</span>{% endif %}</span>
+        <span role="cell" class="c-rar">{{ rar(x.r, rarezas) }}</span>
+        <span role="cell" class="c-nota">{% if x.nota %}{{ x.nota }}{% endif %}</span>
       </div>
       {% endfor %}
     </div>

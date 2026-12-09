@@ -288,8 +288,9 @@ body.page-museo { background: #16171b; }
 .mu .vtabla { border-top: 1px solid var(--line); }
 .mu .vrow { display: grid; gap: 4px 16px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 .mu .vrow .c-anio { font: 600 24px/1 var(--f-serif); color: var(--ink); }
-.mu .vrow .c-nota { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.mu .vrow .nota { color: var(--muted); }
+.mu .vrow .c-nota { color: var(--muted); }
+.mu .vrow .c-rar:empty, .mu .vrow .c-nota:empty { display: none; }
+@media (min-width: 860px) { .mu .vrow .c-rar:empty, .mu .vrow .c-nota:empty { display: block; } }
 .mu .vhead { display: none; }
 .mu .vrow [data-l]::before { content: attr(data-l) " · "; font: 500 11px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
 @media (min-width: 860px) {
