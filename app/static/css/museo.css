@@ -617,3 +617,10 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
   .mu .er-vars { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .mu .er-row:hover .sala-go { transform: translateX(6px); color: var(--gold); }
 }
+
+/* Volver al museo (ficha de serie) */
+.mu .mu-volver { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding-inline: 16px; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 999px; font: 500 14px/1 var(--f-body); color: var(--muted); transition: border-color .2s, color .2s; }
+.mu .mu-volver:hover { border-color: var(--gold-2); color: var(--gold); }
+.mu .mu-volver span { transition: transform .3s var(--ease); }
+.mu .mu-volver:hover span { transform: translateX(-4px); }
+.mu .mu-volver-fin { display: flex; justify-content: center; margin-top: 40px; }

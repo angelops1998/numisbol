@@ -5,6 +5,7 @@
 {% block museo %}
 {% set sala = ficha.sala %}
 <section class="mu-serie-hero">
+  <div class="wrap"><a class="mu-volver reveal" href="/museo"><span aria-hidden="true">←</span> Volver al museo</a></div>
   <div class="wrap serie-grid">
     <div class="serie-vitrina reveal">
       <div class="spot" aria-hidden="true"></div>
@@ -75,6 +76,7 @@
       {% if prev %}<a href="/museo/serie/{{ prev.id }}"><small>← Anterior</small>{{ prev.nombre }}</a>{% else %}<span></span>{% endif %}
       {% if next %}<a class="nx" href="/museo/serie/{{ next.id }}"><small>Siguiente →</small>{{ next.nombre }}</a>{% endif %}
     </nav>
+    <div class="mu-volver-fin reveal"><a class="mu-btn ghost" href="/museo"><span aria-hidden="true">←</span> Volver al museo</a></div>
   </div>
 </section>
 {% endblock %}
