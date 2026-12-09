@@ -598,11 +598,11 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .er-sala { font: 500 11px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 .mu .er-body h3 { font-size: 24px; line-height: 1.15; transition: color .3s; }
 .mu .er-vars { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
-.mu .er-vars li { display: grid; gap: 3px; align-content: start; padding: 10px 12px 11px; border: 1px solid var(--line); border-left: 2px solid var(--r-er); border-radius: 4px; background: color-mix(in srgb, var(--r-er) 5%, var(--bg-2)); min-width: 0; }
-.mu .er-vars b { font: 600 22px/1 var(--f-serif); color: var(--r-er); }
+.mu .er-vars li { display: grid; gap: 3px; align-content: start; padding: 10px 12px 11px; border: 1px solid var(--line); border-left: 2px solid var(--gold-2); border-radius: 4px; background: var(--bg-2); min-width: 0; }
+.mu .er-vars b { font: 600 22px/1 var(--f-serif); color: var(--gold); }
 .mu .er-det { font-size: 14px; line-height: 1.3; color: var(--ink); }
 .mu .er-vars small { font: 500 11px/1.3 var(--f-mono); letter-spacing: .06em; color: var(--faint); }
-.mu .er-row:hover .er-vars li { border-color: color-mix(in srgb, var(--r-er) 35%, var(--line)); border-left-color: var(--r-er); }
+.mu .er-row:hover .er-vars li { border-color: color-mix(in srgb, var(--gold-2) 45%, var(--line)); border-left-color: var(--gold); }
 @media (min-width: 720px) {
   .mu .er-row { grid-template-columns: 80px 1fr 40px; gap: 24px; align-items: center; padding: 26px 0; }
   .mu .er-coin .medal { width: 80px; height: 80px; }
