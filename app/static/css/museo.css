@@ -290,6 +290,14 @@ body.page-museo { background: #16171b; }
 .mu .vrow .c-anio { font: 600 24px/1 var(--f-serif); color: var(--ink); }
 .mu .vrow .c-nota { color: var(--muted); }
 .mu .vrow .c-rar:empty, .mu .vrow .c-nota:empty { display: none; }
+@media (max-width: 859px) {
+  /* Año a la izquierda y rareza a la derecha en la misma línea; el resto debajo */
+  .mu .vrow { grid-template-columns: 1fr auto; align-items: center; }
+  .mu .vrow > * { grid-column: 1 / -1; }
+  .mu .vrow .c-anio { grid-column: 1; grid-row: 1; }
+  .mu .vrow .c-rar { grid-column: 2; grid-row: 1; justify-self: end; }
+  .mu .vrow .c-nota { margin-top: 6px; line-height: 1.6; }
+}
 @media (min-width: 860px) { .mu .vrow .c-rar:empty, .mu .vrow .c-nota:empty { display: block; } }
 .mu .vhead { display: none; }
 .mu .vrow [data-l]::before { content: attr(data-l) " · "; font: 500 11px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }

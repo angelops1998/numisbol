@@ -63,7 +63,7 @@
         {% if cols.ceca %}<span role="cell" data-l="Ceca">{{ v.ceca or '—' }}</span>{% endif %}
         {% if cols.mintage %}<span role="cell" data-l="Tirada" class="mono">{{ v.mintage or '—' }}</span>{% endif %}
         <span role="cell" class="c-rar">{{ rar(x.r, rarezas) }}</span>
-        <span role="cell" class="c-nota">{% if x.nota %}{{ x.nota }}{% endif %}</span>
+        <span role="cell" class="c-nota" data-l="Nota">{% if x.nota %}{{ x.nota }}{% endif %}</span>
       </div>
       {% endfor %}
     </div>
