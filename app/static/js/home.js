@@ -242,9 +242,9 @@
   }
 
   /* ── Cinta de leyendas ─────────────────────── */
-  const LEG = ['Libre por la Constitución', 'sol_a', 'República Boliviana', 'cuartillo_a', 'Potosí 1852', 'cincuenta', 'Un peso boliviano', 'peso1980', 'Casa de Moneda'];
-  const half = LEG.map(x => IMG(x) ? `<img src="${IMG(x)}" alt="" width="38" height="38">` : `<span>${x}</span>`).join('');
-  $('#ticker').innerHTML = half + half;
+  // Las piezas de la prensa: su foto en pequeño y su nombre.
+  const half = COINS.map(c => `<div class="tk">${IMG(c.img) ? `<img src="${IMG(c.img)}" alt="" width="38" height="38">` : ''}<span>${c.den} ${c.year}</span></div>`).join('');
+  $('#ticker').innerHTML = half.repeat(4); // 4 copias: alcanza en pantallas anchas y -50% sigue siendo un ciclo exacto
 
   /* ── Revelado al hacer scroll ─────────────────────── */
   const reveals = $$('.reveal');
