@@ -290,17 +290,21 @@ body.page-museo { background: #16171b; }
 .mu .vrow .c-anio { font: 600 24px/1 var(--f-serif); color: var(--ink); }
 .mu .vrow .c-nota { color: var(--muted); }
 .mu .vrow .c-rar:empty, .mu .vrow .c-nota:empty { display: none; }
-@media (max-width: 859px) {
-  /* Año a la izquierda y rareza a la derecha en la misma línea; el resto debajo */
-  .mu .vrow { grid-template-columns: 1fr auto; align-items: center; }
-  .mu .vrow > * { grid-column: 1 / -1; }
-  .mu .vrow .c-anio { grid-column: 1; grid-row: 1; }
-  .mu .vrow .c-rar { grid-column: 2; grid-row: 1; justify-self: end; }
-  .mu .vrow .c-nota { margin-top: 6px; line-height: 1.6; }
-}
-@media (min-width: 860px) { .mu .vrow .c-rar:empty, .mu .vrow .c-nota:empty { display: block; } }
 .mu .vhead { display: none; }
 .mu .vrow [data-l]::before { content: attr(data-l) " · "; font: 500 11px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+@media (max-width: 859px) {
+  /* Ficha por variante: año + rareza arriba, datos en etiqueta/valor, nota en panel */
+  .mu .vrow { grid-template-columns: 1fr 1fr; gap: 14px 16px; padding: 24px 0; align-items: start; }
+  .mu .vrow > * { grid-column: 1 / -1; }
+  .mu .vrow .c-anio { grid-column: 1; grid-row: 1; align-self: center; font-size: 28px; }
+  .mu .vrow .c-rar { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
+  .mu .vrow [data-l] { grid-column: auto; color: var(--ink); font-size: 14.5px; line-height: 1.45; }
+  .mu .vrow .c-ens { grid-column: 1 / -1; }
+  .mu .vrow [data-l]::before { content: attr(data-l); display: block; margin-bottom: 5px; font-size: 10px; letter-spacing: .16em; }
+  .mu .vrow .c-nota { grid-column: 1 / -1; margin-top: 2px; padding: 12px 14px 13px; border-left: 2px solid color-mix(in srgb, var(--c) 70%, transparent); border-radius: 0 6px 6px 0; background: color-mix(in srgb, var(--c) 7%, transparent); color: #d9d4ca; font-size: 14.5px; line-height: 1.6; }
+  .mu .vrow .c-nota::before { color: color-mix(in srgb, var(--c) 80%, var(--faint)); }
+}
+@media (min-width: 860px) { .mu .vrow .c-rar:empty, .mu .vrow .c-nota:empty { display: block; } }
 @media (min-width: 860px) {
   .mu .vrow { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: 90px; align-items: center; }
   .mu .vrow > :last-child { grid-column: span 2; }

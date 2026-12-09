@@ -57,9 +57,9 @@
         <span role="columnheader">Nota</span>
       </div>
       {% for x in variantes %}{% set v = x.v %}
-      <div class="vrow" role="row">
+      <div class="vrow rar-{{ (x.r or 'na')|lower }}" role="row">
         <span role="cell" class="c-anio">{{ v.anio or '—' }}</span>
-        {% if cols.ensayador %}<span role="cell" data-l="Ensayador">{{ v.ensayador or '—' }}</span>{% endif %}
+        {% if cols.ensayador %}<span role="cell" class="c-ens" data-l="Ensayador">{{ v.ensayador or '—' }}</span>{% endif %}
         {% if cols.ceca %}<span role="cell" data-l="Ceca">{{ v.ceca or '—' }}</span>{% endif %}
         {% if cols.mintage %}<span role="cell" data-l="Tirada" class="mono">{{ v.mintage or '—' }}</span>{% endif %}
         <span role="cell" class="c-rar">{{ rar(x.r, rarezas) }}</span>
