@@ -267,7 +267,12 @@ body.page-museo { background: #16171b; }
 /* Serie */
 .mu .mu-serie-hero { padding: 40px 0 72px; background: radial-gradient(900px 500px at 20% 20%, rgba(227,192,126,.08), transparent 60%); }
 .mu .serie-grid { display: grid; gap: 24px; align-items: center; }
-@media (min-width: 900px) { .mu .mu-serie-hero { padding: 72px 0 96px; } .mu .serie-grid { grid-template-columns: .85fr 1.15fr; gap: 64px; } }
+@media (min-width: 900px) { .mu .mu-serie-hero { padding: 24px 0 48px; } .mu .serie-grid { grid-template-columns: .85fr 1.15fr; gap: 64px; }
+  /* la ficha entera (título, texto y datos) cabe en una pantalla de escritorio */
+  .mu .mu-serie-hero .mu-volver { margin-bottom: 4px; }
+  .mu .serie-copy h1 { margin: 10px 0 14px; }
+  .mu .serie-desc { gap: 9px; max-width: 76ch; font-size: 15px; line-height: 1.5; }
+  .mu .serie-facts { margin-top: 18px; padding-top: 16px; } }
 .mu .serie-coin { width: min(300px, 64vw); filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); transition: transform .5s var(--ease); animation: bob 6s ease-in-out infinite; }
 .mu .sflip-btn { display: block; position: relative; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; perspective: 1200px; border-radius: 50%; --thick: 18px; }
 .mu .sflip { position: absolute; inset: 0; transform-style: preserve-3d; }
