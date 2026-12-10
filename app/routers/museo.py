@@ -69,6 +69,8 @@ def _medalla(nombre: str) -> list[str]:
         return "img/home/soles1827_2_r.webp"  # la cara de la fecha por defecto
     if up.startswith("1 SOL 1849 ORURO"):
         return "img/home/soles1849_1_r.webp"  # la cara de la fecha por defecto
+    if up == "2 SOLES 1853":
+        return "img/home/soles1853_2_r.webp"  # la cara de la fecha por defecto
     if up == "4 SOLES 1853":
         return "img/home/soles1853_4_r.webp"  # la cara de la fecha por defecto
     if up.startswith("8 SOLES 1852"):
@@ -108,6 +110,7 @@ _REVERSOS = {
     "img/home/soles1848_8_r.webp": "img/home/soles1848_8_a.webp",
     "img/home/soles1852_8_r.webp": "img/home/soles1852_8_a.webp",
     "img/home/soles1853_4_r.webp": "img/home/soles1853_4_a.webp",
+    "img/home/soles1853_2_r.webp": "img/home/soles1853_2_a.webp",
     "img/home/soles1840_8_r.webp": "img/home/soles1840_8_a.webp",
     "img/home/soles1830_half_r.webp": "img/home/soles1830_half_a.webp",
     "img/home/soles1830_1_r.webp": "img/home/soles1830_1_a.webp",
