@@ -647,3 +647,8 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .vpieza { padding: 36px 0 28px; border-bottom: 1px solid var(--line); }
 .mu .vpieza .spot { inset: 0; height: 100%; background: radial-gradient(closest-side at 50% 45%, rgba(255,240,210,.10), transparent 85%); }
 .mu .vpieza .spot::before { content: none; }
+
+.mu .vrow:has(+ .vdetalle) { border-bottom: 0; }
+.mu .vdetalle { margin: 0; padding: 20px 0 28px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.mu .vdetalle img { width: min(100%, 300px); height: auto; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.mu .vdetalle figcaption { max-width: 52ch; text-align: center; font: 400 14px/1.5 var(--f-body); color: var(--muted); }

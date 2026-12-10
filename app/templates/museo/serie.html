@@ -77,6 +77,12 @@
         <div class="pedestal" aria-hidden="true"></div>
       </div>
       {% endif %}
+      {% if x.detalle %}
+      <figure class="vdetalle reveal">
+        <img src="{{ static_v(x.detalle[0]) }}" alt="{{ x.detalle[1] }}" loading="lazy">
+        <figcaption>{{ x.detalle[1] }}</figcaption>
+      </figure>
+      {% endif %}
       {% endfor %}
     </div>
     <p class="aside reveal">¿Tienes alguna? <a href="/coleccion/agregar">Regístrala en tu colección</a> y vincúlala a esta serie.</p>

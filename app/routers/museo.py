@@ -130,6 +130,13 @@ _FOTOS_VARIANTE = {
 }
 
 
+# Detalle ampliado de una variante concreta: (imagen, texto al pie).
+_DETALLE_VARIANTE = {
+    237: ("img/home/soles1853_1_error.webp",
+          "Detalle del reverso: donde debería estar la I de BOLIVIANA, el cuño trae una L."),
+}
+
+
 def _ficha(s: Serie, epocas: dict) -> dict:
     anios = _anios(s.nombre) or [v.anio for v in s.variantes if v.anio]
     rars = [r for r in (rareza(v.nota) for v in s.variantes) if r]
@@ -240,7 +247,8 @@ async def museo_serie(serie_id: int, request: Request, db: Session = Depends(get
         raise HTTPException(404)
     s = series[idx]
     variantes = [{"v": v, "r": rareza(v.nota), "nota": sin_rareza(v.nota) if rareza(v.nota) else (v.nota or ""),
-                 "fotos": _FOTOS_VARIANTE.get(v.id)} for v in s.variantes]
+                 "fotos": _FOTOS_VARIANTE.get(v.id),
+                 "detalle": _DETALLE_VARIANTE.get(v.id)} for v in s.variantes]
     top = min((x["r"] for x in variantes if x["r"]), key=_NIVEL.get, default=None)
     dificiles = [" · ".join(p for p in (str(x["v"].anio or ""), (x["v"].ensayador or "").split(" — ")[0].strip()) if p)
                  for x in variantes if top and x["r"] == top]
