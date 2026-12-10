@@ -259,7 +259,9 @@ async def museo_serie(serie_id: int, request: Request, db: Session = Depends(get
     variantes = [{"v": v, "r": rareza(v.nota), "nota": sin_rareza(v.nota) if rareza(v.nota) else (v.nota or ""),
                  "fotos": _FOTOS_VARIANTE.get(v.id),
                  "detalle": _DETALLE_VARIANTE.get(v.id)} for v in s.variantes]
-    top = min((x["r"] for x in variantes if x["r"]), key=_NIVEL.get, default=None)
+    niveles = {x["r"] for x in variantes if x["r"]}
+    # Si todas tienen la misma rareza no hay una "más difícil": se oculta el dato.
+    top = min(niveles, key=_NIVEL.get) if len(niveles) > 1 else None
     dificiles = [" · ".join(p for p in (str(x["v"].anio or ""), (x["v"].ensayador or "").split(" — ")[0].strip()) if p)
                  for x in variantes if top and x["r"] == top]
     cols = {k: any(getattr(v, k) for v in s.variantes) for k in ("ensayador", "ceca", "mintage")}
