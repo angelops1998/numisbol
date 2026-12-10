@@ -63,8 +63,20 @@
         {% if cols.ceca %}<span role="cell" data-l="Ceca">{{ v.ceca or '—' }}</span>{% endif %}
         {% if cols.mintage %}<span role="cell" data-l="Tirada" class="mono">{{ v.mintage or '—' }}</span>{% endif %}
         <span role="cell" class="c-rar">{{ rar(x.r, rarezas) }}</span>
-        <span role="cell" class="c-nota" data-l="Nota">{% if x.nota %}{{ x.nota }}{% endif %}{% if x.fotos %}<span class="vfotos">{% for f in x.fotos %}<img src="{{ static_v(f) }}" alt="Foto de la pieza, cara {{ loop.index }}" loading="lazy">{% endfor %}</span>{% endif %}</span>
+        <span role="cell" class="c-nota" data-l="Nota">{% if x.nota %}{{ x.nota }}{% endif %}</span>
       </div>
+      {% if x.fotos %}
+      <div class="serie-vitrina vpieza reveal">
+        <div class="spot" aria-hidden="true"></div>
+        <div class="serie-coin">
+          <button class="sflip-btn" type="button" aria-label="Dar vuelta la moneda"><span class="sflip vsflip">
+            <img class="face a" src="{{ static_v(x.fotos[0]) }}" alt="{{ serie.nombre }}, {{ v.anio }}: una cara de la pieza" draggable="false">
+            <img class="face r" src="{{ static_v(x.fotos[1]) }}" alt="{{ serie.nombre }}, {{ v.anio }}: la otra cara de la pieza" draggable="false">
+          </span></button>
+        </div>
+        <div class="pedestal" aria-hidden="true"></div>
+      </div>
+      {% endif %}
       {% endfor %}
     </div>
     <p class="aside reveal">¿Tienes alguna? <a href="/coleccion/agregar">Regístrala en tu colección</a> y vincúlala a esta serie.</p>

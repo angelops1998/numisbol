@@ -103,6 +103,16 @@
     auto();
   }
 
+  // Monedas de variantes con foto propia: mismo giro, sola cada tanto mientras se ven.
+  document.querySelectorAll('.vsflip').forEach((el, k) => {
+    const turn = flipper(el);
+    let t = 0, vis = false;
+    const auto = () => { clearTimeout(t); if (motion) t = setTimeout(() => { if (vis && document.visibilityState === 'visible') turn(3000); auto(); }, 3000 + k * 700); };
+    el.parentElement.addEventListener('click', () => { turn(2400); auto(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(el); else vis = true;
+    auto();
+  });
+
   // Carrusel de piezas destacadas: miniaturas, flechas, teclado y deslizar.
   const car = document.getElementById('pzCar');
   if (car) {
