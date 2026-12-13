@@ -14,6 +14,17 @@
     mu.classList.add('no-js');
   }
 
+  // Listas de piezas raras: se muestran las primeras y se expanden con un botón
+  mu.querySelectorAll('.er-toggle button').forEach((b) => {
+    const list = document.getElementById(b.getAttribute('aria-controls'));
+    b.addEventListener('click', () => {
+      const abrir = list.classList.toggle('cerrada') === false;
+      b.setAttribute('aria-expanded', abrir);
+      b.textContent = abrir ? b.dataset.menos : b.dataset.mas;
+      if (!abrir) list.previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
   // Moneda de una serie con las dos caras: se levanta y se da vuelta en 3D,
   // sola cada tanto o al hacer click (mismo giro que la prensa del inicio).
   const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -156,10 +156,11 @@
       <h3>{{ g.titulo }}</h3>
       <p>{{ g.series|sum(attribute='variantes', start=[])|length }} variantes en {{ g.series|length }} series: {{ g.texto }}.</p>
     </div>
-    <ol class="er-list">
+    {% set resto = g.series|length - 4 %}
+    <ol class="er-list{% if resto > 0 %} cerrada{% endif %}" id="lista-{{ g.id }}">
       {% set gi = loop.index0 %}
       {% for x in g.series %}{% set f = x.ficha %}
-      <li class="reveal">
+      <li class="reveal{% if loop.index > 4 %} er-mas{% endif %}">
         <a href="/museo/serie/{{ f.id }}" class="er-row">
           <span class="er-coin" aria-hidden="true">{{ medalla(f.medalla, 'er' ~ si ~ gi ~ '-' ~ loop.index0) }}</span>
           <div class="er-body">
@@ -176,6 +177,10 @@
       </li>
       {% endfor %}
     </ol>
+    {% if resto > 0 %}
+    <div class="er-toggle"><button type="button" class="mu-btn ghost" aria-controls="lista-{{ g.id }}" aria-expanded="false"
+      data-mas="Ver las {{ resto }} series restantes" data-menos="Ver menos">Ver las {{ resto }} series restantes</button></div>
+    {% endif %}
     {% endfor %}
   </div>
 </section>

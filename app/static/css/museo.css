@@ -713,3 +713,6 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu-zoom.full { align-items: flex-start; justify-content: flex-start; }
 .mu-zoom.full img { max-width: none; max-height: none; cursor: zoom-out; margin: auto; }
 .mu-zoom-x { position: fixed; top: 14px; right: 18px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(20,20,24,.7); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; z-index: 2; }
+
+.mu .er-list.cerrada > li.er-mas { display: none; }
+.mu .er-toggle { display: flex; justify-content: center; padding-top: 28px; }
