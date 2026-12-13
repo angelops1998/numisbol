@@ -702,7 +702,7 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 
 .mu .volver-museo { display: flex; justify-content: center; margin-top: 36px; }
 
-.mu .sala-historia{margin:30px 0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px 32px;padding-top:26px;border-top:1px solid var(--line)}
+.mu .sala-historia{margin:30px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 32px;padding-top:26px;border-top:1px solid var(--line)}
 .mu .sala-historia p{margin:0;font:400 15px/1.65 var(--f-body);color:var(--muted)}
 @media (max-width:900px){.mu .sala-historia{grid-template-columns:1fr;gap:14px}}
 .mu .vdetalle-imgs { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
