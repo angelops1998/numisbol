@@ -196,6 +196,8 @@ _FOTOS_VARIANTE = {
 
 # Detalle ampliado de una variante concreta: (imagen, texto al pie).
 _DETALLE_VARIANTE = {
+    186: (("img/home/lapaz1859_4_ngc_a.webp", "img/home/lapaz1859_4_ngc_r.webp"),
+          "El ejemplar de 1859 certificado por la NGC (Fine Details, anverso rayado), en su encapsulado: anverso y reverso."),
     175: (("img/home/lapaz1853_4p_ngc_a.webp", "img/home/lapaz1853_4p_ngc_r.webp"),
           "El ejemplar certificado por la NGC como VF30, en su encapsulado: anverso y reverso."),
     237: ("img/home/soles1853_1_error.webp",
