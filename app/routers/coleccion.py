@@ -158,7 +158,7 @@ CATEGORY_GROUPS = [
     ]),
     ("Forma y estructura", [
         "Multimetálica", "Perforada", "Recortada", "Poligonal", "Cuadrada",
-        "Rectangular", "Ovalada", "Escalonada", "Piefort",
+        "Rectangular", "Ovalada", "Escalonada", "Piedfort",
     ]),
     ("Proceso de fabricación", [
         "Sobreacuñación", "Reacuñada", "Regrabada", "Reutilizada",
