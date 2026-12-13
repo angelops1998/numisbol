@@ -71,6 +71,8 @@ def _medalla(nombre: str) -> list[str]:
         return "img/home/soles1849_1_r.webp"  # la cara de la fecha por defecto
     if up.startswith("1 SOL 1855 LA PAZ ESTILO POTOSI"):
         return "img/home/lapaz1855_1_r.webp"  # la cara de la fecha por defecto
+    if up.startswith("4 SOLES 1855 - 1859 LA PAZ"):
+        return "img/home/lapaz1855_4_r.webp"  # la cara de la fecha por defecto
     if up.startswith("2 SOLES 1854 LA PAZ ESTILO POTOSI"):
         return "img/home/lapaz1854_2_r.webp"  # la cara de la fecha por defecto
     if up.startswith("4 SOLES 1853 - 1855 LA PAZ"):
@@ -142,6 +144,7 @@ _REVERSOS = {
     "img/home/soles1853_4_r.webp": "img/home/soles1853_4_a.webp",
     "img/home/soles1854_half_r.webp": "img/home/soles1854_half_a.webp",
     "img/home/lapaz1855_1_r.webp": "img/home/lapaz1855_1_a.webp",
+    "img/home/lapaz1855_4_r.webp": "img/home/lapaz1855_4_a.webp",
     "img/home/lapaz1854_2_r.webp": "img/home/lapaz1854_2_a.webp",
     "img/home/lapaz1853_4p_r.webp": "img/home/lapaz1853_4p_a.webp",
     "img/home/lapaz1853_2_r.webp": "img/home/lapaz1853_2_a.webp",
@@ -168,7 +171,6 @@ _REVERSOS = {
 
 # Fotos propias de una variante concreta (id en serie_variantes): (cara, otra cara).
 _FOTOS_VARIANTE = {
-    178: ("img/home/lapaz1855_4_r.webp", "img/home/lapaz1855_4_a.webp"),
     235: ("img/home/soles1849_4c_r.webp", "img/home/soles1849_4c_a.webp"),
     127: ("img/home/soles1849_socn_a.webp", "img/home/soles1849_socn_r.webp"),
     169: ("img/home/soles1841_costitucin_a.webp", "img/home/soles1841_costitucin_r.webp"),
