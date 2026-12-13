@@ -707,3 +707,9 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 @media (max-width:900px){.mu .sala-historia{grid-template-columns:1fr;gap:14px}}
 .mu .vdetalle-imgs { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .mu .vdetalle-imgs img { width: min(100%, 240px); }
+.mu .vdetalle img { cursor: zoom-in; }
+.mu-zoom { position: fixed; inset: 0; z-index: 1000; background: rgba(8,8,10,.92); display: flex; align-items: center; justify-content: center; overflow: auto; padding: 24px; }
+.mu-zoom img { max-width: 100%; max-height: 100%; width: auto; height: auto; cursor: zoom-in; border-radius: 14px; }
+.mu-zoom.full { align-items: flex-start; justify-content: flex-start; }
+.mu-zoom.full img { max-width: none; max-height: none; cursor: zoom-out; margin: auto; }
+.mu-zoom-x { position: fixed; top: 14px; right: 18px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(20,20,24,.7); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; z-index: 2; }

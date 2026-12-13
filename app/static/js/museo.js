@@ -320,3 +320,29 @@
   }));
 })();
 
+
+/* Zoom: las fotos de detalle (encapsulados, errores) se abren grandes al hacer clic. */
+(function () {
+  const imgs = document.querySelectorAll('.vdetalle img');
+  if (!imgs.length) return;
+  let box = null;
+  function cerrar() { if (box) { box.remove(); box = null; document.body.style.overflow = ''; } }
+  function abrir(src, alt) {
+    cerrar();
+    box = document.createElement('div');
+    box.className = 'mu-zoom';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', alt || 'Imagen ampliada');
+    box.innerHTML = '<button type="button" class="mu-zoom-x" aria-label="Cerrar">×</button><img alt="">';
+    const im = box.querySelector('img');
+    im.src = src; im.alt = alt || '';
+    im.addEventListener('click', (e) => { e.stopPropagation(); box.classList.toggle('full'); });
+    box.addEventListener('click', cerrar);
+    document.body.appendChild(box);
+    document.body.style.overflow = 'hidden';
+  }
+  imgs.forEach((i) => {
+    i.addEventListener('click', () => abrir(i.currentSrc || i.src, i.alt));
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
+})();
