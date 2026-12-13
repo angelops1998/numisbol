@@ -642,7 +642,20 @@
       {% if prev %}<a href="/museo/escuela/{{ prev.slug }}"><small>← Lección {{ prev.num }}</small>{{ prev.titulo }}</a>{% else %}<a href="/museo#escuela"><small>← Escuela</small>Todas las lecciones</a>{% endif %}
       {% if next %}<a class="nx" href="/museo/escuela/{{ next.slug }}"><small>Lección {{ next.num }} →</small>{{ next.titulo }}</a>{% else %}<a class="nx" href="/museo#recorrido"><small>Seguir →</small>Recorrer las salas</a>{% endif %}
     </nav>
-    <div class="volver-museo reveal"><a class="mu-btn ghost" href="/museo"><span aria-hidden="true">←</span> Volver al Museo</a></div>
+    <div class="volver-museo reveal"><a class="mu-btn ghost" id="volverBtn" href="/museo"><span aria-hidden="true">←</span> <span id="volverTxt">Volver al Museo</span></a></div>
+    <script>
+    (function () {
+      var b = document.getElementById("volverBtn");
+      if (!b) return;
+      try {
+        var r = document.referrer ? new URL(document.referrer) : null;
+        if (r && r.origin === location.origin && history.length > 1) {
+          document.getElementById("volverTxt").textContent = "Volver";
+          b.addEventListener("click", function (e) { e.preventDefault(); history.back(); });
+        }
+      } catch (e) {}
+    })();
+    </script>
   </div>
 </article>
 {% endblock %}
