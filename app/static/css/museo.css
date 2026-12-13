@@ -702,5 +702,9 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 
 .mu .volver-museo { display: flex; justify-content: center; margin-top: 36px; }
 
-.mu .sala-historia{max-width:62ch;margin:22px 0 6px;display:flex;flex-direction:column;gap:12px}
-.mu .sala-historia p{margin:0;font:400 15.5px/1.65 var(--f-body);color:var(--muted)}
+.mu .sala-historia{max-width:62ch;margin:22px 0 6px}
+.mu .sala-historia summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;font:500 13px/1 var(--f-mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#d4a84b);padding:10px 16px;border:1px solid var(--line);border-radius:999px}
+.mu .sala-historia summary::-webkit-details-marker{display:none}
+.mu .sala-historia summary::after{content:"+";font-size:16px}
+.mu .sala-historia[open] summary::after{content:"−"}
+.mu .sala-historia p{margin:16px 0 0;font:400 17px/1.7 var(--f-body);color:var(--muted)}

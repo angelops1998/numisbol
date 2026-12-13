@@ -11,7 +11,7 @@
     <span class="kicker reveal">Sala {{ sala.num }} · {{ sala.cuando }}</span>
     <h1 class="reveal" style="--d:80ms">{{ sala.titulo }}</h1>
     <p class="lede reveal" style="--d:160ms">{{ sala.texto }}</p>
-    {% if sala.historia %}<div class="sala-historia reveal" style="--d:200ms">{% for p in sala.historia %}<p>{{ p }}</p>{% endfor %}</div>{% endif %}
+    {% if sala.historia %}<details class="sala-historia reveal" style="--d:200ms"><summary>Historia de la ceca</summary>{% for p in sala.historia %}<p>{{ p }}</p>{% endfor %}</details>{% endif %}
     <p class="sala-count reveal" style="--d:220ms">{{ sala.series|length }} series · {{ sala.variantes }} variantes</p>
   </div>
 </section>
