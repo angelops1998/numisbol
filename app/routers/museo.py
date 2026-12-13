@@ -189,6 +189,11 @@ def _ficha(s: Serie, epocas: dict) -> dict:
 
 # Historia extra de algunas salas (párrafos propios, se muestran bajo el título).
 _SALA_HISTORIA = {
+    "frias": [
+        "Con José María Linares en el gobierno, su ministro Tomás Frías impulsó la reforma del 17 de agosto de 1859: plata de 10 dineros 20 granos y un peso fuerte de 400 granos. La idea era terminar con casi treinta años de moneda feble, de baja ley, que Potosí, La Paz y Oruro venían acuñando desde la ley de 1829.",
+        "Todos los valores salieron en plata de buena ley, más chicos y livianos: el 8 soles baja a unos 20 g, de ahí el apodo de tostones. Se acuñaron en Potosí hasta 1863 y son las últimas monedas de plata del siglo XIX con Bolívar, ahora en un busto muy estilizado.",
+        "El año 1859 tiene varias variedades, algunas muy raras, sobre todo en 8 soles. Por eso esta sala se ordena por variedades: con y sin peso, con Pº y las dos mulas.",
+    ],
     "lapaz": [
         "La Casa de Moneda de La Paz nació por decreto en 1851, bajo el gobierno de Manuel Isidoro Belzu, y empezó a acuñar en 1853. Funcionaba en una casona antigua en pleno centro de la ciudad. Fue la tercera ceca del país: antes estuvieron Potosí (la de siempre) y Oruro, que trabajó solo en 1849.",
         "Acuñó únicamente plata: monedas de 4 soles, 2 soles, 1 sol y 1/2 sol, además de seis medallas conmemorativas. Le dejaba al Estado unos 32.656 pesos de ganancia al año en promedio. Aun así, el presidente José María Linares la cerró en 1859 porque las utilidades eran pocas y mantener las máquinas y el edificio salía caro. La plata en pasta y lo que quedaba se mandó a la Tesorería de Potosí, y algunos empleados pasaron a la ceca potosina.",
