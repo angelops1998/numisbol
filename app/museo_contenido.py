@@ -638,6 +638,7 @@ _LECCIONES = [
             ("p", "Acuñar es un trabajo mecánico y manual a la vez, y a veces algo falla. Cuando el defecto es llamativo, el coleccionista lo busca y lo llama error o variedad."),
             ("h", "El descentrado"),
             ("p", "Un cospel mal centrado, un cuño gastado o dos cuños que no correspondían entre sí dejan piezas con defectos. Uno de los más comunes es el descentrado: el cospel queda corrido entre los cuños y el diseño sale desplazado, a veces con parte fuera del disco."),
+            ("diagrama", "descentrado"),
             ("fig", {"rect": True, "imgs": [{"src": "img/fab/descentrada_1987.webp", "alt": "10 centavos de 1987 acuñado fuera de centro"}], "pie": "10 centavos de 1987 con error de descentrado (acuñados fuera de centro): el golpe salió corrido y parte del diseño quedó fuera del disco."}),
             ("fig", {"imgs": [{"src": "img/fab/error25_1972_a.webp", "alt": "25 centavos de 1972 con error de descentrado, anverso"}, {"src": "img/fab/error25_1972_r.webp", "alt": "25 centavos de 1972 con error de descentrado, reverso"}], "pie": "25 centavos de 1972 con error de descentrado: el cospel no quedó bien centrado entre los cuños, y el diseño quedó corrido hacia un lado, con el borde deformado."}),
             ("h", "El doble golpe"),
