@@ -644,7 +644,7 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .a-cl-t1 { animation: cl-t1 12s infinite; } .mu .a-cl-t2 { animation: cl-t2 12s infinite; } .mu .a-cl-t3 { animation: cl-t3 12s infinite; }
 @keyframes cl-strip { 0%, 10% { opacity: 1; transform: translateX(0); } 28%, 95% { opacity: 1; transform: translateX(60px); } 97% { opacity: 0; transform: translateX(60px); } 99% { opacity: 0; transform: translateX(0); } 100% { opacity: 1; transform: translateX(0); } }
 @keyframes cl-h2 { 0%, 32% { opacity: 0; } 33%, 96% { opacity: 1; } 97%, 100% { opacity: 0; } }
-@keyframes cl-blank { 0%, 32% { opacity: 0; transform: translateY(0); } 33%, 44% { opacity: 1; transform: translateY(0); } 58%, 95% { opacity: 1; transform: translateY(75px); } 97%, 100% { opacity: 0; transform: translateY(75px); } }
+@keyframes cl-blank { 0%, 32% { opacity: 0; transform: translateY(0); } 33%, 44% { opacity: 1; transform: translateY(0); } 58%, 95% { opacity: 1; transform: translateY(66px); } 97%, 100% { opacity: 0; transform: translateY(66px); } }
 @keyframes cl-fl { 0%, 30% { opacity: 0; } 32% { opacity: .9; } 38%, 100% { opacity: 0; } }
 @keyframes cl-t1 { 0%, 4% { opacity: 0; } 10%, 28% { opacity: 1; } 32%, 100% { opacity: 0; } }
 @keyframes cl-t2 { 0%, 32% { opacity: 0; } 36%, 50% { opacity: 1; } 54%, 100% { opacity: 0; } }
