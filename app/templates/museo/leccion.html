@@ -642,6 +642,7 @@
       {% if prev %}<a href="/museo/escuela/{{ prev.slug }}"><small>← Lección {{ prev.num }}</small>{{ prev.titulo }}</a>{% else %}<a href="/museo#escuela"><small>← Escuela</small>Todas las lecciones</a>{% endif %}
       {% if next %}<a class="nx" href="/museo/escuela/{{ next.slug }}"><small>Lección {{ next.num }} →</small>{{ next.titulo }}</a>{% else %}<a class="nx" href="/museo#recorrido"><small>Seguir →</small>Recorrer las salas</a>{% endif %}
     </nav>
+    <div class="volver-museo reveal"><a class="mu-btn ghost" href="/museo"><span aria-hidden="true">←</span> Volver al Museo</a></div>
   </div>
 </article>
 {% endblock %}
