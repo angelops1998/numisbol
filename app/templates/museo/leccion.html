@@ -600,6 +600,38 @@
   </svg>
   <figcaption>Cada cuño de anverso tiene su reverso. Si en el golpe se junta uno con el de otra fecha, la moneda sale con dos caras que no corresponden.</figcaption>
 </figure>
+{% elif nombre == "clip" %}
+<figure class="diag anim-fig">
+  <svg viewBox="0 0 400 290" role="img" aria-label="Clip: la tira de metal avanza menos de lo debido, el punzón corta sobre el hueco anterior y sale un cospel al que le falta un pedazo">
+    {{ f_defs("cl") }}
+    <defs>
+      <mask id="clmask" maskUnits="userSpaceOnUse" x="-300" y="0" width="1000" height="290">
+        <rect x="-300" y="0" width="1000" height="290" fill="#fff"/>
+        <circle cx="200" cy="125" r="48" fill="#000"/>
+        <circle class="a-cl-h2" cx="140" cy="125" r="48" fill="#000"/>
+      </mask>
+      <mask id="clblank" maskUnits="userSpaceOnUse" x="100" y="40" width="300" height="170">
+        <circle cx="200" cy="125" r="48" fill="#fff"/>
+        <circle cx="260" cy="125" r="48" fill="#000"/>
+      </mask>
+    </defs>
+    <g font-family="JetBrains Mono,monospace" fill="currentColor"><text x="200" y="26" text-anchor="middle" font-size="15.5" letter-spacing=".06em">¿CÓMO SE FORMA UN CLIP?</text><text x="200" y="44" text-anchor="middle" font-size="14" opacity=".75">la tira de metal y el punzón, vista de arriba</text></g>
+    <g class="a-cl-strip" transform="translate(60 0)"><rect x="-300" y="70" width="1000" height="110" fill="url(#clmet)" stroke="#4f5560" mask="url(#clmask)"/></g>
+    <circle cx="200" cy="125" r="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" opacity=".6"/>
+    <g class="a-cl-blank" transform="translate(0 75)"><g mask="url(#clblank)">
+      <circle cx="200" cy="125" r="48" fill="url(#clcara)" stroke="#4f5560" stroke-width="1.5"/>
+      <circle cx="200" cy="125" r="36" fill="none" stroke="#5d6571" stroke-width="3" stroke-dasharray="0.1 5" stroke-linecap="round"/>
+      <text x="200" y="134" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="26" font-weight="700" fill="#3f4550">10</text>
+    </g></g>
+    <circle class="a-cl-fl" cx="200" cy="125" r="50" fill="none" stroke="#fff" stroke-width="3" opacity="0"/>
+    <g font-family="JetBrains Mono,monospace" font-size="15" fill="currentColor" text-anchor="middle">
+      <text class="a-cl-t1" x="200" y="272">1. la tira avanza menos de lo debido</text>
+      <text class="a-cl-t2" x="200" y="272">2. el punzón corta sobre el hueco</text>
+      <text class="a-cl-t3" x="200" y="272">3. el cospel incompleto se acuña igual</text>
+    </g>
+  </svg>
+  <figcaption>El punzón corta un cospel de la tira de metal. Si la tira no avanzó lo suficiente, el corte cae en parte sobre el hueco anterior y el cospel sale con un pedazo menos: ese cospel se sigue acuñando.</figcaption>
+</figure>
 {% elif nombre == "die_cap" %}
 <figure class="diag anim-fig">
   <svg viewBox="0 0 400 290" role="img" aria-label="Die cap: un cospel queda pegado al cuño superior, golpea a las monedas siguientes y cada golpe lo ensancha hasta darle forma de gorra">
