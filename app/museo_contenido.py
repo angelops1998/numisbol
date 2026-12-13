@@ -716,6 +716,7 @@ GLOSARIO = [
     ("Errorista", "Coleccionista de monedas con error de acuñación."),
     ("Die cap", "Error en que un cospel queda pegado al cuño superior y se deforma, como una gorra, mientras golpea a las monedas siguientes. Se lo considera el rey de los errores."),
     ("Clip", "Error del cospel: le falta un pedazo de metal, porque se cortó sobre el hueco del anterior o desde el final de la tira. También se llama moneda capada."),
+    ("Tomín", "Nombre antiguo del real: la octava parte de un peso. En el habla de coleccionistas se usa también para llamar a algunas monedas pequeñas de plata de los primeros tiempos."),
     ("Feble", "Moneda acuñada con menos plata que la que marcaba la ley anterior. En Bolivia, las de 4, 2, 1 y ½ sol fechadas 1830, acuñadas hasta 1852, con año y ensayadores congelados."),
     ("Leyenda", "Texto que rodea el diseño de la moneda."),
     ("Ley", "Proporción de metal fino en la aleación, por ejemplo 0.903 de plata."),
