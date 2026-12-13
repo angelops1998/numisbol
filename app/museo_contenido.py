@@ -642,6 +642,7 @@ _LECCIONES = [
             ("fig", {"imgs": [{"src": "img/fab/error25_1972_a.webp", "alt": "25 centavos de 1972 con error de descentrado, anverso"}, {"src": "img/fab/error25_1972_r.webp", "alt": "25 centavos de 1972 con error de descentrado, reverso"}], "pie": "25 centavos de 1972 con error de descentrado: el cospel no quedó bien centrado entre los cuños, y el diseño quedó corrido hacia un lado, con el borde deformado."}),
             ("h", "El doble golpe"),
             ("p", "En el doble golpe el diseño aparece repetido, como una sombra, en el anverso o en el reverso. Pasa cuando la moneda recibe más de un golpe mientras está en la cámara de acuñación: tras el primero, el cospel se desliza un poco y el segundo golpe vuelve a imprimir el diseño, corrido, en la parte lisa."),
+            ("diagrama", "doble_golpe"),
             ("fig", {"imgs": [{"src": "img/fab/doble_golpe10_a.webp", "alt": "10 centavos de 2008 con doble golpe, anverso con la leyenda REPUBLICA repetida"}, {"src": "img/fab/doble_golpe10_r.webp", "alt": "10 centavos de 2008 con doble golpe, reverso con la leyenda LA UNION ES LA FUERZA repetida"}], "pie": "10 centavos de 2008 con error de doble golpe: las leyendas y el borde aparecen repetidos y corridos. Colección: Círculo Numismático Cochabamba."}),
             ("p", "Estas piezas son muy buscadas por los coleccionistas de monedas falladas, a quienes se llama erroristas."),
             ("h", "Letras y números mal puestos"),
