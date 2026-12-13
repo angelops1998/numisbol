@@ -79,7 +79,7 @@
       {% endif %}
       {% if x.detalle %}
       <figure class="vdetalle reveal">
-        <img src="{{ static_v(x.detalle[0]) }}" alt="{{ x.detalle[1] }}" loading="lazy">
+        <div class="vdetalle-imgs">{% for im in ([x.detalle[0]] if x.detalle[0] is string else x.detalle[0]) %}<img src="{{ static_v(im) }}" alt="{{ x.detalle[1] }}" loading="lazy">{% endfor %}</div>
         <figcaption>{{ x.detalle[1] }}</figcaption>
       </figure>
       {% endif %}

@@ -162,7 +162,6 @@ _REVERSOS = {
 
 # Fotos propias de una variante concreta (id en serie_variantes): (cara, otra cara).
 _FOTOS_VARIANTE = {
-    175: ("img/home/lapaz1853_4p_r.webp", "img/home/lapaz1853_4p_a.webp"),
     235: ("img/home/soles1849_4c_r.webp", "img/home/soles1849_4c_a.webp"),
     127: ("img/home/soles1849_socn_a.webp", "img/home/soles1849_socn_r.webp"),
     169: ("img/home/soles1841_costitucin_a.webp", "img/home/soles1841_costitucin_r.webp"),
@@ -175,6 +174,8 @@ _FOTOS_VARIANTE = {
 
 # Detalle ampliado de una variante concreta: (imagen, texto al pie).
 _DETALLE_VARIANTE = {
+    175: (("img/home/lapaz1853_4p_ngc_a.webp", "img/home/lapaz1853_4p_ngc_r.webp"),
+          "El ejemplar certificado por la NGC como VF30, en su encapsulado: anverso y reverso."),
     237: ("img/home/soles1853_1_error.webp",
           "Detalle del reverso: donde debería estar la I de BOLIVIANA, el cuño trae una L."),
 }
