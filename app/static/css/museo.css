@@ -623,9 +623,24 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 @keyframes ds-t1 { 0%, 6% { opacity: 0; } 12%, 34% { opacity: 1; } 38%, 100% { opacity: 0; } }
 @keyframes ds-t2 { 0%, 38% { opacity: 0; } 44%, 60% { opacity: 1; } 64%, 100% { opacity: 0; } }
 @keyframes ds-t3 { 0%, 64% { opacity: 0; } 70%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+/* die cap, 12s */
+.mu .a-dc-die { animation: dc-die 12s infinite; } .mu .a-dc-cap { animation: dc-cap 12s infinite; } .mu .a-dc-fl { animation: dc-fl 12s infinite; }
+.mu .a-dc-b1 { animation: dc-b1 12s infinite; } .mu .a-dc-b2 { animation: dc-b2 12s infinite; } .mu .a-dc-b3 { animation: dc-b3 12s infinite; }
+.mu .a-dc-rel { animation: dc-rel 12s infinite; }
+.mu .a-dc-t1 { animation: dc-t1 12s infinite; } .mu .a-dc-t2 { animation: dc-t2 12s infinite; } .mu .a-dc-t3 { animation: dc-t3 12s infinite; }
+@keyframes dc-die { 0%, 8% { transform: translateY(-60px); } 14%, 18% { transform: translateY(0); } 28%, 52% { transform: translateY(-60px); } 58%, 60% { transform: translateY(0); } 68%, 82% { transform: translateY(-60px); } 88%, 90% { transform: translateY(0); } 98%, 100% { transform: translateY(-60px); } }
+@keyframes dc-cap { 0%, 17.9% { opacity: 0; transform: scaleX(.714); } 18%, 56% { opacity: 1; transform: scaleX(.714); } 59%, 86% { opacity: 1; transform: scaleX(.857); } 89%, 96% { opacity: 1; transform: scaleX(1); } 99%, 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes dc-fl { 0%, 15% { opacity: 0; } 17% { opacity: .8; } 22%, 56% { opacity: 0; } 58% { opacity: .8; } 63%, 86% { opacity: 0; } 88% { opacity: .8; } 93%, 100% { opacity: 0; } }
+@keyframes dc-b1 { 0%, 2% { opacity: 0; transform: translateX(110px); } 8%, 17.9% { opacity: 1; transform: translateX(0); } 18%, 100% { opacity: 0; transform: translateX(0); } }
+@keyframes dc-b2 { 0%, 30% { opacity: 0; transform: translateX(110px); } 40%, 66% { opacity: 1; transform: translateX(0); } 74%, 100% { opacity: 0; transform: translateX(-110px); } }
+@keyframes dc-b3 { 0%, 74% { opacity: 0; transform: translateX(110px); } 82%, 96% { opacity: 1; transform: translateX(0); } 99%, 100% { opacity: 0; transform: translateX(0); } }
+@keyframes dc-rel { 0%, 58% { opacity: 0; } 61%, 100% { opacity: 1; } }
+@keyframes dc-t1 { 0%, 8% { opacity: 0; } 14%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes dc-t2 { 0%, 36% { opacity: 0; } 42%, 64% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes dc-t3 { 0%, 70% { opacity: 0; } 76%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .mu .anim-fig [class^="a-"] { animation: none !important; }
-  .mu .a-pe-cb, .mu .a-pe-lb, .mu .a-pe-rb, .mu .a-pe-d2, .mu .a-ml-anv, .mu .a-ml-flash, .mu .a-im-tb, .mu .a-dg-t1, .mu .a-dg-t2, .mu .a-dg-f1, .mu .a-dg-f2, .mu .a-ds-t1, .mu .a-ds-t2, .mu .a-ds-f { display: none; }
+  .mu .a-pe-cb, .mu .a-pe-lb, .mu .a-pe-rb, .mu .a-pe-d2, .mu .a-ml-anv, .mu .a-ml-flash, .mu .a-im-tb, .mu .a-dg-t1, .mu .a-dg-t2, .mu .a-dg-f1, .mu .a-dg-f2, .mu .a-ds-t1, .mu .a-ds-t2, .mu .a-ds-f, .mu .a-dc-b1, .mu .a-dc-b2, .mu .a-dc-fl, .mu .a-dc-t1, .mu .a-dc-t2 { display: none; }
 }
 
 /* Las más raras */
