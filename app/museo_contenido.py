@@ -333,7 +333,7 @@ _LECCIONES = [
             ("diagrama", "canto"),
             ("p", "¿Por qué era un problema? Una moneda de plata valía por el metal que llevaba: un 8 soles debía tener unos 27 gramos de plata de ley. Quien limaba o cortaba el borde juntaba esas virutas, las fundía y las vendía, y seguía pagando con la moneda como si estuviera entera. El que la recibía perdía plata sin saberlo. Si la práctica se extendía, nadie confiaba en las monedas y había que pesarlas en cada pago. Por eso el recorte era un delito grave, castigado con dureza, y el canto trabajado lo dejaba a la vista de cualquiera."),
             ("h", "Qué puede salir mal"),
-            ("p", "Un cospel mal centrado, un cuño gastado o dos cuños que no correspondían entre sí dejan piezas con defectos. Los más llamativos se estudian en la lección \"Errores de acuñación y la moneda mula\"."),
+            ("p", "Un cospel mal centrado, un cuño gastado o dos cuños que no correspondían entre sí dejan piezas con defectos. Los más llamativos se estudian en la lección \"¿Qué puede salir mal? Errores de acuñación\"."),
             ("tip", "Si encuentras dos monedas del mismo año con detalles distintos, probablemente salieron de cuños diferentes. Y si una leyenda tiene una letra de menos o un número encimado, piensa en el punzón y en la mano del grabador."),
         ],
     },
@@ -630,7 +630,7 @@ _LECCIONES = [
     },
     {
         "slug": "errores-de-acunacion",
-        "titulo": "Errores de acuñación y la moneda mula",
+        "titulo": "¿Qué puede salir mal? Errores de acuñación",
         "bajada": "Qué puede salir mal al acuñar, el descentrado y la mula, el error más raro y más soñado.",
         "minutos": 5,
         "fuente": "Basado en un texto de William Camacho Mendoza – Token King",
