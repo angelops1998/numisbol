@@ -335,6 +335,7 @@ _LECCIONES = [
             ("h", "Qué puede salir mal"),
             ("p", "Un cospel mal centrado, un cuño gastado o dos cuños que no correspondían entre sí dejan piezas con defectos. Cuando el defecto es llamativo, el coleccionista lo busca y lo llama error o variedad."),
             ("fig", {"rect": True, "imgs": [{"src": "img/fab/descentrada_1987.webp", "alt": "10 centavos de 1987 acuñado fuera de centro"}], "pie": "10 centavos de 1987 acuñados fuera de centro: el golpe salió corrido y parte del diseño quedó fuera del disco."}),
+            ("fig", {"imgs": [{"src": "img/fab/error25_1972_a.webp", "alt": "25 centavos de 1972 con error de acuñación, anverso: el diseño quedó corrido y el borde deformado"}, {"src": "img/fab/error25_1972_r.webp", "alt": "25 centavos de 1972 con error de acuñación, reverso"}], "pie": "25 centavos de 1972 con error de acuñación: el diseño quedó corrido y el borde, deformado. Piezas así no pasaron el control y, sin embargo, llegaron a salir."}),
             ("tip", "Si encuentras dos monedas del mismo año con detalles distintos, probablemente salieron de cuños diferentes. Y si una leyenda tiene una letra de menos o un número encimado, piensa en el punzón y en la mano del grabador."),
         ],
     },
