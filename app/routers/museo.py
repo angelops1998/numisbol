@@ -187,12 +187,22 @@ def _ficha(s: Serie, epocas: dict) -> dict:
     }
 
 
+# Historia extra de algunas salas (párrafos propios, se muestran bajo el título).
+_SALA_HISTORIA = {
+    "lapaz": [
+        "La Casa de Moneda de La Paz nació por decreto en 1851, bajo el gobierno de Manuel Isidoro Belzu, y empezó a acuñar en 1853. Funcionaba en una casona antigua en pleno centro de la ciudad. Fue la tercera ceca del país: antes estuvieron Potosí (la de siempre) y Oruro, que trabajó solo en 1849.",
+        "Acuñó únicamente plata: monedas de 4 soles, 2 soles, 1 sol y 1/2 sol, además de seis medallas conmemorativas. Le dejaba al Estado unos 32.656 pesos de ganancia al año en promedio. Aun así, el presidente José María Linares la cerró en 1859 porque las utilidades eran pocas y mantener las máquinas y el edificio salía caro. La plata en pasta y lo que quedaba se mandó a la Tesorería de Potosí, y algunos empleados pasaron a la ceca potosina.",
+        "El edificio siguió su camino: fue colegio (el Ayacucho), facultad de Derecho, cuartel y luego propiedad de la Sociedad Católica San José. En 1972 se expropió el terreno para levantar el Palacio de Telecomunicaciones. Gran parte de estos datos salió a la luz en 2016, en el libro «Casa de Moneda de La Paz» del municipio paceño (Jorge Silva Candia y Ricardo Quiroga), armado con documentos de los archivos de Potosí y Sucre.",
+    ],
+}
+
+
 def _salas(db: Session):
     series = (db.query(Serie).filter(Serie.activo == True)
               .options(selectinload(Serie.variantes)).order_by(Serie.orden, Serie.id).all())
     salas, por_key = [], {}
     for i, (key, titulo, texto, visual) in enumerate(_EPOCAS):
-        sala = {"key": key, "num": _ROMANOS[i], "titulo": titulo, "texto": texto,
+        sala = {"key": key, "num": _ROMANOS[i], "titulo": titulo, "texto": texto, "historia": _SALA_HISTORIA.get(key),
                 "visual": visual, "series": []}
         salas.append(sala)
         por_key[key] = sala

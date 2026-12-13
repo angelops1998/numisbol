@@ -701,3 +701,6 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .vdetalle figcaption { max-width: 52ch; text-align: center; font: 400 14px/1.5 var(--f-body); color: var(--muted); }
 
 .mu .volver-museo { display: flex; justify-content: center; margin-top: 36px; }
+
+.mu .sala-historia{max-width:62ch;margin:22px 0 6px;display:flex;flex-direction:column;gap:12px}
+.mu .sala-historia p{margin:0;font:400 15.5px/1.65 var(--f-body);color:var(--muted)}
