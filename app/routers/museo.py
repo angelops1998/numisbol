@@ -144,6 +144,7 @@ _REVERSOS = {
 
 # Fotos propias de una variante concreta (id en serie_variantes): (cara, otra cara).
 _FOTOS_VARIANTE = {
+    127: ("img/home/soles1849_socn_a.webp", "img/home/soles1849_socn_r.webp"),
     169: ("img/home/soles1841_costitucin_a.webp", "img/home/soles1841_costitucin_r.webp"),
     35: ("img/home/soles1830_half_5p_r.webp", "img/home/soles1830_half_5p_a.webp"),
     151: ("img/home/soles1854_4d_prueba_r.webp", "img/home/soles1854_4d_prueba_a.webp"),
