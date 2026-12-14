@@ -104,6 +104,20 @@ PIEZAS = [
         ],
         "fuente": "Catálogo NumisBol",
     },
+    {
+        "slug": "sol-1849-oruro",
+        "a": "img/home/soles1849_1_r.webp", "r": "img/home/soles1849_1_a.webp",
+        "den": "1 Sol", "anio": "1849", "ceca": "Oruro",
+        "titulo": "La primera conmemorativa de Bolivia",
+        "bajada": "Gratitud a Belzú y el Cerro del Socavón, de una ceca que trabajó solo un año.",
+        "texto": [
+            "En 1849 el presidente Manuel Isidoro Belzú aceptó instalar una casa de moneda en Oruro, por iniciativa del prefecto Fermín Eyzaguirre. Su producción fue mínima y sin continuidad, pero dejó esta moneda, considerada la primera conmemorativa del país.",
+            "El anverso dice GRATITUD AL SOR. PTE. y lleva las iniciales de Belzú. El reverso muestra el Cerro del Socavón con su capilla y campanario, una llama y laurel y olivo atados con un moño. Hoy esa capilla es la Virgen del Socavón, centro del Carnaval de Oruro.",
+            "Existen dos variantes: una con la palabra SOCABON completa (con b, por error) y otra abreviada, SOCN. Ambas son extremadamente raras y muy difíciles de encontrar sin perforación, como esta.",
+            "La ceca tuvo también un 4 soles de diseño tradicional, una conocida, y una prueba rechazada con el Cerro Rico de Potosí, de la que se conocen solo dos piezas.",
+        ],
+        "fuente": "Catálogo NumisBol",
+    },
 ]
 
 # Escala de rareza que usa el catálogo (va en la nota de cada variante).
