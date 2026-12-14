@@ -234,6 +234,10 @@ body.page-museo { background: #16171b; }
 .mu .term dd { margin: 4px 0 0; color: var(--muted); font-size: 15.5px; }
 .mu .term mark { background: color-mix(in srgb, var(--gold) 35%, transparent); color: inherit; border-radius: 2px; }
 .mu .glos-empty { color: var(--faint); }
+.mu .term-en { display: inline-block; margin-top: 8px; font: 500 12px/1.4 var(--f-mono); letter-spacing: .04em; color: var(--gold-2); text-decoration: none; }
+.mu .term-en:hover, .mu .term-en:focus-visible { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.mu .glos-ref { scroll-margin-top: 40vh; border-radius: 3px; transition: background-color .4s, box-shadow .4s; }
+.mu .glos-ref:target { background: color-mix(in srgb, var(--gold) 35%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent); }
 
 /* ── Páginas internas ─────────────────── */
 .mu .mu-page-hero { position: relative; padding: 48px 0 56px; overflow: hidden; }

@@ -198,8 +198,8 @@
       <input type="search" id="glosQ" placeholder="Buscar un término: ceca, feble, resello…" autocomplete="off">
     </label>
     <dl class="glosario" id="glos">
-      {% for t, d in glosario %}
-      <div class="term reveal" style="--d:{{ (loop.index0 % 4) * 50 }}ms"><dt>{{ t }}</dt><dd>{{ d }}</dd></div>
+      {% for t, d, en in glosario %}
+      <div class="term reveal" style="--d:{{ (loop.index0 % 4) * 50 }}ms"><dt>{{ t }}</dt><dd>{{ d }}</dd><a class="term-en" href="{{ en.href }}">Lección {{ en.num }} · {{ en.titulo }} <span aria-hidden="true">→</span></a></div>
       {% endfor %}
     </dl>
     <p class="glos-empty" id="glosEmpty" hidden>No hay términos con esa búsqueda.</p>

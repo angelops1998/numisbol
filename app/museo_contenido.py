@@ -196,7 +196,7 @@ _LECCIONES = [
             ("h", "1. Identificarla en un catálogo"),
             ("p", "Un catálogo especializado muestra cada tipo con sus años, variantes, tiradas y una referencia de rareza o precio. Para Bolivia puedes empezar por el catálogo de NumisBol; a nivel mundial, el de referencia es el Standard Catalog of World Coins (conocido como Krause), con su par para billetes."),
             ("h", "2. Precisar la variante"),
-            ("p", "Dos piezas del mismo diseño pueden ser muy distintas. En monedas mira el año, la ceca y las iniciales del ensayador; en billetes, la fecha de emisión, las firmas y la serie. Esa combinación es la que se busca en el catálogo."),
+            ("p", "Una variante es una versión de la misma serie que cambia en el año, la ceca, el ensayador o algún detalle del cuño. Dos piezas del mismo diseño pueden ser muy distintas. En monedas mira el año, la ceca y las iniciales del ensayador; en billetes, la fecha de emisión, las firmas y la serie. Esa combinación es la que se busca en el catálogo."),
             ("h", "3. Revisar el número de serie"),
             ("p", "En billetes, fíjate si el número tiene algo especial: que se lea igual al revés, que repita un dígito, que sea muy bajo o de reposición."),
             ("h", "4. Estimar el estado"),
@@ -323,7 +323,7 @@ _LECCIONES = [
             ("fig", {"rect": True, "imgs": [{"src": "img/fab/cuno_bolivar.webp", "alt": "Cuño de acero con un busto de Bolívar grabado al revés"}], "pie": "Un cuño de acero: el diseño está grabado en hueco y al revés, con un busto de Bolívar."}),
             ("p", "Quien graba los cuños y los punzones se llama tallador o grabador. No es lo mismo que el acuñador, que maneja la prensa y estampa las monedas. En la ceca el tallador era un cargo propio: en Potosí se hablaba del Talla Mayor, y en Oruro, en 1850, el tallador era José Espada."),
             ("h", "Letras y números a mano"),
-            ("p", "En la época, el grabador no tallaba cada letra a mano alzada ni el cuño llegaba con la leyenda lista. Las letras y los números se marcaban en el cuño una por una, con punzones, golpeando cada signo sobre el acero. Era un trabajo manual, y un golpe mal puesto, una letra olvidada o un número corregido quedaban para siempre en todas las monedas de ese cuño."),
+            ("p", "En la época, el grabador no tallaba cada letra a mano alzada ni el cuño llegaba con la leyenda lista. Las letras y los números se marcaban en el cuño una por una, con punzones: barritas de acero con una letra, un número o un signo en relieve, que se golpeaban sobre el cuño. Era un trabajo manual, y un golpe mal puesto, una letra olvidada o un número corregido quedaban para siempre en todas las monedas de ese cuño."),
             ("p", "Eso explica errores famosos. La sobrefecha ocurre cuando se vuelve a marcar un año nuevo sobre el viejo del mismo cuño y se ven los dos números. Y por eso existen monedas con la palabra CONSTITUCIN, con una letra de menos: al armar la leyenda, el grabador se saltó una. No es un error de la máquina, sino de la mano."),
             ("h", "El golpe"),
             ("p", "El cospel se coloca sobre el cuño inferior y el superior baja con fuerza. El metal fluye hacia los huecos y copia el diseño. En épocas antiguas se hacía a mano con martillo; después llegaron las prensas mecánicas, que golpean parejo y miles de veces por hora."),
@@ -332,6 +332,8 @@ _LECCIONES = [
             ("p", "El borde se trabaja aparte o en el mismo golpe, con un collar que sujeta el disco. Puede quedar liso, estriado o con una leyenda. Un canto trabajado dificultaba recortar plata de la pieza y también hace más difícil copiarla."),
             ("diagrama", "canto"),
             ("p", "¿Por qué era un problema? Una moneda de plata valía por el metal que llevaba: un 8 soles debía tener unos 27 gramos de plata de ley. Quien limaba o cortaba el borde juntaba esas virutas, las fundía y las vendía, y seguía pagando con la moneda como si estuviera entera. El que la recibía perdía plata sin saberlo. Si la práctica se extendía, nadie confiaba en las monedas y había que pesarlas en cada pago. Por eso el recorte era un delito grave, castigado con dureza, y el canto trabajado lo dejaba a la vista de cualquiera."),
+            ("h", "Una marca después del golpe: el resello"),
+            ("p", "Una moneda terminada podía recibir más tarde otra marca, el resello: un sello pequeño estampado encima para revalidarla, cambiarle el valor o autorizarla a circular en otro lugar. No borra el diseño original; las dos marcas quedan juntas en la misma pieza."),
             ("h", "Qué puede salir mal"),
             ("p", "Un cospel mal centrado, un cuño gastado o dos cuños que no correspondían entre sí dejan piezas con defectos. Los más llamativos se estudian en la lección \"¿Qué puede salir mal? Errores de acuñación\"."),
             ("tip", "Si encuentras dos monedas del mismo año con detalles distintos, probablemente salieron de cuños diferentes. Y si una leyenda tiene una letra de menos o un número encimado, piensa en el punzón y en la mano del grabador."),
@@ -611,7 +613,7 @@ _LECCIONES = [
             ("diagrama", "partes"),
             ("fig", {"imgs": [{"src": "img/home/sol_a.webp", "alt": "Anverso de un 8 soles de 1841"}, {"src": "img/home/sol_r.webp", "alt": "Reverso de un 8 soles de 1841"}], "pie": "Anverso y reverso de un 8 soles de 1841."}),
             ("h", "Las dos caras"),
-            ("p", "El anverso es la cara principal: en las monedas bolivianas suele llevar el escudo o el busto de Bolívar. El reverso es la cara opuesta, donde casi siempre va el valor."),
+            ("p", "El anverso es la cara principal: en las monedas bolivianas suele llevar el escudo o el busto de Bolívar, es decir, su retrato de perfil o de frente. El reverso es la cara opuesta, donde casi siempre va el valor."),
             ("h", "Lo que rodea al diseño"),
             ("p", "La leyenda es el texto que corre alrededor. El campo es el espacio liso donde se apoya el dibujo. El listel es el borde elevado que protege el diseño del desgaste, y el exergo es la franja inferior, separada por una línea, donde a menudo aparecen la fecha o la ceca."),
             ("h", "El canto"),
@@ -772,5 +774,86 @@ for _i, (_titulo, _slugs) in enumerate(_MODULOS, 1):
     MODULOS.append({"num": _i, "titulo": _titulo, "lecciones": _grupo})
 assert len(LECCIONES) == len(_LECCIONES), "lección sin módulo"
 
+import re as _re
 import unicodedata as _u
+from markupsafe import Markup as _Markup, escape as _escape
+
+# Dónde explica cada término del glosario la Escuela: lección y un fragmento
+# del texto (la parte entre corchetes es la que se resalta; sin corchetes, todo).
+# Se busca en orden por títulos, párrafos y consejos; si el texto cambia y deja
+# de aparecer, falla al arrancar para que no quede un enlace roto.
+_GLOSARIO_EN = {
+    "Acuñación": ("como-se-fabrica-una-moneda", "se llama [acuñar]"),
+    "Acuñador": ("como-se-fabrica-una-moneda", "el [acuñador], que maneja"),
+    "Anverso": ("partes-de-una-moneda", "El [anverso] es"),
+    "Busto": ("partes-de-una-moneda", "el [busto] de Bolívar"),
+    "Canto": ("partes-de-una-moneda", "El canto"),
+    "Ceca": ("cecas-y-monogramas", "La [ceca] es"),
+    "Clip": ("errores-de-acunacion", "clip o moneda capada"),
+    "Cospel": ("como-se-fabrica-una-moneda", "un [cospel], un disco"),
+    "Cuño": ("como-se-fabrica-una-moneda", "El [cuño] es"),
+    "Die cap": ("errores-de-acunacion", "El [die cap]"),
+    "Dinero": ("metal-peso-y-ley", "los [dineros], y cada"),
+    "Doble golpe": ("errores-de-acunacion", "El [doble golpe]"),
+    "Ensayador": ("ensayadores-de-bolivia", "El [ensayador] verificaba"),
+    "Errorista": ("errores-de-acunacion", "erroristas"),
+    "Exergo": ("partes-de-una-moneda", "el [exergo] es"),
+    "Feble": ("series-de-monedas-bolivianas", "[Feble] quiere decir"),
+    "Fecha congelada": ("fechas-congeladas", "congelación de fechas"),
+    "Grano": ("metal-peso-y-ley", "24 [granos]"),
+    "Ley": ("metal-peso-y-ley", "La [ley], o título"),
+    "Leyenda": ("partes-de-una-moneda", "La [leyenda] es"),
+    "Liga": ("metal-peso-y-ley", "la [liga]. Hoy"),
+    "Listel": ("partes-de-una-moneda", "El [listel] es"),
+    "Módulo": ("metal-peso-y-ley", "el [módulo], o diámetro"),
+    "Monograma": ("cecas-y-monogramas", "un [monograma]"),
+    "Mula": ("errores-de-acunacion", "La moneda mula"),
+    "Notafilia": ("que-es-la-notafilia", "[Notafilia] viene"),
+    "Pátina": ("conservar-tu-coleccion", "la [pátina], que"),
+    "Patrón o ensayo": ("pruebas-y-ensayos", "Prueba, ensayo o patrón"),
+    "Piedfort": ("pruebas-y-ensayos", "El [piedfort] es"),
+    "Ping test": ("identificar-plata-sin-danarla", "ping test"),
+    "Punzón": ("como-se-fabrica-una-moneda", "con [punzones]: barritas"),
+    "Resello": ("como-se-fabrica-una-moneda", "el [resello]: un sello"),
+    "Reverso": ("partes-de-una-moneda", "El [reverso] es"),
+    "Sobrefecha": ("como-se-fabrica-una-moneda", "La [sobrefecha] ocurre"),
+    "Tallador": ("como-se-fabrica-una-moneda", "se llama [tallador]"),
+    "Tirada": ("como-medir-la-rareza", "La [tirada] es"),
+    "Tomín": ("series-de-monedas-bolivianas", "El tomín"),
+    "Variante": ("investigar-una-pieza", "Una [variante] es"),
+    "Vellón": ("metal-peso-y-ley", "[vellón], que es"),
+}
+
+
+def _ancla(t):
+    return "g-" + _re.sub(r"[^a-z0-9]+", "-", _u.normalize("NFD", t).encode("ascii", "ignore").decode().lower()).strip("-")
+
+
+_glos = []
+for _t, _d in GLOSARIO:
+    assert _t in _GLOSARIO_EN, f"término del glosario sin lección: {_t}"
+    _slug, _frag = _GLOSARIO_EN[_t]
+    _l = _por_slug[_slug]
+    _pre, _hit, _post = (_frag.replace("]", "[").split("[") + ["", ""])[:3] if "[" in _frag else ("", _frag, "")
+    _id = _ancla(_t)
+    for _i, (_tipo, _val) in enumerate(_l["bloques"]):
+        if _tipo in ("p", "h", "tip") and (_pre + _hit + _post) in _val:
+            _k = _val.index(_pre + _hit + _post) + len(_pre)
+            _l.setdefault("_marcas", {}).setdefault(_i, []).append((_k, len(_hit), _id))
+            break
+    else:
+        raise AssertionError(f"glosario: «{_frag}» no aparece en {_slug}")
+    _glos.append((_t, _d, {"href": f"/museo/escuela/{_slug}#{_id}", "num": _l["num"], "titulo": _l["titulo"]}))
+
+# Envolver las palabras marcadas en cada bloque (de atrás hacia adelante).
+for _l in LECCIONES:
+    for _i, _ms in _l.pop("_marcas", {}).items():
+        _tipo, _txt = _l["bloques"][_i]
+        _out, _fin = [], len(_txt)
+        for _k, _n, _id in sorted(_ms, reverse=True):
+            _out.append(_Markup('<span class="glos-ref" id="{}">{}</span>').format(_id, _txt[_k:_k + _n]) + _escape(_txt[_k + _n:_fin]))
+            _fin = _k
+        _l["bloques"][_i] = (_tipo, _escape(_txt[:_fin]) + _Markup("").join(reversed(_out)))
+
+GLOSARIO = _glos
 GLOSARIO.sort(key=lambda t: _u.normalize("NFD", t[0]).encode("ascii", "ignore").decode().lower())
