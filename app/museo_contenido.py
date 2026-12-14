@@ -78,6 +78,19 @@ PIEZAS = [
         ],
         "fuente": "Fuente: Arnaldo Cunietti-Ferrando, La Casa de la Moneda de Potosí durante las Guerras de la Independencia (2016)",
     },
+    {
+        "slug": "medio-sol-1830",
+        "a": "img/home/soles1830_half_5p_a.webp", "r": "img/home/soles1830_half_5p_r.webp",
+        "den": "1/2 Sol", "anio": "1830", "ceca": "Potosí",
+        "titulo": "El medio sol de cinco puntas",
+        "bajada": "Rarísima: una estrella de cinco puntas donde todas tenían seis.",
+        "texto": [
+            "Desde 1827 las monedas bolivianas llevaban estrellas de seis puntas, una por cada departamento. Esta variante del medio sol de 1830 (JL, Juan Palomo y Sierra y Luis de Aguilar) las muestra de cinco puntas, un detalle que la vuelve rarísima.",
+            "Las estrellas de cinco puntas recién aparecieron en 1848, en los pesos fuertes de 8 soles. Por eso se cree que esta pieza es una posible acuñación hecha entre 1848 y 1852, con el cuño de 1830 y la fecha sin cambiar.",
+            "Una explicación posible es que la Casa de Moneda de Potosí aplicó ese mismo cambio a los medios soles como una marca interna para distinguir las emisiones, en tiempos en que la moneda circulaba con menos plata.",
+        ],
+        "fuente": "Catálogo NumisBol",
+    },
 ]
 
 # Escala de rareza que usa el catálogo (va en la nota de cada variante).
