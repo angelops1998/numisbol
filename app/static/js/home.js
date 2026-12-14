@@ -69,6 +69,21 @@
         "En enero de 1826 el prefecto Pérez de Urdininea informó a Sucre que no se había cambiado el sello ni el año. Así, Potosí siguió acuñando con el busto de Fernando VII y la fecha 1825 inmovilizada: las primeras monedas de la república llevaban la cara del rey de España.",
         "Una ley de julio de 1826 quiso poner a Bolívar en el oro y a Sucre en la plata. Sucre se negó a aparecer en las monedas, y recién el 20 de noviembre se aprobó la ley que puso a Bolívar en todas las piezas desde 1827.",
         "Las monedas menores siguieron saliendo con Fernando VII y 1825 hasta mediados de enero de 1827, cuando por fin estuvieron listos sus cuños republicanos."
+      ] },
+    { img: 'soles1830_half_5p_a', back: 'soles1830_half_5p_r', alt: '1/2 Sol 1830, anverso con estrellas de cinco puntas', altBack: '1/2 Sol 1830, reverso', den: '1/2 Sol', year: '1830', mint: 'Potosí', note: 'Estrellas de cinco puntas',
+      title: 'El medio sol de cinco puntas', source: 'Catálogo NumisBol',
+      info: [
+        "Desde 1827 las monedas bolivianas llevaban estrellas de seis puntas, una por cada departamento. Esta variante del medio sol de 1830 (JL, Juan Palomo y Sierra y Luis de Aguilar) las muestra de cinco puntas, un detalle que la vuelve rarísima.",
+        "Las estrellas de cinco puntas recién aparecieron en 1848, en los pesos fuertes de 8 soles. Por eso se cree que esta pieza es una posible acuñación hecha entre 1848 y 1852, con el cuño de 1830 y la fecha sin cambiar.",
+        "Una explicación posible es que la Casa de Moneda de Potosí aplicó ese mismo cambio a los medios soles como una marca interna para distinguir las emisiones, en tiempos en que la moneda circulaba con menos plata."
+      ] },
+    { img: 'soles1849_1_r', back: 'soles1849_1_a', alt: '1 Sol 1849 de Oruro, anverso con la leyenda Gratitud al Sor. Pte.', altBack: '1 Sol 1849 de Oruro, reverso con el Cerro del Socavón', den: '1 Sol', year: '1849', mint: 'Oruro', note: 'Primera conmemorativa',
+      title: 'La primera conmemorativa de Bolivia', source: 'Catálogo NumisBol',
+      info: [
+        "En 1849 el presidente Manuel Isidoro Belzú aceptó instalar una casa de moneda en Oruro, por iniciativa del prefecto Fermín Eyzaguirre. Su producción fue mínima y sin continuidad, pero dejó esta moneda, considerada la primera conmemorativa del país.",
+        "El anverso dice GRATITUD AL SOR. PTE. y lleva las iniciales de Belzú. El reverso muestra el Cerro del Socavón con su capilla y campanario, una llama y laurel y olivo atados con un moño. Hoy esa capilla es la Virgen del Socavón, centro del Carnaval de Oruro.",
+        "Existen dos variantes: una con la palabra SOCABON completa (con b, por error) y otra abreviada, SOCN. Ambas son extremadamente raras y muy difíciles de encontrar sin perforación, como esta.",
+        "La ceca tuvo también un 4 soles de diseño tradicional, una conocida, y una prueba rechazada con el Cerro Rico de Potosí, de la que se conocen solo dos piezas."
       ] }
   ];
   const die = $('#die'), blank = $('#blank'), img = $('#coinImg'), back = $('#coinBack'), flash = $('#flash'), ring = $('#ring');
