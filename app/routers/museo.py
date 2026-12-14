@@ -59,6 +59,8 @@ def _medalla(nombre: str) -> list[str]:
     """Texto para la medalla dibujada: ['8 S', '1827', 'REPUBLICA BOLIVIANA'],
     o la ruta de una foto si la serie ya la tiene."""
     up = nombre.upper()
+    if up.startswith("8 SOLES 1859 TOSTONES FRIAS VARIEDAD 1"):
+        return "img/home/soles1859_8_bt_r.webp"  # la cara de la fecha por defecto
     if up.startswith("REALES") and "1825" in up:
         return "img/home/reales1825_a.webp"
     if up.startswith("8 SOLES 1827"):
@@ -143,6 +145,7 @@ def _medalla(nombre: str) -> list[str]:
 
 # Otra cara de las series con foto, para que la moneda de la ficha se dé vuelta.
 _REVERSOS = {
+    "img/home/soles1859_8_bt_r.webp": "img/home/soles1859_8_bt_a.webp",
     "img/home/reales1825_a.webp": "img/home/reales1825_r.webp",
     "img/home/soles1827_8_a.webp": "img/home/soles1827_8_b.webp",
     "img/home/soles1827_4_r.webp": "img/home/soles1827_4_a.webp",
