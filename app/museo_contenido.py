@@ -92,19 +92,6 @@ PIEZAS = [
         "fuente": "Catálogo NumisBol",
     },
     {
-        "slug": "soles-1841-costitucin",
-        "a": "img/home/soles1841_costitucin_a.webp", "r": "img/home/soles1841_costitucin_r.webp",
-        "den": "8 Soles", "anio": "1841", "ceca": "Potosí",
-        "titulo": "El error COSTITUCIN",
-        "bajada": "Rarísima: a la leyenda le falta una letra y en Bolivia solo queda una pieza.",
-        "texto": [
-            "En 1841 la Casa de Moneda de Potosí acuñó 1.396.550 monedas de 8 soles (LR, Luis de Aguilar y Rafael Mariano Bustillos), pensadas sobre todo para el comercio con los países vecinos.",
-            "Entre tantas piezas, unas pocas salieron con un error en la leyenda del anverso: dice COSTITUCIN en lugar de CONSTITUCIÓN, con letras de menos.",
-            "Se conocen muy pocos ejemplares en colecciones privadas fuera de Bolivia, y dentro del país solo existe una pieza, en manos de Token King.",
-        ],
-        "fuente": "Catálogo NumisBol",
-    },
-    {
         "slug": "sol-1849-oruro",
         "a": "img/home/soles1849_1_r.webp", "r": "img/home/soles1849_1_a.webp",
         "den": "1 Sol", "anio": "1849", "ceca": "Oruro",
