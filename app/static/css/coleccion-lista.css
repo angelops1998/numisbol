@@ -84,8 +84,11 @@ body.page-cl { background: #16171b; }
   .cl .collection-layout { display: block; }
   .cl .filters-panel { border-radius: 20px; padding: 1rem 1.25rem; position: static; margin-bottom: 1.75rem; }
   .cl .filters-header { display: none; }
-  .cl .filters-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: end; }
-  .cl .filters-body { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)) minmax(0, 1.1fr); gap: 1rem; align-items: end; }
+  .cl .filters-form { display: block; }
+  /* Buscador en su propio renglón, ancho; abajo los demás filtros alineados. */
+  .cl .filters-body { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .cl .filters-body .fg-search { grid-column: 1 / -1; }
+  .cl .filters-body .filter-input, .cl .filters-body .ss-display { min-height: 48px; box-sizing: border-box; }
   .cl .filters-body .filter-group { margin: 0; min-width: 0; }
   .cl .filters-footer .cl-btn { width: auto; }
 }
