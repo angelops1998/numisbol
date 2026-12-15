@@ -332,9 +332,9 @@
 })();
 
 
-/* Zoom: las fotos de detalle (encapsulados, errores) se abren grandes al hacer clic. */
+/* Zoom: las fotos de detalle (encapsulados, errores) y las monedas de las fichas se abren grandes al hacer clic. */
 (function () {
-  const imgs = document.querySelectorAll('.vdetalle img');
+  const imgs = document.querySelectorAll('.vdetalle img, .ficha-img img');
   if (!imgs.length) return;
   let box = null;
   function cerrar() { if (box) { box.remove(); box = null; document.body.style.overflow = ''; } }
