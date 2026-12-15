@@ -199,10 +199,10 @@
   background: radial-gradient(400px 200px at 0% 50%, rgba(227,192,126,.07), transparent 70%), var(--panel); animation: cs-in 380ms var(--ease) backwards; }
 .cs .alb-ficha[hidden] { display: none; }
 .cs .af-caras { display: flex; gap: 12px; }
-.cs .af-caras img { width: 128px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; filter: drop-shadow(0 12px 16px rgba(0,0,0,.6)); }
-@media (hover: hover) { .cs .af-caras img { transition: transform .35s var(--ease); } .cs .af-caras img:hover { transform: scale(1.04); } }
-.cs .af-caras img { cursor: zoom-in; }
-.cs .af-caras img:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
+.cs .af-caras > img { width: 128px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; filter: drop-shadow(0 12px 16px rgba(0,0,0,.6)); }
+@media (hover: hover) { .cs .af-caras > img { transition: transform .35s var(--ease); } .cs .af-caras > img:hover { transform: scale(1.04); } }
+.cs .af-caras > img { cursor: zoom-in; }
+.cs .af-caras > img:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
 
 /* Visor de la foto en grande: la sala en penumbra con un foco sobre la moneda */
 .cs .cs-lb { background: radial-gradient(circle at 50% 45%, rgba(227,192,126,.08), transparent 55%), rgba(10,11,13,.96); }
@@ -265,7 +265,7 @@
   .cs .alb-h h3 { font-size: 19px; }
   .cs .alb-cnt { margin-left: 0; width: 100%; }
   .cs .alb-ficha { grid-template-columns: 1fr; padding: 16px; justify-items: start; }
-  .cs .af-caras img { width: 104px; }
+  .cs .af-caras > img { width: 104px; }
   .cs .af-hueco { width: 88px; }
   .cs .af-3d .sflip-btn { width: 128px; }
   .cs .af-anio { font-size: 34px; }
