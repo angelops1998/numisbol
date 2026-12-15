@@ -1,0 +1,29 @@
+{# Select de denominación agrupado por unidad (Soles: 1/2 sol, 1 sol… 8 soles).
+   grupos sale de denominaciones.opciones(); actual es la clave elegida ("sol:8"). #}
+{% macro select_denominacion(grupos, actual, nombre_actual) %}
+<div class="filter-group">
+    <label class="filter-label">Denominación</label>
+    <div class="searchable-select" data-name="denominacion">
+        <input type="hidden" name="denominacion" value="{{ actual }}">
+        <div class="ss-display" tabindex="0">
+            <span class="ss-value {% if not nombre_actual %}placeholder{% endif %}">{{ nombre_actual or 'Todas' }}</span>
+            <span class="ss-arrow">▾</span>
+        </div>
+        <div class="ss-dropdown">
+            <div class="ss-search-wrap">
+                <input type="text" class="ss-search" placeholder="Ej.: 8 soles, 20 centavos…">
+            </div>
+            <ul class="ss-list">
+                <li class="ss-option {% if not nombre_actual %}ss-selected{% endif %}" data-value="">Todas</li>
+                {% for g in grupos %}
+                <li class="ss-group">{{ g.titulo }}</li>
+                <li class="ss-option {% if actual == g.clave %}ss-selected{% endif %}" data-value="{{ g.clave }}">{{ g.todos }} ({{ g.n }})</li>
+                {% for it in g.opciones %}
+                <li class="ss-option {% if actual == it.clave %}ss-selected{% endif %}" data-value="{{ it.clave }}">{{ it.texto }} ({{ it.n }})</li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endmacro %}

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Mi Colección — NumisBol{% endblock %}
+{% from "_denominacion.html" import select_denominacion %}
 {% block body_class %}page-cl{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}">
 <link rel="stylesheet" href="{{ static_v('css/coleccion-lista.css') }}">{% endblock %}
@@ -116,33 +117,7 @@
                         </div>
                     </div>
 
-                    <div class="filter-group">
-                        <label class="filter-label">Denominación</label>
-                        <div class="searchable-select" data-name="denominacion">
-                            <input type="hidden" name="denominacion" value="{{ filters.denominacion }}">
-                            <div class="ss-display" tabindex="0">
-                                <span class="ss-value {% if not denominacion_nombre %}placeholder{% endif %}">
-                                    {{ denominacion_nombre or 'Todas' }}
-                                </span>
-                                <span class="ss-arrow">▾</span>
-                            </div>
-                            <div class="ss-dropdown">
-                                <div class="ss-search-wrap">
-                                    <input type="text" class="ss-search" placeholder="Ej.: 8 soles, 20 centavos…">
-                                </div>
-                                <ul class="ss-list">
-                                    <li class="ss-option {% if not denominacion_nombre %}ss-selected{% endif %}" data-value="">Todas</li>
-                                    {% for g in denominaciones %}
-                                    <li class="ss-group">{{ g.titulo }}</li>
-                                    <li class="ss-option {% if filters.denominacion == g.clave %}ss-selected{% endif %}" data-value="{{ g.clave }}">{{ g.todos }} ({{ g.n }})</li>
-                                    {% for it in g.opciones %}
-                                    <li class="ss-option {% if filters.denominacion == it.clave %}ss-selected{% endif %}" data-value="{{ it.clave }}">{{ it.texto }} ({{ it.n }})</li>
-                                    {% endfor %}
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
+                    {{ select_denominacion(denominaciones, filters.denominacion, denominacion_nombre) }}
 
                     <div class="filter-group">
                         <label class="filter-label">Material</label>

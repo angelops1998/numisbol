@@ -13,7 +13,7 @@ from ..models.coin import Coin, CustomOption
 from ..models.serie import Serie, SerieVariante
 from ..auth import get_current_user, get_current_user_optional
 from ..paises import COUNTRY_INFO, CONTINENTS
-from .. import denominaciones as D
+from .. import denominaciones as D, busqueda as B
 
 router = APIRouter(prefix="/coleccion", tags=["coleccion"])
 
@@ -395,45 +395,8 @@ PER_PAGE = 24
 
 # ── Listar / filtrar ─────────────────────────────────────────
 # ── Búsqueda de la colección ─────────────────────────────────
-_SIN_TILDE = ("áéíóúüàèìòùâêîôû", "aeiouuaeiouaeiou")
-_CAMPOS_BUSQUEDA = (Coin.name, Coin.denomination, Coin.currency_unit, Coin.mint, Coin.country,
-                    Coin.material, Coin.assayer, Coin.category, Coin.description)
-
-
-def _frase_denominacion(ws: list[str]) -> tuple[str, list[str]]:
-    """Si la búsqueda trae "8 soles" o "medio sol", devuelve su clave y el resto
-    de las palabras: así "2 soles" no encuentra "1/2 sol" ni cualquier cosa con un 2."""
-    for i in range(len(ws) - 1):
-        v = D.valor(ws[i])
-        if not v or (v.isdigit() and 1500 <= int(v) <= 2100):   # "1830 sol" es un año
-            continue
-        for n in (2, 1):   # "1 peso boliviano" antes que "1 peso"
-            if i + n < len(ws):
-                texto = " ".join(ws[i + 1:i + 1 + n])
-                u = D.unidad(texto) if n == 2 else D.unidad(D.raiz(texto))
-                if u and (n == 1 or u == "Peso boliviano"):
-                    return D.clave(v, u), ws[:i] + ws[i + 1 + n:]
-    return "", ws
-
-
-def _filtro_palabra(w: str):
-    """Cada palabra tiene que aparecer en algún campo (principio de palabra, sin
-    tildes, singular o plural). Los números van enteros: "8" no encuentra "1834"."""
-    def num(n):
-        return r"(^|[^0-9/])" + re.escape(n) + r"($|[^0-9/])"
-    alts = []
-    if re.fullmatch(r"[0-9][0-9/.]*", w):
-        alts.append(num(w))
-    else:
-        r = D.raiz(w)
-        alts += [r"\m" + re.escape(r), r"\m" + re.escape(w)]
-        if w in D.NUMEROS:
-            alts.append(num(D.NUMEROS[w]))
-    patron = "(" + "|".join(dict.fromkeys(alts)) + ")"
-    conds = [func.translate(func.lower(col), *_SIN_TILDE).op("~")(patron) for col in _CAMPOS_BUSQUEDA]
-    if w.isdigit() and len(w) <= 4:
-        conds.append(Coin.year == int(w))
-    return or_(*conds)
+CAMPOS_BUSQUEDA = (Coin.name, Coin.denomination, Coin.currency_unit, Coin.mint, Coin.country,
+                   Coin.material, Coin.assayer, Coin.category, Coin.description)
 
 
 @router.get("", response_class=HTMLResponse)
@@ -456,23 +419,11 @@ async def coleccion(
 
     # Denominación de cada moneda (de sus campos o del nombre). Las opciones del
     # select salen solo de lo que hay en el país elegido, con cuántas piezas.
-    piezas = (db.query(Coin.id, Coin.name, Coin.denomination, Coin.currency_unit, Coin.country, Coin.quantity)
+    piezas = (db.query(Coin.id, Coin.name, Coin.denomination, Coin.currency_unit, Coin.country)
               .filter(Coin.user_id == user.id).all())
-    claves, pares = {}, []
-    for c in piezas:
-        v, u = D.de_moneda(c)
-        claves[c.id] = D.clave(v, u)
-        if u and (not pais or c.country == pais):
-            pares.append((v, u, 1))
-    denominaciones = D.opciones(pares)
-
-    ws = D.palabras(q)
-    frase, ws = _frase_denominacion(ws)
-    for w in ws:
-        query = query.filter(_filtro_palabra(w))
-    for f in (frase, denominacion.strip()):
-        if f:
-            query = query.filter(Coin.id.in_([i for i, k in claves.items() if k and D.coincide(k, f)] or [0]))
+    claves, denominaciones = B.claves_y_opciones(piezas, D.de_moneda,
+                                                 lambda c: not pais or c.country == pais)
+    query = B.filtrar(query, q, CAMPOS_BUSQUEDA, (Coin.year,), Coin.id, claves, denominacion)
 
     if categoria:
         query = query.filter(Coin.category == categoria)
@@ -789,8 +740,7 @@ async def api_search_coins(request: Request, q: str = "", id: int = 0, limit: in
     if id:
         base = base.filter(Coin.id == id)
     else:
-        for w in D.palabras(q):
-            base = base.filter(_filtro_palabra(w))
+        base = B.filtrar(base, q, CAMPOS_BUSQUEDA, (Coin.year,))
     coins = base.order_by(Coin.name).limit(limit).all()
     return JSONResponse([{
         "id":        c.id,

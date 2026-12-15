@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Request, Form, File, UploadFile, HTTPExc
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func
+from .. import busqueda as B
 from ..database import get_db
 from ..models.pregunta import Pregunta, Respuesta
 from ..auth import get_current_user, get_current_user_optional
@@ -28,9 +29,7 @@ async def lista(request: Request, db: Session = Depends(get_db),
         return templates.TemplateResponse(request, "preguntas/acceso_requerido.html", {})
 
     query = db.query(Pregunta)
-    if q.strip():
-        like = f"%{q.strip()}%"
-        query = query.filter(Pregunta.titulo.ilike(like))
+    query = B.filtrar(query, q, (Pregunta.titulo, Pregunta.cuerpo))
     if sin_respuesta:
         query = query.filter(Pregunta.is_closed.isnot(True), ~Pregunta.respuestas.any())
 

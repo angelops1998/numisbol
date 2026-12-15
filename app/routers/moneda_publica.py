@@ -9,6 +9,8 @@ from ..models.coin import Coin
 from ..models.coin_like import CoinLike
 from ..models.user import User
 from ..auth import get_current_user_optional
+from .. import denominaciones as D, busqueda as B
+from .coleccion import CAMPOS_BUSQUEDA
 
 router = APIRouter(prefix="/moneda", tags=["moneda-publica"])
 galeria_router = APIRouter(prefix="/monedas", tags=["monedas-publicas"])
@@ -79,6 +81,7 @@ async def galeria(
     pais: str = "",
     material: str = "",
     categoria: str = "",
+    denominacion: str = "",
     tipo: str = "",
     coleccionista: str = "",
     anio_desde: str = "",
@@ -91,17 +94,12 @@ async def galeria(
 
     query = _publicas(db).options(joinedload(Coin.owner))
 
-    if q:
-        query = query.filter(or_(
-            Coin.name.ilike(f"%{q}%"),
-            Coin.denomination.ilike(f"%{q}%"),
-            Coin.mint.ilike(f"%{q}%"),
-            Coin.country.ilike(f"%{q}%"),
-            Coin.description.ilike(f"%{q}%"),
-            Coin.currency_unit.ilike(f"%{q}%"),
-            Coin.material.ilike(f"%{q}%"),
-            Coin.assayer.ilike(f"%{q}%"),
-        ))
+    piezas = (_publicas(db).with_entities(Coin.id, Coin.name, Coin.denomination,
+                                          Coin.currency_unit, Coin.country).all())
+    claves, denominaciones = B.claves_y_opciones(piezas, D.de_moneda,
+                                                 lambda c: not pais or c.country == pais)
+    query = B.filtrar(query, q, CAMPOS_BUSQUEDA + (User.username, User.full_name), (Coin.year,),
+                      Coin.id, claves, denominacion)
     if pais:
         query = query.filter(Coin.country == pais)
     if material:
@@ -152,7 +150,7 @@ async def galeria(
     )
 
     filters = {
-        "q": q, "pais": pais, "material": material, "categoria": categoria,
+        "q": q, "pais": pais, "material": material, "denominacion": denominacion, "categoria": categoria,
         "tipo": tipo, "coleccionista": coleccionista,
         "anio_desde": anio_desde, "anio_hasta": anio_hasta, "orden": orden,
     }
@@ -165,6 +163,8 @@ async def galeria(
         "pagina": pagina,
         "total_paginas": total_paginas,
         "filters": filters,
+        "denominaciones": denominaciones,
+        "denominacion_nombre": D.nombre_filtro(denominacion, denominaciones),
         "countries": _opciones(db, Coin.country),
         "materials": _opciones(db, Coin.material),
         "categories": _opciones(db, Coin.category),

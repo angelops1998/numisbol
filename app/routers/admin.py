@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func, case, desc
 from ..database import get_db
+from .. import denominaciones as D, busqueda as B
 from ..models.user import User
 from ..models.listing import Listing
 from ..models.coin import Coin
@@ -72,9 +73,7 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
 async def usuarios(request: Request, q: str = "", db: Session = Depends(get_db)):
     user = require_admin(request, db)
     query = db.query(User)
-    if q.strip():
-        like = f"%{q.strip()}%"
-        query = query.filter(User.username.ilike(like) | User.email.ilike(like))
+    query = B.filtrar(query, q, (User.username, User.email, User.full_name), prefijo=False)
     users = query.order_by(User.created_at.desc()).all()
     return templates.TemplateResponse(request, "admin/usuarios.html", {
         "user": user, "users": users, "q": q,
@@ -127,7 +126,7 @@ async def admin_mercado(request: Request, q: str = "", pagina: int = 1, db: Sess
     PER_PAGE = 20
     query = db.query(Listing)
     if q.strip():
-        query = query.filter(Listing.title.ilike(f"%{q.strip()}%"))
+        query = B.filtrar(query, q, (Listing.title, Listing.coin_name))
     total = query.count()
     total_paginas = max(1, (total + PER_PAGE - 1) // PER_PAGE)
     pagina = max(1, min(pagina, total_paginas))
@@ -157,7 +156,7 @@ async def admin_preguntas(request: Request, q: str = "", pagina: int = 1, db: Se
     PER_PAGE = 20
     query = db.query(Pregunta)
     if q.strip():
-        query = query.filter(Pregunta.titulo.ilike(f"%{q.strip()}%"))
+        query = B.filtrar(query, q, (Pregunta.titulo,))
     total = query.count()
     total_paginas = max(1, (total + PER_PAGE - 1) // PER_PAGE)
     pagina = max(1, min(pagina, total_paginas))
@@ -188,7 +187,7 @@ async def admin_blog(request: Request, q: str = "", pagina: int = 1, db: Session
     PER_PAGE = 20
     query = db.query(BlogPost)
     if q.strip():
-        query = query.filter(BlogPost.titulo.ilike(f"%{q.strip()}%"))
+        query = B.filtrar(query, q, (BlogPost.titulo,))
     total = query.count()
     total_paginas = max(1, (total + PER_PAGE - 1) // PER_PAGE)
     pagina = max(1, min(pagina, total_paginas))
@@ -214,7 +213,7 @@ async def admin_eliminar_post(pid: int, request: Request, db: Session = Depends(
 # ── Colección ─────────────────────────────────────────────────────────────────
 
 @router.get("/coleccion", response_class=HTMLResponse)
-async def admin_coleccion(request: Request, uid: int = 0, q: str = "", pagina: int = 1, vacios: int = 0, db: Session = Depends(get_db)):
+async def admin_coleccion(request: Request, uid: int = 0, q: str = "", denominacion: str = "", pagina: int = 1, vacios: int = 0, db: Session = Depends(get_db)):
     user = require_admin(request, db)
     users = db.query(User).order_by(User.username).all()
 
@@ -225,14 +224,17 @@ async def admin_coleccion(request: Request, uid: int = 0, q: str = "", pagina: i
     usuario_sel = None
     resumen = []
     resumen_total = {"usuarios_con": 0, "n_items": 0, "piezas": 0, "vacios": 0}
+    denominaciones = []
 
     if uid:
         usuario_sel = db.query(User).filter(User.id == uid).first()
         if not usuario_sel:
             return RedirectResponse(url="/admin/coleccion", status_code=302)
         query = db.query(Coin).filter(Coin.user_id == uid)
-        if q.strip():
-            query = query.filter(Coin.name.ilike(f"%{q.strip()}%"))
+        from .coleccion import CAMPOS_BUSQUEDA
+        piezas = db.query(Coin.id, Coin.name, Coin.denomination, Coin.currency_unit).filter(Coin.user_id == uid).all()
+        claves, denominaciones = B.claves_y_opciones(piezas, D.de_moneda)
+        query = B.filtrar(query, q, CAMPOS_BUSQUEDA, (Coin.year,), Coin.id, claves, denominacion)
         total = query.count()
         total_paginas = max(1, (total + PER_PAGE - 1) // PER_PAGE)
         pagina = max(1, min(pagina, total_paginas))
@@ -258,8 +260,8 @@ async def admin_coleccion(request: Request, uid: int = 0, q: str = "", pagina: i
             .group_by(User.id)
         )
         if q.strip():
-            like = f"%{q.strip()}%"
-            rq = rq.filter(User.username.ilike(like) | User.email.ilike(like) | User.full_name.ilike(like))
+            for c in B.palabras(q, (User.username, User.email, User.full_name), prefijo=False):
+                rq = rq.filter(c)
         resumen = rq.order_by(desc("items"), User.username).all()
         resumen_total = {
             "usuarios_con": sum(1 for r in resumen if r.items),
@@ -275,6 +277,7 @@ async def admin_coleccion(request: Request, uid: int = 0, q: str = "", pagina: i
         "usuario_sel": usuario_sel, "uid": uid, "q": q,
         "total": total, "pagina": pagina, "total_paginas": total_paginas,
         "resumen": resumen, "resumen_total": resumen_total, "vacios": vacios,
+        "denominaciones": denominaciones, "denominacion": denominacion,
     })
 
 
@@ -350,8 +353,19 @@ async def admin_series(request: Request, db: Session = Depends(get_db)):
     for p in db.query(SeriePrecio).all():
         por_serie.setdefault(p.serie_id, []).append(p)
     resumenes = {sid: _resumen_precios(ps) for sid, ps in por_serie.items()}
+    # Denominaciones de cada serie (del nombre, o de las notas si mezcla varias).
+    notas: dict[int, list] = {}
+    for sid, nota in db.query(SerieVariante.serie_id, SerieVariante.nota).all():
+        notas.setdefault(sid, []).append(nota)
+    dens, pares = {}, []
+    for s in series:
+        v, u = D.de_texto(s.nombre)
+        propias = {(v, u)} if u else {D.de_texto(n) for n in notas.get(s.id, [])} - {(None, None)}
+        dens[s.id] = " ".join(sorted(D.clave(*p) for p in propias))
+        pares += [(pv, pu, 1) for pv, pu in propias]
     return templates.TemplateResponse(request, "admin/series.html", {
         "user": user, "series": series, "conteos": conteos,
+        "dens": dens, "denominaciones": D.opciones(pares),
         "resumenes": resumenes,
         "total_variantes": sum(conteos.values()),
         "total_precios": sum(len(ps) for ps in por_serie.values()),

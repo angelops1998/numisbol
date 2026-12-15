@@ -28,11 +28,25 @@
                 <div class="form-group" style="margin:0;flex:1;min-width:180px">
                     <label class="form-label" style="font-size:.75rem">{{ 'Buscar moneda' if uid else 'Buscar usuario' }}</label>
                     <input type="search" name="q" value="{{ q }}"
-                           placeholder="{{ 'Nombre...' if uid else 'Usuario, email o nombre...' }}"
+                           placeholder="{{ 'Ej.: 8 soles 1830, Potosí…' if uid else 'Usuario, email o nombre...' }}"
                            class="form-input admin-search-input" style="max-width:100%">
                 </div>
+                {% if uid and denominaciones %}
+                <div class="form-group" style="margin:0;min-width:160px">
+                    <label class="form-label" style="font-size:.75rem">Denominación</label>
+                    <select name="denominacion" class="form-input" onchange="this.form.submit()">
+                        <option value="">Todas</option>
+                        {% for g in denominaciones %}
+                        <optgroup label="{{ g.titulo }}">
+                            <option value="{{ g.clave }}" {% if denominacion == g.clave %}selected{% endif %}>{{ g.todos }} ({{ g.n }})</option>
+                            {% for it in g.opciones %}<option value="{{ it.clave }}" {% if denominacion == it.clave %}selected{% endif %}>{{ it.texto }} ({{ it.n }})</option>{% endfor %}
+                        </optgroup>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
                 <button type="submit" class="btn btn-primary btn-sm" style="margin-bottom:.05rem">Buscar</button>
-                {% if q or uid %}
+                {% if q or uid or denominacion %}
                 <a href="/admin/coleccion{{ '?uid=' ~ uid if uid }}" class="btn btn-outline btn-sm" style="margin-bottom:.05rem">Limpiar</a>
                 {% endif %}
                 {% if uid %}
@@ -117,12 +131,12 @@
 
         {% if total_paginas > 1 %}
         <div class="pq-pagination" style="margin-top:1.5rem">
-            {% if pagina > 1 %}<a href="?uid={{ uid }}&q={{ q }}&pagina={{ pagina-1 }}" class="pag-btn">← Anterior</a>{% else %}<span class="pag-btn pag-disabled">← Anterior</span>{% endif %}
+            {% if pagina > 1 %}<a href="?uid={{ uid }}&q={{ q|urlencode }}&denominacion={{ denominacion|urlencode }}&pagina={{ pagina-1 }}" class="pag-btn">← Anterior</a>{% else %}<span class="pag-btn pag-disabled">← Anterior</span>{% endif %}
             {% for p in range(1, total_paginas+1) %}
                 {% if p == pagina %}<span class="pag-btn pag-active">{{ p }}</span>
-                {% elif p == 1 or p == total_paginas or (p >= pagina-2 and p <= pagina+2) %}<a href="?uid={{ uid }}&q={{ q }}&pagina={{ p }}" class="pag-btn">{{ p }}</a>{% endif %}
+                {% elif p == 1 or p == total_paginas or (p >= pagina-2 and p <= pagina+2) %}<a href="?uid={{ uid }}&q={{ q|urlencode }}&denominacion={{ denominacion|urlencode }}&pagina={{ p }}" class="pag-btn">{{ p }}</a>{% endif %}
             {% endfor %}
-            {% if pagina < total_paginas %}<a href="?uid={{ uid }}&q={{ q }}&pagina={{ pagina+1 }}" class="pag-btn">Siguiente →</a>{% else %}<span class="pag-btn pag-disabled">Siguiente →</span>{% endif %}
+            {% if pagina < total_paginas %}<a href="?uid={{ uid }}&q={{ q|urlencode }}&denominacion={{ denominacion|urlencode }}&pagina={{ pagina+1 }}" class="pag-btn">Siguiente →</a>{% else %}<span class="pag-btn pag-disabled">Siguiente →</span>{% endif %}
         </div>
         {% endif %}
 

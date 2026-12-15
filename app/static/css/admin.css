@@ -507,3 +507,4 @@
     .admin-table.sd-tabla .sd-c-anio input { min-width: 4.4rem; }
     .sd-barra { left: 1rem; right: 1rem; transform: none; justify-content: space-between; border-radius: var(--radius-lg); }
 }
+.sx-toolbar .sx-den { flex: 0 1 230px; min-width: 160px; cursor: pointer; }

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_denominacion.html" import select_denominacion %}
 {% block title %}Mercado — NumisBol{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">{% endblock %}
 
@@ -29,7 +30,7 @@
         <button class="filters-toggle-btn" id="filtersToggle" aria-expanded="false">
             <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="10" y2="18"/></svg>
             Filtros
-            {% if filters.q or filters.tipo or filters.condicion or filters.pais or filters.precio_max or filters.verificado %}
+            {% if filters.q or filters.tipo or filters.condicion or filters.pais or filters.denominacion or filters.precio_max or filters.verificado %}
             <span class="filters-active-dot"></span>
             {% endif %}
         </button>
@@ -52,7 +53,7 @@
                     <div class="filter-group">
                         <label class="filter-label">Buscar</label>
                         <input type="search" name="q" value="{{ filters.q }}"
-                            placeholder="Nombre, país..." class="filter-input">
+                            placeholder="Ej.: 8 soles 1830, Potosí…" class="filter-input">
                     </div>
 
                     <div class="filter-group">
@@ -129,6 +130,8 @@
                             </div>
                         </div>
                     </div>
+
+                    {{ select_denominacion(denominaciones, filters.denominacion, denominacion_nombre) }}
 
                     <div class="filter-group">
                         <label class="filter-label">Vendedor</label>
@@ -234,7 +237,7 @@
                 </div>
 
                 {% if total_paginas > 1 %}
-                {% set base = '/mercado?' ~ ('q=' ~ filters.q ~ '&' if filters.q) ~ ('tipo=' ~ filters.tipo ~ '&' if filters.tipo) ~ ('condicion=' ~ filters.condicion ~ '&' if filters.condicion) ~ ('pais=' ~ filters.pais ~ '&' if filters.pais) ~ ('precio_max=' ~ filters.precio_max ~ '&' if filters.precio_max) ~ ('orden=' ~ filters.orden ~ '&' if filters.orden) %}
+                {% set base = '/mercado?' ~ filters_qs ~ ('&' if filters_qs) %}
                 <div class="pagination">
                     {% if pagina > 1 %}
                     <a href="{{ base }}pagina={{ pagina - 1 }}" class="pag-btn">← Anterior</a>
@@ -263,7 +266,7 @@
                 {% else %}
                 <div class="empty-state">
                     <div class="empty-icon">🛒</div>
-                    {% if filters.q or filters.tipo or filters.condicion or filters.pais %}
+                    {% if filters.q or filters.tipo or filters.condicion or filters.pais or filters.denominacion %}
                         <h3>Sin resultados</h3>
                         <p>No hay anuncios con esos criterios.</p>
                         <a href="/mercado" class="btn btn-outline">Limpiar filtros</a>

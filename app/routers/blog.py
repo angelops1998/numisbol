@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, Request, Form, UploadFile, File, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, extract, func as sqlfunc
+from sqlalchemy import or_, and_, true as sa_true, extract, func as sqlfunc
 from typing import List, Optional
 from ..database import get_db
+from .. import busqueda as B
 from ..models.blog import BlogPost, BlogCategoria, BlogPostImagen, blog_post_categorias, slugify
 from ..models.user import User
 from ..auth import get_current_user, get_current_user_optional
@@ -88,11 +89,7 @@ async def blog_index(
     destacado_q = db.query(BlogPost).filter(BlogPost.publicado == True)
     if hay_filtro:
         if q.strip():
-            term = f"%{q.strip()}%"
-            destacado_q = destacado_q.filter(
-                or_(BlogPost.titulo.ilike(term), BlogPost.extracto.ilike(term),
-                    BlogPost.contenido.ilike(term))
-            )
+            destacado_q = B.filtrar(destacado_q, q, (BlogPost.titulo, BlogPost.extracto, BlogPost.contenido))
         if categoria:
             destacado_q = _apply_cat_filter(destacado_q, categoria)
         if anio:
@@ -106,16 +103,12 @@ async def blog_index(
     posts_q = db.query(BlogPost).filter(BlogPost.publicado == True)
 
     if q.strip():
-        term = f"%{q.strip()}%"
-        ilike_filter = or_(
-            BlogPost.titulo.ilike(term),
-            BlogPost.extracto.ilike(term),
-            BlogPost.categorias.any(BlogCategoria.nombre.ilike(term)),
-            BlogPost.autor.has(or_(
-                User.full_name.ilike(term),
-                User.username.ilike(term),
-            )),
-        )
+        # Cada palabra en el título, el extracto, el texto, una categoría o el autor.
+        ilike_filter = and_(*[or_(
+            B.palabra(w, (BlogPost.titulo, BlogPost.extracto, BlogPost.contenido)),
+            BlogPost.categorias.any(B.palabra(w, (BlogCategoria.nombre,))),
+            BlogPost.autor.has(B.palabra(w, (User.full_name, User.username))),
+        ) for w in B.D.palabras(q)] or [sa_true()])
         if _check_trgm(db):
             TRGM_MIN = 0.35
             posts_q = posts_q.filter(

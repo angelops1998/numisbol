@@ -186,22 +186,19 @@
       t: el.querySelector('dt').textContent, d: el.querySelector('dd').textContent,
     }));
     const empty = document.getElementById('glosEmpty');
-    const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    const mark = (txt, n) => {
-      if (!n) return esc(txt);
-      const i = norm(txt).indexOf(n);
-      return i < 0 ? esc(txt) : esc(txt.slice(0, i)) + '<mark>' + esc(txt.slice(i, i + n.length)) + '</mark>' + esc(txt.slice(i + n.length));
-    };
+    // Por palabras (js/busqueda.js): "resellos potosi" encuentra "resello" en Potosí.
     q.addEventListener('input', () => {
-      const n = norm(q.value.trim());
-      let vis = 0;
-      terms.forEach((x) => {
-        const ok = !n || norm(x.t).includes(n) || norm(x.d).includes(n);
-        x.el.hidden = !ok;
-        if (ok) { vis++; x.el.classList.add('in'); x.dt.innerHTML = mark(x.t, n); x.dd.innerHTML = mark(x.d, n); }
+      const r = Busqueda.filtrar(q.value, terms.map((x) => x.el), (el) => {
+        const x = terms.find((t) => t.el === el);
+        return x.t + ' ' + x.d;
       });
-      empty.hidden = vis > 0;
+      terms.forEach((x) => {
+        if (x.el.hidden) return;
+        x.el.classList.add('in');
+        x.dt.innerHTML = Busqueda.resaltar(x.t, r.tokens, r.aprox);
+        x.dd.innerHTML = Busqueda.resaltar(x.d, r.tokens, r.aprox);
+      });
+      empty.hidden = r.visibles > 0;
     });
   }
 })();

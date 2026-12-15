@@ -53,6 +53,17 @@
         <div class="sx-toolbar">
             <input type="search" id="sx-buscar" class="admin-search-input" placeholder="Buscar serie… (atajo: /)"
                    autocomplete="off">
+            {% if denominaciones %}
+            <select id="sx-den" class="admin-search-input sx-den" aria-label="Denominación">
+                <option value="">Todas las denominaciones</option>
+                {% for g in denominaciones %}
+                <optgroup label="{{ g.titulo }}">
+                    <option value="{{ g.clave }}">{{ g.todos }} ({{ g.n }})</option>
+                    {% for it in g.opciones %}<option value="{{ it.clave }}">{{ it.texto }} ({{ it.n }})</option>{% endfor %}
+                </optgroup>
+                {% endfor %}
+            </select>
+            {% endif %}
             <div class="sx-filtros" role="group" aria-label="Filtrar">
                 <button type="button" class="sx-chip is-on" data-filtro="">Todas</button>
                 <button type="button" class="sx-chip" data-filtro="sin-variantes">Sin variantes</button>
@@ -78,7 +89,7 @@
                     {% set r = resumenes.get(s.id) %}
                     <tr class="sx-fila{% if not s.activo %} is-oculta{% endif %}"
                         data-href="/admin/series/{{ s.id }}"
-                        data-buscar="{{ s.nombre|lower }}"
+                        data-buscar="{{ s.nombre }}" data-dens="{{ dens.get(s.id, '') }}"
                         data-variantes="{{ nv }}" data-precios="{{ 1 if r else 0 }}" data-activo="{{ 1 if s.activo else 0 }}">
                         <td class="sx-col-orden">
                             <form method="post" action="/admin/series/{{ s.id }}/orden" class="sx-orden-form">
@@ -125,4 +136,5 @@
 </div>
 {% endblock %}
 
-{% block extra_scripts %}<script src="{{ static_v('js/admin-series.js') }}"></script>{% endblock %}
+{% block extra_scripts %}<script src="{{ static_v('js/busqueda.js') }}"></script>
+<script src="{{ static_v('js/admin-series.js') }}"></script>{% endblock %}

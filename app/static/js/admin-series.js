@@ -4,7 +4,6 @@
 (function () {
     'use strict';
 
-    function norm(s) { return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
     function $(sel, root) { return (root || document).querySelector(sel); }
     function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
@@ -60,16 +59,12 @@
     }
 
     // Filtro de texto genérico sobre filas con data-buscar
+    // Búsqueda por palabras (js/busqueda.js): sin tildes, singular/plural, erratas.
     function filtrar(input, filas, vacio, extra) {
-        var q = norm(input ? input.value.trim() : '');
-        var visibles = 0;
-        filas.forEach(function (tr) {
-            var ok = (!q || norm(tr.dataset.buscar).indexOf(q) !== -1) && (!extra || extra(tr));
-            tr.hidden = !ok;
-            if (ok) visibles++;
-        });
-        if (vacio) vacio.hidden = visibles > 0;
-        return visibles;
+        var r = Busqueda.filtrar(input ? input.value : '', filas,
+                                 function (tr) { return tr.dataset.buscar; }, extra);
+        if (vacio) vacio.hidden = r.visibles > 0;
+        return r.visibles;
     }
 
     // "/" enfoca el buscador (como en GitHub/Gmail)
@@ -98,7 +93,18 @@
             'sin-precios':   function (tr) { return tr.dataset.precios === '0'; },
             'ocultas':       function (tr) { return tr.dataset.activo === '0'; },
         };
-        function aplicar() { filtrar(buscar, filas, vacio, reglas[filtro]); }
+        var den = $('#sx-den');
+        function aplicar() {
+            var d = den ? den.value : '';
+            filtrar(buscar, filas, vacio, function (tr) {
+                var ok = reglas[filtro](tr);
+                if (ok && d) ok = (tr.dataset.dens || '').split(' ').some(function (k) {
+                    return d.slice(-1) === ':' ? k.indexOf(d) === 0 : k === d;
+                });
+                return ok;
+            });
+        }
+        if (den) den.addEventListener('change', aplicar);
         buscar.addEventListener('input', aplicar);
         buscar.addEventListener('keydown', function (e) {
             // Enter con un solo resultado abre la serie

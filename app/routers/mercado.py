@@ -18,6 +18,8 @@ router = APIRouter(prefix="/mercado", tags=["mercado"])
 PER_PAGE = 20
 
 from ..imagenes import save_upload as _save_upload
+from urllib.parse import urlencode
+from .. import busqueda as B
 
 CONDITIONS = [c for _, items in CONDITION_GROUPS for c in items]
 
@@ -27,6 +29,20 @@ def save_upload(file: UploadFile) -> Optional[str]:
 
 
 # ── Explorar mercado ─────────────────────────────────────────
+CAMPOS_BUSQUEDA = (Listing.title, Listing.coin_name, Listing.coin_country, Listing.coin_material,
+                   Listing.description)
+
+
+def _denominacion_anuncio(a):
+    """(valor, unidad) de un anuncio: la moneda vinculada, si no el nombre o el título."""
+    for nombre in (a.coin_name, a.title):
+        v, u = B.D.de_moneda(type("M", (), {"name": nombre, "denomination": a.denomination,
+                                            "currency_unit": a.currency_unit})())
+        if u:
+            return v, u
+    return None, None
+
+
 @router.get("", response_class=HTMLResponse)
 async def mercado(
     request: Request,
@@ -35,6 +51,7 @@ async def mercado(
     condicion: str = "",
     precio_max: str = "",
     pais: str = "",
+    denominacion: str = "",
     orden: str = "reciente",
     verificado: str = "",
     pagina: int = 1,
@@ -48,13 +65,14 @@ async def mercado(
 
     query = db.query(Listing).filter(Listing.status == ListingStatus.activo)
 
-    if q:
-        query = query.filter(or_(
-            Listing.title.ilike(f"%{q}%"),
-            Listing.coin_name.ilike(f"%{q}%"),
-            Listing.coin_country.ilike(f"%{q}%"),
-            Listing.description.ilike(f"%{q}%"),
-        ))
+    # Denominación de cada anuncio: de su moneda, si no del nombre o del título.
+    anuncios = (query.outerjoin(Coin, Listing.coin_id == Coin.id)
+                .with_entities(Listing.id, Listing.title, Listing.coin_name, Listing.coin_country,
+                               Coin.denomination, Coin.currency_unit).all())
+    claves, denominaciones = B.claves_y_opciones(
+        anuncios, _denominacion_anuncio,
+        lambda a: not pais or B.D.norm(pais) in B.D.norm(a.coin_country))
+    query = B.filtrar(query, q, CAMPOS_BUSQUEDA, (Listing.coin_year,), Listing.id, claves, denominacion)
     if tipo:
         query = query.filter(Listing.listing_type == tipo)
     if condicion:
@@ -80,8 +98,8 @@ async def mercado(
     pagina = min(pagina, total_paginas)
     listings = query.offset((pagina - 1) * PER_PAGE).limit(PER_PAGE).all()
 
-    filters = {"q": q, "tipo": tipo, "condicion": condicion,
-               "precio_max": precio_max, "pais": pais, "orden": orden, "verificado": verificado}
+    filters = {"q": q, "tipo": tipo, "condicion": condicion, "precio_max": precio_max,
+               "pais": pais, "denominacion": denominacion, "orden": orden, "verificado": verificado}
 
     return templates.TemplateResponse(request, "mercado/lista.html", {
         "user": user,
@@ -93,6 +111,9 @@ async def mercado(
         "tipos": list(ListingType),
         "conditions": CONDITIONS,
         "countries": COUNTRIES,
+        "denominaciones": denominaciones,
+        "denominacion_nombre": B.D.nombre_filtro(denominacion, denominaciones),
+        "filters_qs": urlencode({k: v for k, v in filters.items() if v}),
     })
 
 
@@ -446,8 +467,7 @@ async def reporte_ventas(
         Listing.user_id == user.id,
         Listing.status == ListingStatus.vendido,
     )
-    if q:
-        query = query.filter(Listing.title.ilike(f"%{q}%"))
+    query = B.filtrar(query, q, CAMPOS_BUSQUEDA, (Listing.coin_year,))
     if desde:
         try:
             query = query.filter(Listing.sold_at >= datetime.strptime(desde, "%Y-%m-%d"))
