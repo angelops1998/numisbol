@@ -7,7 +7,7 @@
 <a href="/moneda/{{ coin.id }}" class="coin-item">
     <div class="coin-item-img">
         {% if coin.image_url %}
-            <img src="{{ coin.image_url }}" alt="{{ coin.name }}" loading="lazy">
+            <img src="{{ miniatura(coin.image_url) }}" alt="{{ coin.name }}" loading="lazy" decoding="async">
         {% else %}
             <div class="coin-item-no-img">{% if coin.tipo == 'billete' %}💵{% else %}🪙{% endif %}</div>
         {% endif %}
@@ -52,7 +52,7 @@
 <a href="/moneda/{{ coin.id }}" class="cl-card" style="--i:{{ i }}">
     <div class="cl-well">
         {% if coin.image_url %}
-            <img src="{{ coin.image_url }}" alt="{{ coin.name }}" loading="lazy">
+            <img src="{{ miniatura(coin.image_url) }}" alt="{{ coin.name }}" loading="lazy" decoding="async">
         {% else %}
             <span class="cl-blank" aria-hidden="true"></span>
         {% endif %}

@@ -117,7 +117,7 @@
                         <a href="/coleccion/{{ coin.id }}" class="ce-top-row">
                             <span class="ce-top-n">{{ loop.index }}</span>
                             <span class="ce-top-img">
-                                {% if coin.image_url %}<img src="{{ coin.image_url }}" alt="" loading="lazy">
+                                {% if coin.image_url %}<img src="{{ miniatura(coin.image_url, 160) }}" alt="" loading="lazy" decoding="async">
                                 {% else %}<span class="cl-blank" aria-hidden="true"></span>{% endif %}
                             </span>
                             <span class="ce-top-info">

@@ -743,3 +743,10 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
   .mu .sala-historia-wrap.abierto .sala-historia{max-height:none}
   .mu .sala-mas{display:inline-flex;align-items:center;margin-top:10px;padding:10px 18px;min-height:44px;background:none;border:1px solid var(--line);border-radius:999px;color:inherit;font:500 13px var(--f-body);cursor:pointer}
 }
+
+/* Celular: la moneda de la vitrina sin drop-shadow (se repinta en cada giro); sombra fija debajo */
+@media (hover: none) {
+  .mu .vit-coin { filter: none; isolation: isolate; }
+  .mu .vit-coin::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -14px; height: 22px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); pointer-events: none; }
+}

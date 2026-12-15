@@ -264,7 +264,7 @@
                 <a href="/mercado/{{ o.id }}" class="market-card">
                     <div class="market-card-img">
                         {% if o.image_url %}
-                            <img src="{{ o.image_url }}" alt="{{ o.title }}" loading="lazy">
+                            <img src="{{ miniatura(o.image_url) }}" alt="{{ o.title }}" loading="lazy" decoding="async">
                         {% else %}
                             <div class="coin-item-no-img">🪙</div>
                         {% endif %}

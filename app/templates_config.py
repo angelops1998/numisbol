@@ -91,3 +91,37 @@ def marcar_preguntas_vistas(db, user) -> None:
 
 
 templates.env.globals["avisos_preguntas"] = avisos_preguntas
+
+
+# ── Miniaturas: las tarjetas muestran ~200px, no la foto entera de 1600px ─────
+# Decodificar fotos grandes mientras se hace scroll es lo que más traba en el celular.
+_UPLOADS = _STATIC_DIR / "img" / "uploads"
+_miniaturas: dict[str, str] = {}
+
+def miniatura(url: str, lado: int = 480) -> str:
+    """URL de una copia chica (WebP) de una foto subida; se genera la primera vez que se pide."""
+    if not url or not url.startswith("/static/img/uploads/") or "/t/" in url:
+        return url or ""
+    clave = f"{url}@{lado}"
+    if clave in _miniaturas:
+        return _miniaturas[clave]
+    nombre = url.split("?", 1)[0].rsplit("/", 1)[-1]
+    origen = _UPLOADS / nombre
+    destino = _UPLOADS / "t" / f"{lado}-{Path(nombre).stem}.webp"
+    resultado = url
+    try:
+        if not destino.exists() or destino.stat().st_mtime < origen.stat().st_mtime:
+            from PIL import Image
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            with Image.open(origen) as img:
+                img.thumbnail((lado, lado), Image.LANCZOS)
+                tmp = destino.with_suffix(".tmp")
+                img.save(tmp, "WEBP", quality=80, method=4)
+                tmp.replace(destino)
+        resultado = f"/static/img/uploads/t/{destino.name}"
+    except Exception:
+        resultado = url
+    _miniaturas[clave] = resultado
+    return resultado
+
+templates.env.globals["miniatura"] = miniatura

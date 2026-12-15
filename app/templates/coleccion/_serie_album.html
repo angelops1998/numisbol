@@ -29,7 +29,7 @@
               {% if foto %}data-img="{{ foto[0] }}" data-imgr="{{ foto[1] or '' }}"{% endif %}
               aria-label="{{ v.anio or 'Sin año' }}{% if g.cod %} {{ g.cod }}{% endif %}: {{ 'la tenés' if si else 'te falta' }}{% if x.r %}, {{ rnom.get(x.r, '')|lower }}{% endif %}">
         <span class="vslot-hole">
-          {% if foto %}<img src="{{ foto[0] }}" alt="" loading="lazy" draggable="false">{% else %}<em>{{ v.anio or '—' }}</em>{% endif %}
+          {% if foto %}<img src="{{ miniatura(foto[0], 240) }}" alt="" loading="lazy" decoding="async" draggable="false">{% else %}<em>{{ v.anio or '—' }}</em>{% endif %}
           {% if x.r %}<span class="vslot-dot rar-{{ x.r|lower }}"></span>{% endif %}
         </span>
         {% if foto %}<span class="vslot-anio">{{ v.anio or '—' }}</span>{% endif %}

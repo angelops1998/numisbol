@@ -357,3 +357,14 @@
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
 })();
+
+/* Series (táctil): las monedas que giran solas se pausan cuando la vitrina sale de la pantalla. */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var cards = document.querySelectorAll('.cs-vit');
+  if (!cards.length) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target.classList.toggle('fuera', !e.isIntersecting); });
+  }, { rootMargin: '80px 0px' });
+  cards.forEach(function (c) { io.observe(c); });
+})();

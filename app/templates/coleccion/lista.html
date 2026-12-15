@@ -191,7 +191,7 @@
                     <a href="/coleccion/{{ coin.id }}" class="cl-card" style="--i:{{ loop.index0 }}">
                         <div class="cl-well">
                             {% if coin.image_url %}
-                                <img src="{{ coin.image_url }}" alt="{{ coin.name }}" loading="lazy">
+                                <img src="{{ miniatura(coin.image_url) }}" alt="{{ coin.name }}" loading="lazy" decoding="async">
                             {% else %}
                                 <span class="cl-blank" aria-hidden="true"></span>
                             {% endif %}

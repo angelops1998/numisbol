@@ -469,12 +469,12 @@
         decodificar(nueva);
         big.querySelector('.cs-big-cap').textContent = anio + ' · ' + pTitulo.textContent + (cap ? ' — ' + cap.textContent : '');
         const turn = window.coinFlipper(nueva, null, 11);   // menos capas: cada una es un disco del tamaño de la pantalla
-        const auto = () => { clearTimeout(bigT); bigT = setTimeout(() => { if (big.open && document.visibilityState === 'visible') turn(3000); auto(); }, 3600); };
-        caja.firstElementChild.addEventListener('click', () => { turn(1800); auto(); });
+        const auto = () => { clearTimeout(bigT); bigT = setTimeout(() => { if (big.open && document.visibilityState === 'visible') turn(1400); auto(); }, 3600); };
+        caja.firstElementChild.addEventListener('click', () => { turn(900); auto(); });
         bigDesde = sf.parentElement;
         big.showModal();
         caja.firstElementChild.focus({ preventScroll: true });
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { setTimeout(() => turn(2400), 350); auto(); }
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { setTimeout(() => turn(1200), 300); auto(); }
     }
     big.querySelector('.cs-big-x').addEventListener('click', () => big.close());
     big.addEventListener('click', e => { if (e.target === big) big.close(); });   // tocar fuera cierra
@@ -529,7 +529,7 @@
         decodificar(sf);
         if (sf && window.coinFlipper) {
             const turn = window.coinFlipper(sf);
-            const auto = () => { clearTimeout(giroT); giroT = setTimeout(() => { if (!caja.hidden && document.visibilityState === 'visible') turn(2600); auto(); }, 3200); };
+            const auto = () => { clearTimeout(giroT); giroT = setTimeout(() => { if (!caja.hidden && document.visibilityState === 'visible') turn(1400); auto(); }, 3200); };
             sf.parentElement.addEventListener('click', () => { clearTimeout(giroT); enGrande(sf, d.anio, caja.querySelector('.af-3d figcaption')); });
             sf.parentElement.setAttribute('aria-label', 'Ver la moneda en grande');
             if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto();

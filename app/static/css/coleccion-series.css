@@ -99,7 +99,9 @@
 /* En pantallas táctiles (sin hover) las monedas giran solas, desfasadas entre sí */
 @keyframes cs-giro { 0%, 30% { transform: rotateY(0); } 50%, 80% { transform: rotateY(180deg) rotateX(-6deg); } 100% { transform: rotateY(360deg); } }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
-  .cs .cs-vit .vit-flip { transition: none; animation: cs-giro 7s cubic-bezier(.45,0,.2,1) infinite; animation-delay: calc(var(--i, 0) * -1.7s); }
+  .cs .cs-vit .vit-flip { transition: none; animation: cs-giro 7s cubic-bezier(.45,0,.2,1) infinite; animation-delay: calc(var(--i, 0) * -1.7s); will-change: transform; }
+  /* Las que quedan fuera de la pantalla no giran (el JS marca .fuera) */
+  .cs .cs-vit.fuera .vit-flip { animation-play-state: paused; will-change: auto; }
   /* Con una serie abierta no se ven: se pausan, que si no el celular las sigue girando
      todas (y el desenfoque del fondo se recalcula en cada cuadro) y traba la moneda de adelante. */
   body.serie-panel-abierto .cs .cs-vit .vit-flip { animation-play-state: paused; }
@@ -334,3 +336,18 @@
   .cs .cs-frac-l { display: none; }
   .cs .cs-estado { font-size: 11px; padding: 3px 8px; }
 }
+
+/* ── Celular: sombras fijas en vez de filter ─────────────────
+   Un drop-shadow sobre una moneda que gira se vuelve a pintar en cada cuadro;
+   con varias vitrinas en pantalla el scroll se traba. La sombra pasa a ser
+   una mancha fija debajo y el canto usa la mitad de capas. */
+@media (hover: none) {
+  .cs .cs-vit .vit-coin, .cs .cs-vit--vacia .vit-coin, .cs .cs-vit--completa .vit-coin { filter: none; isolation: isolate; }
+  .cs .cs-vit .vit-coin::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -14px; height: 22px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); pointer-events: none; }
+  .cs .cs-vit--completa .vit-coin::after { content: ""; position: absolute; inset: -18%; border-radius: 50%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(227,192,126,.28), transparent); pointer-events: none; }
+  .cs .cs-vit--vacia .vit-flip .face { filter: grayscale(.7); }
+  .cs .cs-vit .vit-flip .edge:nth-of-type(even) { display: none; }
+}
+

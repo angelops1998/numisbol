@@ -283,7 +283,7 @@
             {% if listing %}
             <span class="ex">Lo último publicado</span>
             <div class="listing">
-              <img class="photo" src="{{ listing.image_url }}" alt="{{ listing.title }}" loading="lazy">
+              <img class="photo" src="{{ miniatura(listing.image_url) }}" alt="{{ listing.title }}" loading="lazy" decoding="async">
               <div style="min-width:0">
                 <span class="pill">{{ listing.listing_type.value|capitalize }}</span>
                 {% if listing.price %}<div class="price">Bs {{ miles(listing.price|round|int) }}</div>{% endif %}
