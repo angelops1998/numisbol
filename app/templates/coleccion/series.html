@@ -49,10 +49,29 @@
         <svg class="series-search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
         <label for="serieSearch" class="visually-hidden">Buscar serie</label>
         <input type="search" id="serieSearch" class="filter-input" autocomplete="off"
-               placeholder="Buscar serie, año, ensayador, ceca o nota…">
+               placeholder="Ej.: 8 soles 1830, medio sol, FE, Potosí…">
         <button type="button" class="series-search-clear" id="serieSearchClear" hidden
                 aria-label="Limpiar búsqueda">✕</button>
       </div>
+      <label for="serieDen" class="visually-hidden">Denominación</label>
+      <select id="serieDen" class="filter-select series-den">
+        <option value="">Denominación</option>
+        {% for g in denominaciones %}
+        <optgroup label="{{ g.titulo }}">
+          <option value="{{ g.clave }}">{{ g.todos }} ({{ g.n }})</option>
+          {% for it in g.opciones %}<option value="{{ it.clave }}">{{ it.texto }} ({{ it.n }})</option>
+          {% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+      {% if cecas|length > 1 %}
+      <label for="serieCeca" class="visually-hidden">Ceca</label>
+      <select id="serieCeca" class="filter-select series-ceca">
+        <option value="">Ceca</option>
+        {% for c in cecas %}<option value="{{ c }}">{{ c }} ({{ cecas_n[c] }})</option>
+        {% endfor %}
+      </select>
+      {% endif %}
       <label for="serieSort" class="visually-hidden">Ordenar series</label>
       <select id="serieSort" class="filter-select series-sort">
         <option value="catalogo">Por salas</option>
@@ -89,7 +108,8 @@
         <a href="#serie-{{ f.id }}" class="vit cs-vit cs-vit--{{ f.estado }} reveal" style="--d:{{ (loop.index0 % 4) * 60 }}ms;--i:{{ n.i }}"
            data-serie-id="{{ f.id }}" data-sala="{{ s.key }}" data-estado="{{ f.estado }}"
            data-pct="{{ f.pct }}" data-faltan="{{ f.total - f.tenidas }}" data-orden="{{ n.i }}"
-           data-nombre="{{ f.nombre }}" data-fraccion="{{ f.tenidas }} / {{ f.total }} variantes">
+           data-nombre="{{ f.nombre }}" data-fraccion="{{ f.tenidas }} / {{ f.total }} variantes"
+           data-dens="{{ f.dens|join(' ') }}" data-cecas="{{ f.cecas|join('|') }}">
           <span class="vit-coin"><span class="vit-flip">
             {%- for i in range(10) %}<span class="edge" style="transform:translateZ(calc(var(--thick) * {{ '%.3f' % (i / 9 * 0.94 - 0.47) }}))"></span>{% endfor -%}
             {% if f.reverso %}<img class="face a" src="{{ static_v(f.medalla) }}" alt="" loading="lazy" draggable="false"><img class="face r" src="{{ static_v(f.reverso) }}" alt="" loading="lazy" draggable="false">
@@ -116,7 +136,7 @@
 
   <div class="series-vacio" id="serieNoResults" hidden>
     <h3>Sin resultados</h3>
-    <p>Ninguna serie coincide con tu búsqueda.</p>
+    <p id="serieNoResultsTxt">Ninguna serie coincide con tu búsqueda.</p>
     <p><button type="button" class="mu-btn ghost" id="serieResetBtn">Limpiar filtros</button></p>
   </div>
   {% endif %}
@@ -252,6 +272,11 @@
     const pSinFilas  = document.getElementById('seriePanelSinFilas');
 
     // ── Búsqueda ─────────────────────────────────────────────
+    const BUSQ = {{ busqueda_js|tojson }};
+    const denSel  = document.getElementById('serieDen');
+    const cecaSel = document.getElementById('serieCeca');
+    const noResTxt = document.getElementById('serieNoResultsTxt');
+
     // Normaliza: minúsculas y sin tildes, para que "Potosi" encuentre "Potosí".
     const TILDES = new RegExp('[\\u0300-\\u036f]', 'g');
     const norm = s => (s || '').normalize('NFD').replace(TILDES, '').toLowerCase();
@@ -266,13 +291,72 @@
         .map(w => w.replace(/^[/.]+|[/.]+$/g, ''))
         .filter(w => /[a-z0-9]/.test(w));
 
+    // Singular aproximado y abreviaturas: "soles" → "sol", "ctvs" → "centavo".
+    const raiz = w => {
+        if (!/^[a-z]+$/.test(w)) return w;
+        w = BUSQ.sinonimos[w] || w;
+        if (w.length >= 5 && /[lrnd]es$/.test(w)) return w.slice(0, -2);
+        if (w.length >= 4 && w.endsWith('s')) return w.slice(0, -1);
+        return w;
+    };
+    // "8" → "8", "medio" → "1/2"; los años no cuentan como valor de una moneda.
+    const valorDe = w => {
+        const v = BUSQ.numeros[w] || (/^\d+(\/\d+)?$/.test(w) ? w.replace(/^0+(?=\d)/, '') : null);
+        return v && !(/^\d{4}$/.test(v) && +v >= 1500 && +v <= 2100) ? v : null;
+    };
+
+    // "8 soles 1830" → denominación "sol:8" + palabras ["1830"]. Así "2 soles" no
+    // encuentra "1/2 SOL" ni una serie de 4 soles que tenga un 2 en una nota.
+    function analizar(q) {
+        const ws = palabras(q);
+        for (let i = 0; i < ws.length - 1; i++) {
+            const v = valorDe(ws[i]);
+            if (!v) continue;
+            const u2 = ws[i + 2] && BUSQ.unidades[raiz(ws[i + 1]) + ' ' + raiz(ws[i + 2])];
+            const u1 = BUSQ.unidades[ws[i + 1]] || BUSQ.unidades[raiz(ws[i + 1])];
+            if (u2 || u1) {
+                const frase = ws.splice(i, u2 ? 3 : 2);
+                return { den: (u2 || u1) + ':' + v, ws, frase };
+            }
+        }
+        return { den: '', ws, frase: [] };
+    }
+
+    // Distancia de edición con trasposición (Damerau), cortando apenas pasa de max.
+    function dist(a, b, max) {
+        if (Math.abs(a.length - b.length) > max) return max + 1;
+        let p2 = null, p = [...Array(b.length + 1).keys()];
+        for (let i = 1; i <= a.length; i++) {
+            const c = [i];
+            let min = i;
+            for (let j = 1; j <= b.length; j++) {
+                c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                if (p2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+                    c[j] = Math.min(c[j], p2[j - 2] + 1);
+                min = Math.min(min, c[j]);
+            }
+            if (min > max) return max + 1;
+            p2 = p; p = c;
+        }
+        return p[b.length];
+    }
+
     // El texto coincide por principio de palabra, en cualquier dirección: "poto"
     // encuentra "Potosí", y "soles" encuentra "2 SOL 1830" (el catálogo mezcla
     // singular y plural). Los números, en cambio, tienen que calzar enteros: si no,
     // el "4" de "4 soles" encuentra "1840" y el "1" de "1 sol" encuentra "1827".
-    const coincide = (token, ws) => /^[0-9]+$/.test(token)
-        ? ws.includes(token)
-        : ws.some(w => w.startsWith(token) || (w.length >= 3 && token.startsWith(w)));
+    // Con aprox, se perdona una letra (dos en palabras largas): "eguibar" → Eguivar.
+    function coincide(t, ws, aprox) {
+        if (/^[0-9]/.test(t)) return ws.includes(t);
+        const r = raiz(t), n = BUSQ.numeros[t];
+        if (n && ws.includes(n)) return true;
+        if (ws.some(w => w.startsWith(t) || w.startsWith(r) || (w.length >= 3 && t.startsWith(w)))) return true;
+        if (!aprox || t.length < 4) return false;
+        const max = t.length >= 8 ? 2 : 1;
+        return ws.some(w => w.length >= 4 && /^[a-z]/.test(w) &&
+            (dist(t, w, max) <= max || (w.length > t.length && dist(t, w.slice(0, t.length), max) <= max)));
+    }
+    const denOk = (k, f) => !f || (f.endsWith(':') ? (k || '').startsWith(f) : k === f);
 
     // ── Índice (una sola vez) ────────────────────────────────
     const items = [...grid.querySelectorAll('.cs-vit')].map(card => {
@@ -281,11 +365,13 @@
         return {
             id, card, det, sala: salaDe.get(card.dataset.sala),
             hits:   card.querySelector('.cs-hits'),
+            h3:     card.querySelector('h3'),
             ws:     palabras(card.dataset.nombre),
             filas:  det ? [...det.querySelectorAll('.vslot')].map(tr => ({
                         el: tr, ws: palabras(tr.dataset.vsearch),
+                        den: tr.dataset.den || '', ceca: tr.dataset.ceca || '',
                     })) : [],
-            visible: true,
+            visible: true, score: 0, marcado: false,
         };
     });
     const porId = new Map(items.map(i => [i.id, i]));
@@ -293,73 +379,122 @@
     let estado = 'todas';
     let abierta = null;        // item abierto en el panel
     let ultimoFoco = null;
+    let aprox = false;         // la última búsqueda tuvo que perdonar erratas
 
-    // ── Filtro + orden ───────────────────────────────────────
-    function filtrar() {
-        const tokens = palabras(input.value);
-        let visibles = 0;
-
-        for (const it of items) {
-            // 1) Texto.
-            let pasaTexto = true, nHits = 0;
-
-            if (!tokens.length) {
-                it.filas.forEach(f => f.el.dataset.match = '1');
-            } else if (tokens.every(t => coincide(t, it.ws))) {
-                // Coincide el nombre de la serie: se muestran todas sus variantes.
-                it.filas.forEach(f => f.el.dataset.match = '1');
-            } else {
-                // Si no, buscamos en las variantes (combinando con el nombre de la serie).
-                for (const f of it.filas) {
-                    const ok = tokens.every(t => coincide(t, it.ws) || coincide(t, f.ws));
-                    f.el.dataset.match = ok ? '1' : '0';
-                    if (ok) nHits++;
-                }
-                pasaTexto = nHits > 0;
-            }
-
-            // 2) Estado.
-            const pasaEstado = estado === 'todas' || it.card.dataset.estado === estado;
-
-            it.visible = pasaTexto && pasaEstado;
-            it.card.hidden = !it.visible;
-            if (it.visible) visibles++;
-
-            if (nHits) {
-                it.hits.textContent = nHits + ' variante' + (nHits !== 1 ? 's' : '') + ' coincide' + (nHits !== 1 ? 'n' : '');
-                it.hits.hidden = false;
-            } else {
-                it.hits.hidden = true;
-            }
+    // Marca en el nombre de la vitrina las palabras buscadas.
+    function resaltar(it, toks) {
+        if (!toks.length) {
+            if (it.marcado) { it.h3.textContent = it.card.dataset.nombre; it.marcado = false; }
+            return;
         }
-
-        // Una sala sin vitrinas visibles no se muestra.
-        for (const s of salas) s.el.hidden = !s.box.querySelector('.cs-vit:not([hidden])');
-
-        clearBtn.hidden = !input.value;
-        countEl.textContent = visibles + ' serie' + (visibles !== 1 ? 's' : '')
-            + (tokens.length || estado !== 'todas' ? ' de ' + items.length : '');
-        noResults.hidden = visibles > 0;
-        if (abierta) aplicarFilas();
+        it.h3.innerHTML = it.card.dataset.nombre.split(/(\s+)/).map(p => {
+            const w = palabras(p);
+            return w.length === 1 && toks.some(t => coincide(t, w, aprox)) ? '<mark>' + esc(p) + '</mark>' : esc(p);
+        }).join('');
+        it.marcado = true;
     }
 
+    // Lo que se está filtrando, en palabras: "8 soles · Potosí · «fe»".
+    function filtrosEnTexto() {
+        const t = [];
+        const opt = sel => sel && sel.value ? sel.options[sel.selectedIndex].text.replace(/\s*\(\d+\)$/, '') : '';
+        if (opt(denSel)) t.push(opt(denSel));
+        if (opt(cecaSel)) t.push(opt(cecaSel));
+        if (input.value.trim()) t.push('«' + input.value.trim() + '»');
+        return t.join(' · ');
+    }
+
+    // ── Filtro + orden ───────────────────────────────────────
+    function pasada(A, fDen, fCeca) {
+        const filtra = A.ws.length || A.den || fDen || fCeca;
+        let visibles = 0, variantes = 0;
+        for (const it of items) {
+            // 1) Texto, denominación y ceca: se filtra por variante.
+            const porNombre = A.ws.length > 0 && A.ws.every(t => coincide(t, it.ws, aprox));
+            let nHits = 0;
+            for (const f of it.filas) {
+                const ok = denOk(f.den, fDen) && denOk(f.den, A.den) && (!fCeca || f.ceca === fCeca)
+                    && (porNombre || A.ws.every(t => coincide(t, it.ws, aprox) || coincide(t, f.ws, aprox)));
+                f.el.dataset.match = ok ? '1' : '0';
+                if (ok) nHits++;
+            }
+            let pasa = !filtra || nHits > 0;
+            // Una serie sin variantes cargadas igual aparece si se busca por su nombre.
+            if (!it.filas.length && porNombre && !A.den && !fDen && !fCeca) pasa = true;
+            // Relevancia: primero las que coinciden por nombre, después las de más variantes.
+            it.score = filtra ? (porNombre ? 1000 : 0) + nHits : 0;
+            it.nHits = filtra ? nHits : 0;
+            it.pasa = pasa;
+            if (pasa) variantes += nHits;
+            // 2) Estado.
+            if (pasa && (estado === 'todas' || it.card.dataset.estado === estado)) visibles++;
+        }
+        return { visibles, variantes, filtra };
+    }
+
+    function filtrar() {
+        const A = analizar(input.value);
+        const fDen = denSel ? denSel.value : '', fCeca = cecaSel ? cecaSel.value : '';
+        aprox = false;
+        let r = pasada(A, fDen, fCeca);
+        if (!r.visibles && A.ws.length) { aprox = true; r = pasada(A, fDen, fCeca); }
+
+        for (const it of items) {
+            it.visible = it.pasa && (estado === 'todas' || it.card.dataset.estado === estado);
+            it.card.hidden = !it.visible;
+            const parcial = it.nHits && it.nHits < it.filas.length;
+            it.hits.hidden = !parcial;
+            if (parcial) it.hits.textContent = it.nHits + ' variante' + (it.nHits !== 1 ? 's' : '') + ' coincide' + (it.nHits !== 1 ? 'n' : '');
+            resaltar(it, it.visible ? A.ws.concat(A.frase) : []);
+        }
+
+        clearBtn.hidden = !input.value;
+        const algo = r.filtra || estado !== 'todas';
+        countEl.textContent = r.visibles + ' serie' + (r.visibles !== 1 ? 's' : '')
+            + (algo ? ' de ' + items.length : '')
+            + (r.filtra && r.visibles ? ' · ' + r.variantes + ' variante' + (r.variantes !== 1 ? 's' : '') : '')
+            + (aprox && r.visibles ? ' · resultados aproximados' : '');
+        noResults.hidden = r.visibles > 0;
+        if (!r.visibles) noResTxt.textContent = r.filtra
+            ? 'Ninguna serie coincide con ' + filtrosEnTexto() + '.'
+            : 'No hay series en este estado.';
+
+        // La búsqueda queda en la dirección: al volver atrás o recargar sigue ahí.
+        const u = new URLSearchParams();
+        if (input.value.trim()) u.set('q', input.value.trim());
+        if (fDen) u.set('den', fDen);
+        if (fCeca) u.set('ceca', fCeca);
+        const qs = u.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+
+        ordenar();
+        if (abierta) { aplicarFilas(); actualizarNav(); }
+    }
+
+    let ultimoOrden = '';
     function ordenar() {
         const modo = sortSel.value;
+        const cat = (a, b) => (+a.card.dataset.orden) - (+b.card.dataset.orden);
+        let orden;
         if (modo === 'catalogo') {
-            // Cada vitrina vuelve a su sala, en el orden del catálogo.
-            [...items].sort((a, b) => (+a.card.dataset.orden) - (+b.card.dataset.orden))
-                .forEach(it => it.sala.box.appendChild(it.card));
-            flat.hidden = true;
+            // Cada vitrina en su sala; con una búsqueda, las más relevantes primero.
+            orden = [...items].sort((a, b) => b.score - a.score || cat(a, b));
         } else {
-            const orden = [...items].sort((a, b) => {
+            orden = [...items].sort((a, b) => {
                 const A = a.card.dataset, B = b.card.dataset;
                 if (modo === 'az')       return A.nombre.localeCompare(B.nombre, 'es', { numeric: true });
-                if (modo === 'progreso') return (+B.pct) - (+A.pct) || (+A.orden) - (+B.orden);
-                if (modo === 'faltan')   return (+B.faltan) - (+A.faltan) || (+A.orden) - (+B.orden);
+                if (modo === 'progreso') return (+B.pct) - (+A.pct) || cat(a, b);
+                if (modo === 'faltan')   return (+B.faltan) - (+A.faltan) || cat(a, b);
                 return 0;
             });
-            orden.forEach(it => flat.appendChild(it.card));
-            flat.hidden = false;
+        }
+        // Mover una vitrina reinicia el giro de su moneda: solo si cambió el orden.
+        const firma = modo + ':' + orden.map(it => it.id).join(',');
+        if (firma !== ultimoOrden) {
+            ultimoOrden = firma;
+            if (modo === 'catalogo') orden.forEach(it => it.sala.box.appendChild(it.card));
+            else orden.forEach(it => flat.appendChild(it.card));
+            flat.hidden = modo === 'catalogo';
         }
         for (const s of salas) s.el.hidden = !s.box.querySelector('.cs-vit:not([hidden])');
     }
@@ -403,7 +538,7 @@
         // tuviera menos monedas de las que tiene.
         pAviso.hidden = !ocultasPorBusqueda;
         if (ocultasPorBusqueda) {
-            pAvisoTxt.textContent = 'Filtrado por «' + input.value.trim() + '»: '
+            pAvisoTxt.textContent = 'Filtrado por ' + filtrosEnTexto() + ': '
                 + (total - ocultasPorBusqueda) + ' de ' + total + ' variantes.';
         }
 
@@ -649,6 +784,13 @@
     input.addEventListener('search', filtrar);   // click en la "x" del type=search
     clearBtn.addEventListener('click', () => { input.value = ''; filtrar(); input.focus(); });
     sortSel.addEventListener('change', () => { ordenar(); actualizarNav(); });
+    if (denSel) denSel.addEventListener('change', filtrar);
+    if (cecaSel) cecaSel.addEventListener('change', filtrar);
+    const limpiarTodo = () => {
+        input.value = '';
+        if (denSel) denSel.value = '';
+        if (cecaSel) cecaSel.value = '';
+    };
 
     chips.forEach(chip => chip.addEventListener('click', () => {
         estado = chip.dataset.estado;
@@ -657,7 +799,7 @@
     }));
 
     if (resetBtn) resetBtn.addEventListener('click', () => {
-        input.value = '';
+        limpiarTodo();
         estado = 'todas';
         chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.estado === 'todas')));
         filtrar();
@@ -667,7 +809,7 @@
     pCerrar.addEventListener('click', cerrar);
     fondo.addEventListener('click', cerrar);
     pFaltan.addEventListener('change', aplicarFilas);
-    pVerTodas.addEventListener('click', () => { input.value = ''; filtrar(); });
+    pVerTodas.addEventListener('click', () => { limpiarTodo(); filtrar(); });
     // Toda la tarjeta de la descripción es el disparador, no solo la flecha.
     pDesc.addEventListener('click', () => {
         const sel = window.getSelection();
@@ -708,8 +850,13 @@
     });
 
     // ── Arranque ─────────────────────────────────────────────
+    // La búsqueda que quedó en la dirección (?q=…&den=…&ceca=…).
+    const params = new URLSearchParams(location.search);
+    if (params.get('q')) input.value = params.get('q');
+    const elegir = (sel, v) => { if (sel && v && [...sel.options].some(o => o.value === v)) sel.value = v; };
+    elegir(denSel, params.get('den'));
+    elegir(cecaSel, params.get('ceca'));
     filtrar();
-    ordenar();
     const m = location.hash.match(/^#serie-(\d+)$/);
     if (m && porId.has(m[1])) abrir(porId.get(m[1]));
 

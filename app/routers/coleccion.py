@@ -1,5 +1,6 @@
 import re
 import os, shutil, uuid
+from urllib.parse import urlencode
 from typing import Optional
 from ..templates_config import templates
 from fastapi import APIRouter, Depends, Request, Form, UploadFile, File, HTTPException
@@ -12,6 +13,7 @@ from ..models.coin import Coin, CustomOption
 from ..models.serie import Serie, SerieVariante
 from ..auth import get_current_user, get_current_user_optional
 from ..paises import COUNTRY_INFO, CONTINENTS
+from .. import denominaciones as D
 
 router = APIRouter(prefix="/coleccion", tags=["coleccion"])
 
@@ -392,6 +394,48 @@ def save_upload(file: UploadFile) -> Optional[str]:
 PER_PAGE = 24
 
 # ── Listar / filtrar ─────────────────────────────────────────
+# ── Búsqueda de la colección ─────────────────────────────────
+_SIN_TILDE = ("áéíóúüàèìòùâêîôû", "aeiouuaeiouaeiou")
+_CAMPOS_BUSQUEDA = (Coin.name, Coin.denomination, Coin.currency_unit, Coin.mint, Coin.country,
+                    Coin.material, Coin.assayer, Coin.category, Coin.description)
+
+
+def _frase_denominacion(ws: list[str]) -> tuple[str, list[str]]:
+    """Si la búsqueda trae "8 soles" o "medio sol", devuelve su clave y el resto
+    de las palabras: así "2 soles" no encuentra "1/2 sol" ni cualquier cosa con un 2."""
+    for i in range(len(ws) - 1):
+        v = D.valor(ws[i])
+        if not v or (v.isdigit() and 1500 <= int(v) <= 2100):   # "1830 sol" es un año
+            continue
+        for n in (2, 1):   # "1 peso boliviano" antes que "1 peso"
+            if i + n < len(ws):
+                texto = " ".join(ws[i + 1:i + 1 + n])
+                u = D.unidad(texto) if n == 2 else D.unidad(D.raiz(texto))
+                if u and (n == 1 or u == "Peso boliviano"):
+                    return D.clave(v, u), ws[:i] + ws[i + 1 + n:]
+    return "", ws
+
+
+def _filtro_palabra(w: str):
+    """Cada palabra tiene que aparecer en algún campo (principio de palabra, sin
+    tildes, singular o plural). Los números van enteros: "8" no encuentra "1834"."""
+    def num(n):
+        return r"(^|[^0-9/])" + re.escape(n) + r"($|[^0-9/])"
+    alts = []
+    if re.fullmatch(r"[0-9][0-9/.]*", w):
+        alts.append(num(w))
+    else:
+        r = D.raiz(w)
+        alts += [r"\m" + re.escape(r), r"\m" + re.escape(w)]
+        if w in D.NUMEROS:
+            alts.append(num(D.NUMEROS[w]))
+    patron = "(" + "|".join(dict.fromkeys(alts)) + ")"
+    conds = [func.translate(func.lower(col), *_SIN_TILDE).op("~")(patron) for col in _CAMPOS_BUSQUEDA]
+    if w.isdigit() and len(w) <= 4:
+        conds.append(Coin.year == int(w))
+    return or_(*conds)
+
+
 @router.get("", response_class=HTMLResponse)
 async def coleccion(
     request: Request,
@@ -399,6 +443,7 @@ async def coleccion(
     categoria: str = "",
     pais: str = "Bolivia",
     material: str = "",
+    denominacion: str = "",
     anio_desde: str = "",
     anio_hasta: str = "",
     orden: str = "reciente",
@@ -409,18 +454,25 @@ async def coleccion(
 
     query = db.query(Coin).filter(Coin.user_id == user.id)
 
-    if q:
-        query = query.filter(
-            or_(
-                Coin.name.ilike(f"%{q}%"),
-                Coin.denomination.ilike(f"%{q}%"),
-                Coin.mint.ilike(f"%{q}%"),
-                Coin.country.ilike(f"%{q}%"),
-                Coin.description.ilike(f"%{q}%"),
-                Coin.currency_unit.ilike(f"%{q}%"),
-                Coin.material.ilike(f"%{q}%"),
-            )
-        )
+    # Denominación de cada moneda (de sus campos o del nombre). Las opciones del
+    # select salen solo de lo que hay en el país elegido, con cuántas piezas.
+    piezas = (db.query(Coin.id, Coin.name, Coin.denomination, Coin.currency_unit, Coin.country, Coin.quantity)
+              .filter(Coin.user_id == user.id).all())
+    claves, pares = {}, []
+    for c in piezas:
+        v, u = D.de_moneda(c)
+        claves[c.id] = D.clave(v, u)
+        if u and (not pais or c.country == pais):
+            pares.append((v, u, 1))
+    denominaciones = D.opciones(pares)
+
+    ws = D.palabras(q)
+    frase, ws = _frase_denominacion(ws)
+    for w in ws:
+        query = query.filter(_filtro_palabra(w))
+    for f in (frase, denominacion.strip()):
+        if f:
+            query = query.filter(Coin.id.in_([i for i, k in claves.items() if k and D.coincide(k, f)] or [0]))
 
     if categoria:
         query = query.filter(Coin.category == categoria)
@@ -444,7 +496,7 @@ async def coleccion(
     else:
         query = query.order_by(Coin.created_at.desc())
 
-    has_filters = any([q, categoria, pais, material, anio_desde.isdigit(), anio_hasta.isdigit()])
+    has_filters = any([q.strip(), categoria, pais, material, denominacion, anio_desde.isdigit(), anio_hasta.isdigit()])
     total_col = db.query(func.count(Coin.id)).filter(Coin.user_id == user.id).scalar()
     total_filtrado = query.count() if has_filters else total_col
     pagina = max(1, pagina)
@@ -454,7 +506,7 @@ async def coleccion(
 
     filters = {
         "q": q, "categoria": categoria, "pais": pais,
-        "material": material, "anio_desde": anio_desde,
+        "material": material, "denominacion": denominacion, "anio_desde": anio_desde,
         "anio_hasta": anio_hasta, "orden": orden,
     }
 
@@ -479,6 +531,10 @@ async def coleccion(
         "countries": COUNTRIES,
         "categories": flat_categories,
         "materials": MATERIALS,
+        "denominaciones": denominaciones,
+        # "Todos los países" es pais="" y tiene que viajar, si no vuelve Bolivia.
+        "filters_qs": urlencode({k: v for k, v in filters.items() if v or k == "pais"}),
+        "denominacion_nombre": D.nombre_filtro(denominacion, denominaciones),
     })
 
 
@@ -660,10 +716,38 @@ async def series_progreso(request: Request, db: Session = Depends(get_db)):
             fotos[vid] = (img, img_r)
             tengo[vid] = cid   # "Ver mi moneda" lleva a la que tiene la foto
 
+    # Denominación de cada variante: la del nombre de la serie ("8 SOLES 1827…")
+    # o, si la serie mezcla varias (Reales 1825), la del principio de su nota.
+    dens, pares, unidades, cecas = {}, [], {}, {}
+    for s in series:
+        sv, su = D.de_texto(s.nombre)
+        propias = set()
+        for v in s.variantes:
+            vv, vu = (sv, su) if su else D.de_texto(v.nota)
+            if vu:
+                dens[v.id] = D.clave(vv, vu)
+                propias.add((vv, vu))
+            if v.ceca:
+                cecas.setdefault(v.ceca, set()).add(s.id)
+        pares += [(vv, vu, 1) for vv, vu in propias]
+        for vu in {u for _, u in propias}:
+            unidades[vu] = unidades.get(vu, 0) + 1
+    denominaciones = D.opciones(pares)
+    for g in denominaciones:   # el total del grupo cuenta series, no denominaciones
+        g["n"] = next(n for u, n in unidades.items() if D.clave(None, u) == g["clave"])
+    # Para la búsqueda: "8 soles" → filtro por denominación, no por palabras sueltas.
+    formas = {}
+    for u in unidades:
+        n = D.norm(u)
+        for f in (n, n + "s", n + "es", D.norm(D.plural(u))):
+            formas[f] = D.slug(u)
+
     por_id = {s.id: s for s in series}
     progreso = []
     for f in fichas:
         s = por_id[f["id"]]
+        f["dens"] = sorted({dens[v.id] for v in s.variantes if v.id in dens})
+        f["cecas"] = sorted({v.ceca for v in s.variantes if v.ceca})
         total = len(s.variantes)
         tenidas = sum(1 for v in s.variantes if v.id in tengo)
         pct = round(tenidas * 100 / total) if total else 0
@@ -690,6 +774,10 @@ async def series_progreso(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse(request, "coleccion/series.html", {
         "user": user, "progreso": progreso, "salas": salas, "tengo": tengo, "fotos": fotos,
         "resumen": resumen, "rarezas": RAREZAS_MUSEO, "fotos_ref": _FOTOS_VARIANTE,
+        "dens": dens, "denominaciones": denominaciones,
+        "cecas": sorted(cecas, key=lambda c: (-len(cecas[c]), D.norm(c))),
+        "cecas_n": {c: len(ids) for c, ids in cecas.items()},
+        "busqueda_js": {"unidades": formas, "numeros": D.NUMEROS, "sinonimos": D.SINONIMOS},
     })
 
 
@@ -701,12 +789,8 @@ async def api_search_coins(request: Request, q: str = "", id: int = 0, limit: in
     if id:
         base = base.filter(Coin.id == id)
     else:
-        q = q.strip()
-        if q:
-            filters = [Coin.name.ilike(f"%{q}%"), Coin.country.ilike(f"%{q}%")]
-            if q.isdigit():
-                filters.append(Coin.year == int(q))
-            base = base.filter(or_(*filters))
+        for w in D.palabras(q):
+            base = base.filter(_filtro_palabra(w))
     coins = base.order_by(Coin.name).limit(limit).all()
     return JSONResponse([{
         "id":        c.id,

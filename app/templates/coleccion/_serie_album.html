@@ -21,6 +21,7 @@
       {% for x in g.vars %}{% set v = x.v %}{% set si = v.id in tengo %}{% set foto = fotos.get(v.id) if si else none %}
       <button type="button" class="vslot{% if si %} vslot--si{% endif %}{% if foto %} vslot--foto{% endif %}"
               data-vsearch="{{ v.anio or '' }} {{ v.ensayador or '' }} {{ v.ceca or '' }} {{ v.nota or '' }}"
+              data-den="{{ dens.get(v.id, '') if dens is defined else '' }}"
               data-tengo="{{ 1 if si else 0 }}" data-anio="{{ v.anio or '—' }}"
               data-cod="{{ g.cod }}" data-ens="{{ g.nombre }}" data-ceca="{{ v.ceca or '' }}" data-tir="{{ v.mintage or '' }}"
               data-nota="{{ v.nota or '' }}" data-rar="{{ x.r or '' }}" data-rarn="{{ rnom.get(x.r, '') }}"
