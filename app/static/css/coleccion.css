@@ -2460,3 +2460,8 @@ body.serie-panel-abierto { overflow: hidden; }
 .coin-crop-off { display: flex; align-items: center; gap: .35rem; font-size: var(--font-sm, .875rem); margin: 0; white-space: nowrap; }
 .coin-crop.is-off .coin-crop-size { opacity: .4; pointer-events: none; }
 .coin-crop-help { color: var(--text-muted); }
+
+/* La lista desplegable no se achica con el campo: en la barra de filtros los
+   campos son angostos y los nombres se cortaban en dos renglones. */
+.ss-dropdown { width: max(100%, 280px); max-width: calc(100vw - 24px); right: auto; }
+.ss-dropdown.ss-dropdown--der { left: auto; right: 0; }

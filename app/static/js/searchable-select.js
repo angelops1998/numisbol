@@ -260,6 +260,14 @@
                 document.querySelectorAll('.searchable-select').forEach(function (s) { s.classList.remove('open'); });
                 if (!wasOpen) {
                     ss.classList.add('open');
+                    /* La lista es más ancha que un campo angosto: si se sale de la
+                       pantalla por la derecha, se alinea al borde derecho del campo. */
+                    var dd = ss.querySelector('.ss-dropdown');
+                    if (dd) {
+                        dd.classList.remove('ss-dropdown--der');
+                        if (dd.getBoundingClientRect().right > document.documentElement.clientWidth - 8)
+                            dd.classList.add('ss-dropdown--der');
+                    }
                     if (search) {
                         search.value = '';
                         setTimeout(function () { search.focus(); }, 50);
