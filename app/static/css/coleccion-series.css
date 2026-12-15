@@ -348,6 +348,6 @@
   .cs .cs-vit--completa .vit-coin::after { content: ""; position: absolute; inset: -18%; border-radius: 50%; z-index: -1;
     background: radial-gradient(closest-side, rgba(227,192,126,.28), transparent); pointer-events: none; }
   .cs .cs-vit--vacia .vit-flip .face { filter: grayscale(.7); }
-  .cs .cs-vit .vit-flip .edge:nth-of-type(even) { display: none; }
+  .cs .cs-vit .vit-flip .edge:nth-child(even) { display: none; }
 }
 
