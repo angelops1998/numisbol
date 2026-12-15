@@ -410,7 +410,36 @@
 
     // ── Ficha de una moneda del álbum ───────────────────────
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    // Moneda 3D de la ficha: la foto de esa pieza en el museo, si no la de la serie,
+    // y si la serie no tiene foto, la medalla dibujada. Se da vuelta sola y al tocarla.
+    let giroT = 0;
+    const medallaSvg = m => {
+        const [den, anio, ley] = m.split('|');
+        return '<svg class="medal" viewBox="0 0 200 200" aria-hidden="true"><defs>' +
+          '<radialGradient id="afg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6f7f9"/><stop offset=".55" stop-color="#b9c0ca"/><stop offset="1" stop-color="#666e7a"/></radialGradient>' +
+          '<path id="afp" d="M100,100 m-72,0 a72,72 0 1,1 144,0"/></defs>' +
+          '<circle cx="100" cy="100" r="98" fill="url(#afg)"/><circle cx="100" cy="100" r="90" fill="none" stroke="#5d6571" stroke-width="1.5" stroke-dasharray="2 3"/>' +
+          '<circle cx="100" cy="100" r="58" fill="none" stroke="#7a828e" stroke-width="1"/>' +
+          '<text font-family="Archivo, sans-serif" font-size="12.5" font-weight="700" letter-spacing="3" fill="#4a515c"><textPath href="#afp" startOffset="50%" text-anchor="middle">' + esc(ley || '') + '</textPath></text>' +
+          '<text x="100" y="110" text-anchor="middle" font-family="Archivo, sans-serif" font-stretch="125%" font-size="' + (den.length > 4 ? 24 : 36) + '" font-weight="900" fill="#3e444e">' + esc(den) + '</text>' +
+          '<text x="100" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#4a515c">' + esc(anio || '') + '</text>' +
+          '<text x="100" y="172" text-anchor="middle" font-size="11" fill="#5d6571">★ ★ ★</text></svg>';
+    };
+    function moneda3d(slot) {
+        const d = slot.dataset, alb = slot.closest('.alb').dataset;
+        let a, r, cap = '';
+        if (d.ref) { a = d.ref; r = d.refr; cap = 'Esta pieza en el museo'; }
+        else if (alb.ref) { a = alb.ref; r = alb.refr; cap = 'Foto de referencia de la serie'; }
+        let caras;
+        if (a) caras = '<img class="face a" src="' + esc(a) + '" alt="Anverso de referencia" draggable="false">' +
+                       '<img class="face r" src="' + esc(r) + '" alt="Reverso de referencia" draggable="false">';
+        else if (alb.med) caras = '<span class="face a">' + medallaSvg(alb.med) + '</span><span class="face r">' + medallaSvg(alb.med) + '</span>';
+        else return null;
+        return '<figure class="af-3d"><button class="sflip-btn" type="button" aria-label="Dar vuelta la moneda"><span class="sflip">' + caras +
+               '</span></button>' + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>';
+    }
     function cerrarFicha(g) {
+        clearTimeout(giroT);
         const sel = g.querySelector('.vslot.sel');
         if (sel) { sel.classList.remove('sel'); sel.setAttribute('aria-expanded', 'false'); }
         g.querySelector('.alb-ficha').hidden = true;
@@ -436,7 +465,7 @@
         const d = slot.dataset, si = d.tengo === '1';
         const caras = d.img
             ? '<img src="' + esc(d.img) + '" alt="Tu moneda, anverso" tabindex="0" title="Ver en grande">' + (d.imgr ? '<img src="' + esc(d.imgr) + '" alt="Tu moneda, reverso" tabindex="0" title="Ver en grande">' : '')
-            : '<span class="af-hueco' + (si ? ' si' : '') + '"><em>' + esc(d.anio) + '</em></span>';
+            : moneda3d(slot) || '<span class="af-hueco' + (si ? ' si' : '') + '"><em>' + esc(d.anio) + '</em></span>';
         const dato = (l, v) => v ? '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>' : '';
         const nota = d.nota && !(d.rarn && d.nota.length <= 30) ? d.nota : '';
         caja.innerHTML =
@@ -451,6 +480,13 @@
                 (si ? 'Ver mi moneda <span aria-hidden="true">→</span>' : '+ Agregar a mi colección') + '</a>' +
             '</div>';
         caja.hidden = false;
+        const sf = caja.querySelector('.sflip');
+        if (sf && window.coinFlipper) {
+            const turn = window.coinFlipper(sf);
+            const auto = () => { clearTimeout(giroT); giroT = setTimeout(() => { if (!caja.hidden && document.visibilityState === 'visible') turn(2600); auto(); }, 3200); };
+            sf.parentElement.addEventListener('click', () => { turn(1600); auto(); });
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto();
+        }
         slot.classList.add('sel');
         slot.setAttribute('aria-expanded', 'true');
         caja.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

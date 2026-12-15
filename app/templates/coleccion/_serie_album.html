@@ -5,7 +5,7 @@
    fotos {variante_id: (anverso, reverso)}, rarezas. Al tocar un hueco, el JS de
    series.html arma la ficha debajo de la plancha con los data-* del botón. #}
 {% set rnom = {} %}{% for c, n, _d in rarezas %}{% set _ = rnom.update({c: n}) %}{% endfor %}
-<div class="alb">
+<div class="alb"{% if f.reverso %} data-ref="{{ static_v(f.medalla) }}" data-refr="{{ static_v(f.reverso) }}"{% elif f.medalla is not string %} data-med="{{ f.medalla|join('|') }}"{% endif %}>
   {% if f.album.ceca %}<p class="alb-ceca">Todas acuñadas en <b>{{ f.album.ceca }}</b></p>{% endif %}
   {% for g in f.album.grupos %}
   <section class="alb-grp">
@@ -25,6 +25,7 @@
               data-cod="{{ g.cod }}" data-ens="{{ g.nombre }}" data-ceca="{{ v.ceca or '' }}" data-tir="{{ v.mintage or '' }}"
               data-nota="{{ v.nota or '' }}" data-rar="{{ x.r or '' }}" data-rarn="{{ rnom.get(x.r, '') }}"
               data-href="{{ '/coleccion/%d' % tengo[v.id] if si else '/coleccion/agregar?variante=%d' % v.id }}"
+              {% if fotos_ref.get(v.id) %}data-ref="{{ static_v(fotos_ref[v.id][0]) }}" data-refr="{{ static_v(fotos_ref[v.id][1]) }}"{% endif %}
               {% if foto %}data-img="{{ foto[0] }}" data-imgr="{{ foto[1] or '' }}"{% endif %}
               aria-label="{{ v.anio or 'Sin año' }}{% if g.cod %} {{ g.cod }}{% endif %}: {{ 'la tenés' if si else 'te falta' }}{% if x.r %}, {{ rnom.get(x.r, '')|lower }}{% endif %}">
         <span class="vslot-hole">

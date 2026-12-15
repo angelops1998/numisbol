@@ -57,6 +57,7 @@
     turn.reset = () => { el.getAnimations().forEach((a) => a.cancel()); busy = false; ang = 0; el.style.transform = ''; return true; };
     return turn;
   };
+  window.coinFlipper = flipper;   // la ficha de las series de la colección usa el mismo giro
 
   // Vitrina principal: moneda con grosor que se levanta y da vuelta (como la prensa del inicio); los puntos cambian de pieza.
   const vcoin = document.getElementById('vcoin');

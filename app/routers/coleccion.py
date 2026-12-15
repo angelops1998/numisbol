@@ -645,7 +645,7 @@ async def series_progreso(request: Request, db: Session = Depends(get_db)):
 
     # Las series se agrupan por sala igual que en el museo, con la misma ficha
     # (moneda, años) y el avance del usuario encima.
-    from .museo import _salas, rareza
+    from .museo import _salas, rareza, _FOTOS_VARIANTE
     salas, series, fichas = _salas(db)
 
     # Variantes que el usuario posee: {variante_id: coin_id}, y sus fotos para
@@ -689,7 +689,7 @@ async def series_progreso(request: Request, db: Session = Depends(get_db)):
 
     return templates.TemplateResponse(request, "coleccion/series.html", {
         "user": user, "progreso": progreso, "salas": salas, "tengo": tengo, "fotos": fotos,
-        "resumen": resumen, "rarezas": RAREZAS_MUSEO,
+        "resumen": resumen, "rarezas": RAREZAS_MUSEO, "fotos_ref": _FOTOS_VARIANTE,
     })
 
 
