@@ -105,6 +105,8 @@
   /* Con una serie abierta no se ven: se pausan, que si no el celular las sigue girando
      todas (y el desenfoque del fondo se recalcula en cada cuadro) y traba la moneda de adelante. */
   body.serie-panel-abierto .cs .cs-vit .vit-flip { animation-play-state: paused; }
+  /* Aun pausadas son cientos de capas 3D que el celular compone en cada cuadro: se sacan del dibujo. */
+  body.serie-panel-abierto .cs .cs-vit .vit-coin { visibility: hidden; }
 }
 
 /* Sin empezar: la moneda queda apagada, como pieza que todavía no está en la vitrina */
@@ -210,7 +212,7 @@
 .cs .af-caras > img:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
 
 /* Visor de la foto en grande: la sala en penumbra con un foco sobre la moneda */
-.cs .cs-lb { background: radial-gradient(circle at 50% 45%, rgba(227,192,126,.08), transparent 55%), rgba(10,11,13,.96); }
+.cs .cs-lb { background: radial-gradient(circle at 50% 45%, rgba(227,192,126,.08), transparent 55%), #0b0c0e; }
 .cs .cs-lb .lightbox-img-wrap img { filter: drop-shadow(0 30px 50px rgba(0,0,0,.7)); }
 .cs .cs-lb-cap { margin: 0; font: 500 12px/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); text-align: center; padding-inline: 16px; }
 .cs .cs-lb-link { font: 500 13px/1 var(--f-mono); color: var(--gold); padding: 10px 16px; border: 1px solid rgba(227,192,126,.4); border-radius: 999px; transition: background-color .2s, color .2s; }
@@ -228,7 +230,10 @@
 /* La moneda en grande */
 .cs .cs-big { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: transparent; color: var(--ink); overflow: hidden; }
 .cs .cs-big[open] { display: grid; place-content: center; justify-items: center; gap: 22px; animation: cs-in 300ms var(--ease) backwards; }
-.cs .cs-big::backdrop { background: radial-gradient(circle at 50% 45%, rgba(227,192,126,.10), transparent 55%), rgba(10,11,13,.96); }
+/* Con la moneda en grande, lo de atrás queda tapado: se saca del dibujo para que el giro vaya fluido. */
+body.cs-big-abierta { visibility: hidden; }
+body.cs-big-abierta #coinBig { visibility: visible; }
+.cs .cs-big::backdrop { background: radial-gradient(circle at 50% 45%, rgba(227,192,126,.10), transparent 55%), #0b0c0e; }
 /* Sin filter: un drop-shadow sobre la moneda 3D se recalcula en cada cuadro y en el celular traba el giro.
    La sombra es una mancha fija debajo y la moneda va en su propia capa de GPU. */
 .cs .cs-big-coin { position: relative; }
