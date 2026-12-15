@@ -469,13 +469,13 @@
         decodificar(nueva);
         big.querySelector('.cs-big-cap').textContent = anio + ' · ' + pTitulo.textContent + (cap ? ' — ' + cap.textContent : '');
         const turn = window.coinFlipper(nueva, null, 11);   // menos capas: cada una es un disco del tamaño de la pantalla
-        const auto = () => { clearTimeout(bigT); bigT = setTimeout(() => { if (big.open && document.visibilityState === 'visible') turn(3000); auto(); }, 3600); };
+        const auto = () => { clearTimeout(bigT); bigT = setTimeout(() => { if (big.open && document.visibilityState === 'visible') turn(3000); auto(); }, 9000); };   // tiempo para mirar los detalles de cada cara
         caja.firstElementChild.addEventListener('click', () => { turn(1800); auto(); });
         bigDesde = sf.parentElement;
         document.body.classList.add('cs-big-abierta');
         big.showModal();
         caja.firstElementChild.focus({ preventScroll: true });
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { setTimeout(() => turn(2400), 350); auto(); }
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto();   // abre quieta en la cara que se veía
     }
     big.querySelector('.cs-big-x').addEventListener('click', () => big.close());
     big.addEventListener('click', e => { if (e.target === big) big.close(); });   // tocar fuera cierra
