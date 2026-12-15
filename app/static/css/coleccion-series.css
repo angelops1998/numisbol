@@ -267,6 +267,7 @@
   .cs .alb-ficha { grid-template-columns: 1fr; padding: 16px; justify-items: start; }
   .cs .af-caras > img { width: 104px; }
   .cs .af-hueco { width: 88px; }
+  .cs .af-caras { justify-self: center; }
   .cs .af-3d .sflip-btn { width: 128px; }
   .cs .af-anio { font-size: 34px; }
   .cs .alb-leyenda span:last-child { margin-left: 0; width: 100%; }

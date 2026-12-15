@@ -438,6 +438,13 @@
         return '<figure class="af-3d"><button class="sflip-btn" type="button" aria-label="Dar vuelta la moneda"><span class="sflip">' + caras +
                '</span></button>' + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>';
     }
+    // Las fotos de referencia se bajan al abrir la serie, así la moneda 3D ya está al tocarla.
+    const precargadas = new Set();
+    function precargar(det) {
+        det.querySelectorAll('[data-ref]').forEach(el => [el.dataset.ref, el.dataset.refr].forEach(src => {
+            if (src && !precargadas.has(src)) { precargadas.add(src); const im = new Image(); im.decoding = 'async'; im.src = src; }
+        }));
+    }
     function cerrarFicha(g) {
         clearTimeout(giroT);
         const sel = g.querySelector('.vslot.sel');
@@ -537,7 +544,7 @@
 
         pBody.innerHTML = '';
         pBody.appendChild(pDesc);
-        if (it.det) pBody.appendChild(it.det);
+        if (it.det) { pBody.appendChild(it.det); precargar(it.det); }
         pBody.appendChild(pSinFilas);
         pBody.scrollTop = 0;
         aplicarFilas();
