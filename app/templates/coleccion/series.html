@@ -197,6 +197,14 @@
     </div>
   </div>
 </div>
+
+{# ── Moneda de la ficha en grande: el mismo giro 3D, a pantalla completa ── #}
+<dialog class="cs-big" id="coinBig" aria-label="Moneda en grande">
+  <button class="cs-big-x" type="button" aria-label="Cerrar">✕</button>
+  <div class="cs-big-coin"></div>
+  <p class="cs-big-cap"></p>
+  <p class="cs-big-hint">Tocá la moneda para darla vuelta</p>
+</dialog>
 </div>
 {% endblock %}
 
@@ -445,6 +453,30 @@
             if (src && !precargadas.has(src)) { precargadas.add(src); const im = new Image(); im.decoding = 'async'; im.src = src; }
         }));
     }
+    // La moneda en grande: copia las caras de la ficha y gira igual, más despacio.
+    const big = document.getElementById('coinBig');
+    let bigT = 0, bigDesde = null;
+    function enGrande(sf, anio, cap) {
+        const caja = big.querySelector('.cs-big-coin');
+        caja.innerHTML = '<button class="sflip-btn" type="button" aria-label="Dar vuelta la moneda"><span class="sflip"></span></button>';
+        const nueva = caja.querySelector('.sflip');
+        sf.querySelectorAll('.face').forEach(f => nueva.appendChild(f.cloneNode(true)));
+        big.querySelector('.cs-big-cap').textContent = anio + ' · ' + pTitulo.textContent + (cap ? ' — ' + cap.textContent : '');
+        const turn = window.coinFlipper(nueva);
+        const auto = () => { clearTimeout(bigT); bigT = setTimeout(() => { if (big.open && document.visibilityState === 'visible') turn(3000); auto(); }, 3600); };
+        caja.firstElementChild.addEventListener('click', () => { turn(1800); auto(); });
+        bigDesde = sf.parentElement;
+        big.showModal();
+        caja.firstElementChild.focus({ preventScroll: true });
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { setTimeout(() => turn(2400), 350); auto(); }
+    }
+    big.querySelector('.cs-big-x').addEventListener('click', () => big.close());
+    big.addEventListener('click', e => { if (e.target === big) big.close(); });   // tocar fuera cierra
+    big.addEventListener('close', () => {
+        clearTimeout(bigT);
+        big.querySelector('.cs-big-coin').innerHTML = '';
+        if (bigDesde && bigDesde.isConnected) bigDesde.focus({ preventScroll: true });
+    });
     function cerrarFicha(g) {
         clearTimeout(giroT);
         const sel = g.querySelector('.vslot.sel');
@@ -491,7 +523,8 @@
         if (sf && window.coinFlipper) {
             const turn = window.coinFlipper(sf);
             const auto = () => { clearTimeout(giroT); giroT = setTimeout(() => { if (!caja.hidden && document.visibilityState === 'visible') turn(2600); auto(); }, 3200); };
-            sf.parentElement.addEventListener('click', () => { turn(1600); auto(); });
+            sf.parentElement.addEventListener('click', () => { clearTimeout(giroT); enGrande(sf, d.anio, caja.querySelector('.af-3d figcaption')); });
+            sf.parentElement.setAttribute('aria-label', 'Ver la moneda en grande');
             if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto();
         }
         slot.classList.add('sel');
@@ -638,7 +671,7 @@
     // Las teclas con el visor de fotos abierto son del visor: se marca en la fase de
     // captura, antes de que el visor se cierre con Escape y parezca que no estaba.
     let teclaDelVisor = null;
-    document.addEventListener('keydown', e => { teclaDelVisor = visor && visor.isOpen() ? e : null; }, true);
+    document.addEventListener('keydown', e => { teclaDelVisor = (visor && visor.isOpen()) || big.open ? e : null; }, true);
     document.addEventListener('keydown', e => {
         if (teclaDelVisor === e) return;
         if (e.key === 'Escape' && abierta) { cerrar(); return; }
