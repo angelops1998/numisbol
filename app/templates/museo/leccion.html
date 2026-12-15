@@ -741,6 +741,7 @@
       {% elif tipo == "h" %}<h2 class="reveal">{{ val }}</h2>
       {% elif tipo == "tip" %}<aside class="tip reveal"><span>Consejo</span>{{ val }}</aside>
       {% elif tipo == "fig" %}<figure class="fig reveal fig-{{ val.imgs|length }}{% if val.rect %} fig-rect{% endif %}"><div class="fig-row">{% for im in val.imgs %}<img src="{{ static_v(im.src) }}" alt="{{ im.alt }}" loading="lazy" {% if not val.rect %}width="300" height="300"{% endif %}>{% endfor %}</div><figcaption>{{ val.pie }}</figcaption></figure>
+      {% elif tipo == "fichas" %}<div class="fichas reveal">{% for f in val.fichas %}<article class="ficha"><div class="ficha-img">{% for im in f.imgs %}<img src="{{ static_v(im.src) }}" alt="{{ im.alt }}" loading="lazy" width="300" height="300">{% endfor %}{% if f.canto %}<img class="ficha-canto" src="{{ static_v(f.canto.src) }}" alt="{{ f.canto.alt }}" loading="lazy">{% endif %}</div><div class="ficha-body"><h3>{{ f.titulo }}</h3>{% if f.meta %}<p class="ficha-meta">{{ f.meta }}</p>{% endif %}<p class="ficha-txt">{{ f.texto }}</p>{% if f.datos %}<ul class="ficha-datos">{% for d in f.datos %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}</div></article>{% endfor %}</div>
       {% elif tipo == "tabla" %}<div class="tabla-wrap reveal"><table class="tabla"><thead><tr>{% for c in val.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for f in val.filas %}<tr>{% for c in f %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
       {% elif tipo == "diagrama" %}<div class="reveal">{{ diagrama(val) }}</div>
       {% endif %}
