@@ -29,8 +29,7 @@
   // sola cada tanto o al hacer click (mismo giro que la prensa del inicio).
   const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Prepara una moneda .sflip: canto en capas y una función que la da vuelta.
-  const flipper = (el, onDone) => {
-    const N = 16;
+  const flipper = (el, onDone, N = 16) => {   // N: capas del canto
     for (let i = 0; i < N; i++) {
       const e = document.createElement('span'); e.className = 'edge';
       e.style.transform = `translateZ(calc(var(--thick) * ${(i / (N - 1) * .94 - .47).toFixed(3)}))`;

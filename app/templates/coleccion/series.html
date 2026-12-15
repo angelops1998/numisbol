@@ -450,8 +450,13 @@
     const precargadas = new Set();
     function precargar(det) {
         det.querySelectorAll('[data-ref]').forEach(el => [el.dataset.ref, el.dataset.refr].forEach(src => {
-            if (src && !precargadas.has(src)) { precargadas.add(src); const im = new Image(); im.decoding = 'async'; im.src = src; }
+            if (src && !precargadas.has(src)) { precargadas.add(src); const im = new Image(); im.src = src; im.decode().catch(() => {}); }
         }));
+    }
+    // La cara de atrás no se ve hasta el primer giro y el navegador la decodifica recién ahí:
+    // se decodifican las dos de entrada para que al darse vuelta ya esté.
+    function decodificar(sf) {
+        if (sf) sf.querySelectorAll('img').forEach(im => { im.decoding = 'sync'; im.decode && im.decode().catch(() => {}); });
     }
     // La moneda en grande: copia las caras de la ficha y gira igual, más despacio.
     const big = document.getElementById('coinBig');
@@ -461,8 +466,9 @@
         caja.innerHTML = '<button class="sflip-btn" type="button" aria-label="Dar vuelta la moneda"><span class="sflip"></span></button>';
         const nueva = caja.querySelector('.sflip');
         sf.querySelectorAll('.face').forEach(f => nueva.appendChild(f.cloneNode(true)));
+        decodificar(nueva);
         big.querySelector('.cs-big-cap').textContent = anio + ' · ' + pTitulo.textContent + (cap ? ' — ' + cap.textContent : '');
-        const turn = window.coinFlipper(nueva);
+        const turn = window.coinFlipper(nueva, null, 11);   // menos capas: cada una es un disco del tamaño de la pantalla
         const auto = () => { clearTimeout(bigT); bigT = setTimeout(() => { if (big.open && document.visibilityState === 'visible') turn(3000); auto(); }, 3600); };
         caja.firstElementChild.addEventListener('click', () => { turn(1800); auto(); });
         bigDesde = sf.parentElement;
@@ -520,6 +526,7 @@
             '</div>';
         caja.hidden = false;
         const sf = caja.querySelector('.sflip');
+        decodificar(sf);
         if (sf && window.coinFlipper) {
             const turn = window.coinFlipper(sf);
             const auto = () => { clearTimeout(giroT); giroT = setTimeout(() => { if (!caja.hidden && document.visibilityState === 'visible') turn(2600); auto(); }, 3200); };
