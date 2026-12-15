@@ -1,7 +1,7 @@
 {# Select de denominación agrupado por unidad (Soles: 1/2 sol, 1 sol… 8 soles).
    grupos sale de denominaciones.opciones(); actual es la clave elegida ("sol:8"). #}
 {% macro select_denominacion(grupos, actual, nombre_actual) %}
-<div class="filter-group">
+<div class="filter-group" data-refrescar="denominacion">
     <label class="filter-label">Denominación</label>
     <div class="searchable-select" data-name="denominacion">
         <input type="hidden" name="denominacion" value="{{ actual }}">

@@ -16,9 +16,7 @@
                 <div class="cl-head-text">
                     <span class="cl-eyebrow rise" style="--i:0">Tu gabinete</span>
                     <h1 class="cl-title rise" style="--i:1">Mi colección</h1>
-                    {% if total_filtrado != total %}
-                    <p class="cl-sub rise" style="--i:2">{{ total_filtrado }} resultado{{ 's' if total_filtrado != 1 else '' }} con los filtros actuales</p>
-                    {% endif %}
+                    <p class="cl-sub rise" style="--i:2" id="filtrosCuenta">{% if total_filtrado != total %}{{ total_filtrado }} resultado{{ 's' if total_filtrado != 1 else '' }} con los filtros actuales{% endif %}</p>
                 </div>
                 <div class="cl-actions rise" style="--i:2">
                     <a href="/coleccion/agregar" class="cl-btn cl-btn-copper">Agregar moneda o billete <span class="arrow" aria-hidden="true">→</span></a>
@@ -181,13 +179,13 @@
 
                     </div>
                     <div class="filters-footer">
-                        <button type="submit" class="cl-btn cl-btn-copper cl-btn-full">Aplicar</button>
+                        <button type="button" class="cl-btn cl-btn-copper cl-btn-full" id="filtrosVer">Ver {{ total_filtrado }} resultado{{ 's' if total_filtrado != 1 }}</button>
                     </div>
                 </form>
             </aside>
 
             <!-- Grilla de monedas -->
-            <main class="coins-area">
+            <main class="coins-area" data-total="{{ total_filtrado }}">
                 {% if coins %}
                 <div class="cl-grid">
                     {% for coin in coins %}
@@ -263,6 +261,20 @@
 </div>
 
 <script src="{{ static_v('js/searchable-select.js') }}"></script>
+<script src="{{ static_v('js/filtros-auto.js') }}"></script>
+<script>
+// Sin botón "Aplicar": los resultados se actualizan solos al cambiar un filtro.
+filtrosAuto(document.getElementById('filterForm'), {
+    zonas: ['.coins-area', '#filtrosCuenta', '#filtersToggle'],
+    alTerminar: function (doc) {
+        var n = +doc.querySelector('.coins-area').dataset.total;
+        document.getElementById('filtrosVer').textContent = 'Ver ' + n + ' resultado' + (n !== 1 ? 's' : '');
+    },
+});
+document.getElementById('filtrosVer').addEventListener('click', function () {
+    document.getElementById('filtersClose').click();
+});
+</script>
 <script>
 initSearchableSelects({ container: document.getElementById('filtersPanel') });
 

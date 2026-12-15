@@ -19,7 +19,7 @@
                 <div class="cl-head-text">
                     <span class="cl-eyebrow rise" style="--i:0">La comunidad</span>
                     <h1 class="cl-title rise" style="--i:1">Monedas públicas</h1>
-                    <p class="cl-sub rise" style="--i:2">
+                    <p class="cl-sub rise" style="--i:2" id="filtrosCuenta">
                         {% if total_filtrado != total_publicas %}{{ total_filtrado }} resultado{{ 's' if total_filtrado != 1 else '' }} con los filtros actuales
                         {% else %}Piezas que los coleccionistas eligieron compartir{% endif %}
                     </p>
@@ -239,13 +239,13 @@
 
                     </div>
                     <div class="filters-footer">
-                        <button type="submit" class="cl-btn cl-btn-copper cl-btn-full">Aplicar</button>
+                        <button type="button" class="cl-btn cl-btn-copper cl-btn-full" id="filtrosVer">Ver {{ total_filtrado }} resultado{{ 's' if total_filtrado != 1 }}</button>
                     </div>
                 </form>
             </aside>
 
             <!-- Grilla -->
-            <main class="coins-area">
+            <main class="coins-area" data-total="{{ total_filtrado }}">
                 {% if coins %}
                 <div class="cl-grid">
                     {% for coin in coins %}
@@ -307,6 +307,20 @@
 </div>
 
 <script src="{{ static_v('js/searchable-select.js') }}"></script>
+<script src="{{ static_v('js/filtros-auto.js') }}"></script>
+<script>
+// Sin botón "Aplicar": los resultados se actualizan solos al cambiar un filtro.
+filtrosAuto(document.getElementById('filterForm'), {
+    zonas: ['.coins-area', '#filtrosCuenta', '#filtersToggle'],
+    alTerminar: function (doc) {
+        var n = +doc.querySelector('.coins-area').dataset.total;
+        document.getElementById('filtrosVer').textContent = 'Ver ' + n + ' resultado' + (n !== 1 ? 's' : '');
+    },
+});
+document.getElementById('filtrosVer').addEventListener('click', function () {
+    document.getElementById('filtersClose').click();
+});
+</script>
 <script src="{{ static_v('js/likes.js') }}" defer></script>
 <script>
 initSearchableSelects({ container: document.getElementById('filtersPanel') });

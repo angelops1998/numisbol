@@ -2465,3 +2465,8 @@ body.serie-panel-abierto { overflow: hidden; }
    campos son angostos y los nombres se cortaban en dos renglones. */
 .ss-dropdown { width: max(100%, 280px); max-width: calc(100vw - 24px); right: auto; }
 .ss-dropdown.ss-dropdown--der { left: auto; right: 0; }
+
+/* Los filtros se aplican solos: en la compu no hace falta el pie del panel;
+   en el celular queda "Ver N resultados" para cerrar el panel. */
+@media (min-width: 901px) { .filters-footer { display: none; } }
+body.filtrando .coins-area { opacity: .55; transition: opacity .2s; }

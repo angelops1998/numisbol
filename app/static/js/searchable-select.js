@@ -191,7 +191,7 @@
         ss.querySelectorAll('.ss-option').forEach(function (o) { o.classList.remove('ss-selected'); });
         var match = ss.querySelector('.ss-option[data-value="' + CSS.escape(val) + '"]');
         if (match) match.classList.add('ss-selected');
-        if (hidden) { hidden.value = val; hidden.dispatchEvent(new Event('change')); }
+        if (hidden) { hidden.value = val; hidden.dispatchEvent(new Event('change', { bubbles: true })); }
         valueEl.textContent = label;
         valueEl.classList.remove('placeholder');
         closeSheet();
@@ -240,7 +240,7 @@
                     if (!val) return;
                     options.forEach(function (o) { o.classList.remove('ss-selected'); });
                     customOpt.classList.add('ss-selected');
-                    if (hidden) hidden.value = val;
+                    if (hidden) { hidden.value = val; hidden.dispatchEvent(new Event('change', { bubbles: true })); }
                     valueEl.textContent = val;
                     valueEl.classList.remove('placeholder');
                     ss.classList.remove('open');
@@ -329,7 +329,7 @@
                     options.forEach(function (o) { o.classList.remove('ss-selected'); });
                     if (customOpt) customOpt.classList.remove('ss-selected');
                     opt.classList.add('ss-selected');
-                    if (hidden) { hidden.value = opt.dataset.value; hidden.dispatchEvent(new Event('change')); }
+                    if (hidden) { hidden.value = opt.dataset.value; hidden.dispatchEvent(new Event('change', { bubbles: true })); }
                     valueEl.textContent = opt.textContent.trim();
                     valueEl.classList.remove('placeholder');
                     ss.classList.remove('open');
