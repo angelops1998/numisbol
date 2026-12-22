@@ -1,0 +1,70 @@
+# /etc/nginx/sites-available/numisbol
+server {
+    server_name numisbol.lat www.numisbol.lat;
+
+    client_max_body_size 10M;
+    client_body_timeout 15s;
+    send_timeout 20s;
+    keepalive_timeout 30s;
+
+    limit_conn nb_conexiones 40;
+    limit_conn_status 429;
+    limit_req_status 429;
+    error_page 429 @despacio;
+
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 45s;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    location /static/ {
+        alias /var/www/numisbol/app/static/;
+        add_header Cache-Control $numisbol_static_cache;
+        add_header X-Content-Type-Options nosniff always;
+    }
+
+    # Lo que prueban los escáneres automáticos: se corta sin llegar a la app.
+    location ~ /\.(?!well-known/) { return 444; }
+    location ~* \.(php\d?|phtml|asp|aspx|jsp|cgi|env|sql|bak|ini|log)$ { return 444; }
+
+    location /auth/ {
+        limit_req zone=nb_general burst=60 nodelay;
+        limit_req zone=nb_acceso burst=10 nodelay;
+        proxy_pass http://127.0.0.1:8000;
+    }
+
+    location / {
+        limit_req zone=nb_general burst=60 nodelay;
+        limit_req zone=nb_envios burst=25 nodelay;
+        proxy_pass http://127.0.0.1:8000;
+    }
+
+    location @despacio {
+        internal;
+        default_type "text/html; charset=utf-8";
+        add_header Retry-After 30 always;
+        return 429 "<!doctype html><meta name=viewport content='width=device-width'><title>Esperá un momento</title><body style='font:18px system-ui;text-align:center;padding:15vh 1rem;background:#111;color:#eee'><h1>Demasiados pedidos seguidos</h1><p>Esperá medio minuto y volvé a intentar.</p>";
+    }
+
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/numisbol.lat/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/numisbol.lat/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+}
+
+server {
+    if ($host = www.numisbol.lat) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+    if ($host = numisbol.lat) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+    listen 80;
+    server_name numisbol.lat www.numisbol.lat;
+    return 404; # managed by Certbot
+}

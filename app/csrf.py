@@ -26,5 +26,5 @@ def validate_csrf(request: Request, form_token: str):
     if not cookie_token or not form_token:
         raise HTTPException(status_code=403, detail="Token CSRF inválido.")
     expected = _sign(cookie_token)
-    if not hmac.compare_digest(expected, form_token):
+    if not hmac.compare_digest(expected.encode(), form_token.encode()):
         raise HTTPException(status_code=403, detail="Token CSRF inválido.")

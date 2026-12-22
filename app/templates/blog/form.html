@@ -319,7 +319,8 @@ if (tituloIn?.value) tituloIn.dispatchEvent(new Event('input'));
         span.className = 'cat-tag';
         span.dataset.id = id;
         span.style.cssText = `display:inline-flex;align-items:center;gap:.3rem;background:${color}22;color:${color};border:1px solid ${color}55;border-radius:20px;padding:.2rem .65rem;font-size:.8rem;font-weight:600`;
-        span.innerHTML = `${nombre}<button type="button" onclick="removeTag(this)" style="background:none;border:none;cursor:pointer;color:inherit;font-size:.9rem;line-height:1;padding:0">✕</button><input type="hidden" name="categoria_ids" value="${id}">`;
+        span.innerHTML = `<b style="font-weight:inherit"></b><button type="button" onclick="removeTag(this)" style="background:none;border:none;cursor:pointer;color:inherit;font-size:.9rem;line-height:1;padding:0">✕</button><input type="hidden" name="categoria_ids" value="${id}">`;
+        span.querySelector('b').textContent = nombre;
         tagsWrap.appendChild(span);
         updateOptionVisibility();
     }

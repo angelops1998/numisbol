@@ -1,3 +1,4 @@
+import re
 from ..templates_config import templates
 from fastapi import APIRouter, Depends, Request, Form, UploadFile, File
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -5,7 +6,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from ..database import get_db
 from ..models.user import User
-from ..auth import get_current_user, get_current_user_optional, hash_password, verify_password
+from ..auth import get_current_user, get_current_user_optional, hash_password, set_session_cookie, verify_password
 from ..routers.coleccion import save_upload   # reutilizamos la misma función
 
 router = APIRouter(prefix="/perfil", tags=["perfil"])
@@ -14,7 +15,7 @@ router = APIRouter(prefix="/perfil", tags=["perfil"])
 # ── Mi perfil (ver + editar) ──────────────────────────────────────────────────
 
 @router.get("", response_class=HTMLResponse)
-async def perfil_page(request: Request, db: Session = Depends(get_db)):
+def perfil_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     # estadísticas rápidas
     from ..models.coin import Coin
@@ -36,7 +37,7 @@ async def perfil_page(request: Request, db: Session = Depends(get_db)):
 # ── Editar información general ────────────────────────────────────────────────
 
 @router.post("/editar", response_class=HTMLResponse)
-async def perfil_editar(
+def perfil_editar(
     request: Request,
     full_name: str = Form(""),
     bio: str = Form(""),
@@ -50,8 +51,7 @@ async def perfil_editar(
     user.bio = bio.strip() or None
 
     # Limpiar whatsapp
-    wa = whatsapp.strip().lstrip("+").replace("-", "").replace("(", "").replace(")", "").replace(" ", "")
-    user.whatsapp = wa or None
+    user.whatsapp = re.sub(r"[^0-9]", "", whatsapp)[:15] or None
 
     # Avatar (imagen)
     if avatar and avatar.filename:
@@ -69,7 +69,7 @@ async def perfil_editar(
 # ── Cambiar contraseña ────────────────────────────────────────────────────────
 
 @router.post("/contrasena", response_class=HTMLResponse)
-async def perfil_contrasena(
+def perfil_contrasena(
     request: Request,
     password_actual: str = Form(""),
     password_nuevo: str = Form(""),
@@ -110,4 +110,7 @@ async def perfil_contrasena(
     user.hashed_password = hash_password(password_nuevo)
     db.commit()
 
-    return RedirectResponse(url="/perfil?pw=1", status_code=302)
+    # El cambio cierra las demás sesiones; esta sigue abierta.
+    response = RedirectResponse(url="/perfil?pw=1", status_code=302)
+    set_session_cookie(response, user)
+    return response

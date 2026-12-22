@@ -3,6 +3,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, true as sa_true, extract, func as sqlfunc
 from typing import List, Optional
+from html import escape
+from urllib.parse import urlencode
 from ..database import get_db
 from .. import busqueda as B
 from ..models.blog import BlogPost, BlogCategoria, BlogPostImagen, blog_post_categorias, slugify
@@ -37,6 +39,7 @@ def get_categorias(db: Session):
 # ── Lista pública ─────────────────────────────────────────────────────────────
 
 POSTS_POR_PAGINA = 9
+MAX_IMAGENES = 20   # por envío
 _TRGM_AVAILABLE: bool | None = None  # se detecta en el primer request
 
 def _check_trgm(db: Session) -> bool:
@@ -52,7 +55,7 @@ def _check_trgm(db: Session) -> bool:
     return _TRGM_AVAILABLE
 
 @router.get("", response_class=HTMLResponse)
-async def blog_index(
+def blog_index(
     request: Request,
     q: str = "",
     categoria: str = "",
@@ -114,10 +117,10 @@ async def blog_index(
             posts_q = posts_q.filter(
                 or_(
                     ilike_filter,
-                    sqlfunc.word_similarity(q.strip(), BlogPost.titulo) >= TRGM_MIN,
+                    sqlfunc.word_similarity(q.strip()[:B.D.MAX_BUSQUEDA], BlogPost.titulo) >= TRGM_MIN,
                 )
             ).order_by(
-                sqlfunc.word_similarity(q.strip(), BlogPost.titulo).desc(),
+                sqlfunc.word_similarity(q.strip()[:B.D.MAX_BUSQUEDA], BlogPost.titulo).desc(),
                 BlogPost.created_at.desc()
             )
         else:
@@ -173,13 +176,8 @@ async def blog_index(
              "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"]
 
     def page_url(p):
-        params = []
-        if q:         params.append(f"q={q}")
-        if categoria: params.append(f"categoria={categoria}")
-        if anio:      params.append(f"anio={anio}")
-        if mes:       params.append(f"mes={mes}")
-        params.append(f"pagina={p}")
-        return "/blog?" + "&".join(params)
+        params = {"q": q, "categoria": categoria, "anio": anio, "mes": mes}
+        return "/blog?" + urlencode({**{k: v for k, v in params.items() if v}, "pagina": p})
 
     return templates.TemplateResponse(request, "blog/index.html", {
         "user": user,
@@ -205,7 +203,7 @@ async def blog_index(
 # ── Más leídos por categoría (AJAX) ──────────────────────────────────────────
 
 @router.get("/mas-leidos", response_class=HTMLResponse)
-async def mas_leidos_fragment(
+def mas_leidos_fragment(
     request: Request,
     categoria: str = "",
     autor: str = "",
@@ -225,8 +223,8 @@ async def mas_leidos_fragment(
     posts = q.order_by(BlogPost.vistas.desc()).limit(5).all()
     html = ""
     for i, post in enumerate(posts, 1):
-        img = f'<img src="{post.portada_url}" alt="">' if post.portada_url else "<span>📰</span>"
-        titulo = post.titulo
+        img = f'<img src="{escape(post.portada_url)}" alt="">' if post.portada_url else "<span>📰</span>"
+        titulo = escape(post.titulo)
         html += f'''<a href="/blog/{post.slug}" class="blog-leido-item">
             <span class="blog-leido-num">{i}</span>
             <div class="blog-leido-img">{img}</div>
@@ -245,7 +243,7 @@ async def mas_leidos_fragment(
 from ..models.blog import BlogComentario
 
 @router.post("/{slug}/comentar", response_class=RedirectResponse)
-async def comentar(
+def comentar(
     slug: str,
     request: Request,
     contenido: str = Form(""),
@@ -263,7 +261,7 @@ async def comentar(
 
 
 @router.post("/{slug}/comentarios/{comentario_id}/eliminar", response_class=RedirectResponse)
-async def eliminar_comentario(
+def eliminar_comentario(
     slug: str,
     comentario_id: int,
     request: Request,
@@ -280,7 +278,7 @@ async def eliminar_comentario(
 # ── Crear artículo ────────────────────────────────────────────────────────────
 
 @router.get("/nuevo/articulo", response_class=HTMLResponse)
-async def blog_nuevo_get(request: Request, db: Session = Depends(get_db)):
+def blog_nuevo_get(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user or not user.is_verified:
         raise HTTPException(status_code=403, detail="Solo usuarios verificados pueden publicar artículos.")
@@ -291,7 +289,7 @@ async def blog_nuevo_get(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/nuevo/articulo", response_class=HTMLResponse)
-async def blog_nuevo_post(
+def blog_nuevo_post(
     request: Request,
     titulo: str = Form(""),
     extracto: str = Form(""),
@@ -323,7 +321,7 @@ async def blog_nuevo_post(
         portada_url = save_upload(portada)
 
     cats = db.query(BlogCategoria).filter(
-        BlogCategoria.id.in_([int(i) for i in categoria_ids if i])
+        BlogCategoria.id.in_([int(i) for i in categoria_ids if i.isdecimal()])
     ).all()
 
     post = BlogPost(
@@ -339,7 +337,7 @@ async def blog_nuevo_post(
     db.add(post)
     db.flush()
 
-    for i, img in enumerate(imagenes):
+    for i, img in enumerate(imagenes[:MAX_IMAGENES]):
         if img and img.filename:
             url = save_upload(img)
             if url:
@@ -353,7 +351,7 @@ async def blog_nuevo_post(
 # ── Editar artículo ───────────────────────────────────────────────────────────
 
 @router.get("/{slug}/editar", response_class=HTMLResponse)
-async def blog_editar_get(request: Request, slug: str, db: Session = Depends(get_db)):
+def blog_editar_get(request: Request, slug: str, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     post = db.query(BlogPost).filter(BlogPost.slug == slug).first()
     if not post or (user.id != post.autor_id and not user.is_admin):
@@ -365,7 +363,7 @@ async def blog_editar_get(request: Request, slug: str, db: Session = Depends(get
 
 
 @router.post("/{slug}/editar", response_class=HTMLResponse)
-async def blog_editar_post(
+def blog_editar_post(
     request: Request,
     slug: str,
     titulo: str = Form(""),
@@ -400,19 +398,19 @@ async def blog_editar_post(
             post.portada_url = url
 
     for img_id in eliminar_imagenes:
-        img = db.get(BlogPostImagen, int(img_id))
+        img = db.get(BlogPostImagen, int(img_id)) if img_id.isdecimal() else None
         if img and img.post_id == post.id:
             db.delete(img)
 
     orden_base = len(post.imagenes)
-    for i, img in enumerate(imagenes):
+    for i, img in enumerate(imagenes[:MAX_IMAGENES]):
         if img and img.filename:
             url = save_upload(img)
             if url:
                 db.add(BlogPostImagen(post_id=post.id, url=url, orden=orden_base + i))
 
     cats = db.query(BlogCategoria).filter(
-        BlogCategoria.id.in_([int(i) for i in categoria_ids if i])
+        BlogCategoria.id.in_([int(i) for i in categoria_ids if i.isdecimal()])
     ).all()
 
     post.titulo     = titulo.strip()
@@ -428,7 +426,7 @@ async def blog_editar_post(
 # ── Eliminar artículo ─────────────────────────────────────────────────────────
 
 @router.post("/{slug}/eliminar", response_class=HTMLResponse)
-async def blog_eliminar(request: Request, slug: str, db: Session = Depends(get_db)):
+def blog_eliminar(request: Request, slug: str, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     post = db.query(BlogPost).filter(BlogPost.slug == slug).first()
     if not post or (user.id != post.autor_id and not user.is_admin):
@@ -441,7 +439,7 @@ async def blog_eliminar(request: Request, slug: str, db: Session = Depends(get_d
 # ── Gestión de categorías (admin) ─────────────────────────────────────────────
 
 @router.post("/admin/categoria")
-async def crear_categoria(
+def crear_categoria(
     request: Request,
     nombre: str = Form(""),
     db: Session = Depends(get_db),
@@ -466,7 +464,7 @@ async def crear_categoria(
 # ── Artículos por autor ───────────────────────────────────────────────────────
 
 @router.get("/autor/{username}", response_class=HTMLResponse)
-async def blog_por_autor(request: Request, username: str, pagina: int = 1, db: Session = Depends(get_db)):
+def blog_por_autor(request: Request, username: str, pagina: int = 1, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     autor = db.query(User).filter(User.username == username).first()
     if not autor:
@@ -487,7 +485,7 @@ async def blog_por_autor(request: Request, username: str, pagina: int = 1, db: S
 # ── Detalle de un post (va AL FINAL para no capturar rutas estáticas) ─────────
 
 @router.get("/{slug}", response_class=HTMLResponse)
-async def blog_detalle(request: Request, slug: str, db: Session = Depends(get_db)):
+def blog_detalle(request: Request, slug: str, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     post = db.query(BlogPost).filter(BlogPost.slug == slug).first()
     if not post or (not post.publicado and (not user or user.id != post.autor_id)):

@@ -194,10 +194,16 @@ SINONIMOS = {
 }
 
 
+# Cada palabra se busca en todos los campos: sin tope, una búsqueda de miles de
+# palabras dejaba la base trabajando sola.
+MAX_BUSQUEDA = 120
+MAX_PALABRAS = 10
+
+
 def palabras(q: str) -> list[str]:
     """Palabras de una búsqueda: sin tildes, con '1/2' y '1.69g' enteras."""
-    ws = [w.strip("/.") for w in re.split(r"[^a-z0-9/.]+", norm(q))]
-    return [w for w in ws if re.search(r"[a-z0-9]", w)]
+    ws = [w.strip("/.") for w in re.split(r"[^a-z0-9/.]+", norm(q[:MAX_BUSQUEDA]))]
+    return [w for w in ws if re.search(r"[a-z0-9]", w)][:MAX_PALABRAS]
 
 
 def raiz(w: str) -> str:

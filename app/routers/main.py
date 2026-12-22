@@ -119,7 +119,7 @@ def _catalogo(db: Session):
 
 
 @router.get("/", response_class=HTMLResponse)
-async def home(request: Request, db: Session = Depends(get_db)):
+def home(request: Request, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
 
     anuncios = (

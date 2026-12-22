@@ -1,4 +1,6 @@
+import re
 from ..templates_config import templates
+from ..seguridad import ruta_interna
 from fastapi import APIRouter, Depends, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
@@ -14,9 +16,12 @@ from ..auth import (
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+_USUARIO = re.compile(r"[a-z0-9_.-]{3,30}")
+_EMAIL = re.compile(r"[^@\s<>\"'(),;:\\]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+")
+
 
 @router.get("/registro", response_class=HTMLResponse)
-async def registro_page(request: Request, db: Session = Depends(get_db)):
+def registro_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     if user:
         return RedirectResponse(url="/", status_code=302)
@@ -24,23 +29,32 @@ async def registro_page(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/registro", response_class=HTMLResponse)
-async def registro(
+def registro(
     request: Request,
     username: str = Form(""),
     email: str = Form(""),
     password: str = Form(""),
     full_name: str = Form(""),
     whatsapp: str = Form(""),
+    sitio_web: str = Form(""),
     db: Session = Depends(get_db),
 ):
+    if sitio_web:   # solo un bot completa el campo oculto
+        return RedirectResponse(url="/", status_code=302)
     errors = []
 
     if not username.strip():
         errors.append("El nombre de usuario es obligatorio.")
     elif len(username.strip()) < 3:
         errors.append("El nombre de usuario debe tener al menos 3 caracteres.")
+    elif not _USUARIO.fullmatch(username.strip().lower()):
+        errors.append("El nombre de usuario puede tener hasta 30 letras sin tilde, números, puntos y guiones.")
     if not email.strip():
         errors.append("El correo electrónico es obligatorio.")
+    elif len(email.strip()) > 255 or not _EMAIL.fullmatch(email.strip().lower()):
+        errors.append("El correo electrónico no es válido.")
+    if len(full_name.strip()) > 100:
+        errors.append("El nombre completo es demasiado largo.")
     password = password.strip()
     if not password:
         errors.append("La contraseña es obligatoria.")
@@ -54,8 +68,8 @@ async def registro(
             status_code=422,
         )
 
-    # Limpiar número: solo dígitos y espacios, quitar + si lo pusieron
-    wa_clean = whatsapp.strip().lstrip("+").replace("-", "").replace("(", "").replace(")", "") or None
+    # Limpiar número: solo dígitos
+    wa_clean = re.sub(r"[^0-9]", "", whatsapp)[:15] or None
 
     hashed = hash_password(password)
     new_user = User(
@@ -79,21 +93,21 @@ async def registro(
         )
 
     response = RedirectResponse(url="/", status_code=302)
-    set_session_cookie(response, new_user.username)
+    set_session_cookie(response, new_user)
     return response
 
 
 @router.get("/login", response_class=HTMLResponse)
-async def login_page(request: Request, db: Session = Depends(get_db)):
+def login_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     if user:
         return RedirectResponse(url="/", status_code=302)
-    next_url = request.query_params.get("next", "/")
+    next_url = ruta_interna(request.query_params.get("next"))
     return templates.TemplateResponse(request, "auth/login.html", {"next": next_url, "hide_footer": True})
 
 
 @router.post("/login", response_class=HTMLResponse)
-async def login(
+def login(
     request: Request,
     email: str = Form(""),
     password: str = Form(""),
@@ -101,6 +115,7 @@ async def login(
     db: Session = Depends(get_db),
 ):
     # Validación manual para mostrar errores en HTML, no JSON
+    next = ruta_interna(next)
     password = password.strip()
     if not email.strip() or not password:
         return templates.TemplateResponse(
@@ -123,13 +138,13 @@ async def login(
             status_code=401,
         )
 
-    response = RedirectResponse(url=next or "/", status_code=302)
-    set_session_cookie(response, user.username)
+    response = RedirectResponse(url=next, status_code=302)
+    set_session_cookie(response, user)
     return response
 
 
 @router.get("/logout")
-async def logout():
+def logout():
     response = RedirectResponse(url="/auth/login", status_code=302)
     response.delete_cookie("access_token")
     return response

@@ -31,7 +31,7 @@ def palabra(w: str, campos, anios=(), prefijo: bool = True):
     """Condición: la palabra w está en alguno de los campos (o es el año)."""
     p = patron(w, prefijo)
     conds = [func.translate(func.lower(c), *_SIN_TILDE).op("~")(p) for c in campos]
-    if w.isdigit() and len(w) <= 4:
+    if w.isdecimal() and len(w) <= 4:
         conds += [a == int(w) for a in anios]
     return or_(*conds)
 
@@ -46,7 +46,7 @@ def frase_denominacion(ws: list[str]) -> tuple[str, list[str]]:
     de las palabras."""
     for i in range(len(ws) - 1):
         v = D.valor(ws[i])
-        if not v or (v.isdigit() and 1500 <= int(v) <= 2100):   # "1830 sol" es un año
+        if not v or (v.isdecimal() and 1500 <= int(v) <= 2100):   # "1830 sol" es un año
             continue
         for n in (2, 1):   # "1 peso boliviano" antes que "1 peso"
             if i + n < len(ws):

@@ -14,65 +14,31 @@ router = APIRouter(prefix="/auth", tags=["recovery"])
 TOKEN_EXPIRE_HOURS = 2
 
 
-def _cleanup_old_tokens(db: Session, user_id: int):
-    """Elimina tokens anteriores del usuario."""
-    db.query(PasswordResetToken).filter(
-        PasswordResetToken.user_id == user_id
-    ).delete()
+def crear_enlace(db: Session, user: User) -> str:
+    """Ruta de un solo uso para poner una contraseña nueva. Solo la genera un admin
+    (panel de usuarios) y se la pasa a la persona: nunca se muestra en una página pública."""
+    db.query(PasswordResetToken).filter(PasswordResetToken.user_id == user.id).delete()
+    token = secrets.token_urlsafe(32)
+    db.add(PasswordResetToken(
+        user_id=user.id, token=token,
+        expires_at=datetime.now(timezone.utc) + timedelta(hours=TOKEN_EXPIRE_HOURS),
+    ))
     db.commit()
+    return f"/auth/nueva-contrasena/{token}"
 
 
-# ── Paso 1: Solicitar recuperación ───────────────────────────
+# ── Paso 1: cómo pedirla ─────────────────────────────────────
 @router.get("/recuperar", response_class=HTMLResponse)
-async def recuperar_page(request: Request, db: Session = Depends(get_db)):
+def recuperar_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     if user:
         return RedirectResponse(url="/", status_code=302)
     return templates.TemplateResponse(request, "auth/recuperar.html", {})
 
 
-@router.post("/recuperar", response_class=HTMLResponse)
-async def recuperar_post(
-    request: Request,
-    email: str = Form(...),
-    db: Session = Depends(get_db),
-):
-    # Siempre mostrar el mismo mensaje (no revelar si el email existe)
-    success_msg = "Si ese correo está registrado, recibirás las instrucciones para recuperar tu contraseña."
-
-    user = db.query(User).filter(User.email == email.lower().strip()).first()
-    if not user:
-        return templates.TemplateResponse(request, "auth/recuperar.html", {
-            "success": success_msg
-        })
-
-    # Generar token
-    _cleanup_old_tokens(db, user.id)
-    token_str = secrets.token_urlsafe(32)
-    expires   = datetime.now(timezone.utc) + timedelta(hours=TOKEN_EXPIRE_HOURS)
-
-    token = PasswordResetToken(
-        user_id    = user.id,
-        token      = token_str,
-        expires_at = expires,
-    )
-    db.add(token)
-    db.commit()
-
-    # En producción aquí se enviaría un email.
-    # Por ahora mostramos el enlace directamente en pantalla.
-    reset_url = f"{request.base_url}auth/nueva-contrasena/{token_str}"
-
-    return templates.TemplateResponse(request, "auth/recuperar.html", {
-        "success": success_msg,
-        "reset_url": reset_url,   # Solo para desarrollo — quitar en producción
-        "user_name": user.full_name or user.username,
-    })
-
-
 # ── Paso 2: Nueva contraseña ──────────────────────────────────
 @router.get("/nueva-contrasena/{token}", response_class=HTMLResponse)
-async def nueva_contrasena_page(
+def nueva_contrasena_page(
     token: str,
     request: Request,
     db: Session = Depends(get_db),
@@ -80,7 +46,7 @@ async def nueva_contrasena_page(
     reset = _get_valid_token(db, token)
     if not reset:
         return templates.TemplateResponse(request, "auth/recuperar.html", {
-            "error": "El enlace no es válido o ya expiró. Solicitá uno nuevo."
+            "error": "El enlace no es válido o ya expiró. Pedí uno nuevo."
         })
     return templates.TemplateResponse(request, "auth/nueva_contrasena.html", {
         "token": token
@@ -88,7 +54,7 @@ async def nueva_contrasena_page(
 
 
 @router.post("/nueva-contrasena/{token}", response_class=HTMLResponse)
-async def nueva_contrasena_post(
+def nueva_contrasena_post(
     token: str,
     request: Request,
     password: str = Form(...),
@@ -98,7 +64,7 @@ async def nueva_contrasena_post(
     reset = _get_valid_token(db, token)
     if not reset:
         return templates.TemplateResponse(request, "auth/recuperar.html", {
-            "error": "El enlace no es válido o ya expiró. Solicitá uno nuevo."
+            "error": "El enlace no es válido o ya expiró. Pedí uno nuevo."
         })
 
     errors = []

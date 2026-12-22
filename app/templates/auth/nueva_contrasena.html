@@ -41,6 +41,7 @@
         {% endif %}
 
         <form method="post" action="/auth/nueva-contrasena/{{ token }}" class="auth-form" novalidate>
+            {{ csrf_input(request) }}
 
             <div class="form-group">
                 <label for="password">Nueva contraseña</label>

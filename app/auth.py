@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
-from jose import JWTError, jwt
+import hashlib
+import hmac
+import jwt
 import bcrypt
 from fastapi import Depends, HTTPException, status, Request
 from fastapi.responses import RedirectResponse
@@ -15,12 +17,17 @@ settings = get_settings()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
 
 
+def _bytes(password: str) -> bytes:
+    """bcrypt usa hasta 72 bytes; con más, la librería tira error."""
+    return password.encode("utf-8", "replace").replace(b"\x00", b"")[:72]
+
+
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return bcrypt.checkpw(plain_password.encode(), hashed_password.encode())
+    return bcrypt.checkpw(_bytes(plain_password), hashed_password.encode())
 
 
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    return bcrypt.hashpw(_bytes(password), bcrypt.gensalt()).decode()
 
 
 # Duración de la sesión: 400 días es el máximo que aceptan los navegadores
@@ -35,10 +42,41 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
 
 
-def set_session_cookie(response, username: str) -> None:
+def huella(user: User) -> str:
+    """Marca de la contraseña actual dentro de la sesión: al cambiarla, todas las
+    sesiones abiertas (también una robada) dejan de servir."""
+    return hmac.new(settings.secret_key.encode(), user.hashed_password.encode(), hashlib.sha256).hexdigest()[:20]
+
+
+# Las sesiones de antes de este cambio no traen huella. Se aceptan hasta esta
+# fecha y se renuevan solas en la primera visita, sin echar a nadie.
+_SIN_HUELLA_HASTA = datetime(2027, 2, 1, tzinfo=timezone.utc)
+
+
+def _leer_token(request: Request) -> Optional[dict]:
+    token = get_token_from_cookie(request)
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+    except jwt.PyJWTError:
+        return None
+    return payload if payload.get("sub") else None
+
+
+def sesion_firmada(request: Request) -> bool:
+    """¿Trae una sesión emitida por el sitio? No consulta la base."""
+    return _leer_token(request) is not None
+
+
+def set_session_cookie(response, user: User) -> None:
+    _poner_cookie(response, user.username, huella(user))
+
+
+def _poner_cookie(response, username: str, pv: str) -> None:
     response.set_cookie(
         key="access_token",
-        value=create_access_token(data={"sub": username}),
+        value=create_access_token(data={"sub": username, "pv": pv}),
         httponly=True,
         max_age=60 * 60 * 24 * SESSION_DAYS,
         samesite="lax",
@@ -48,19 +86,15 @@ def set_session_cookie(response, username: str) -> None:
 
 def refresh_session_cookie(request: Request, response) -> None:
     """Renueva la sesión (como mucho una vez al día) mientras el usuario la use."""
-    token = get_token_from_cookie(request)
-    if not token:
+    sesion = getattr(request.state, "sesion", None)   # la deja get_current_user_optional
+    if not sesion:
         return
     if any(k == b"set-cookie" and v.startswith(b"access_token=") for k, v in response.raw_headers):
         return  # login/logout ya manejan la cookie
-    try:
-        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
-    except JWTError:
-        return
-    username = payload.get("sub")
-    remaining = datetime.fromtimestamp(payload.get("exp", 0), timezone.utc) - datetime.now(timezone.utc)
-    if username and remaining < timedelta(days=SESSION_DAYS - 1):
-        set_session_cookie(response, username)
+    username, pv, vence, tenia_huella = sesion
+    remaining = datetime.fromtimestamp(vence, timezone.utc) - datetime.now(timezone.utc)
+    if not tenia_huella or remaining < timedelta(days=SESSION_DAYS - 1):
+        _poner_cookie(response, username, pv)
 
 
 def get_user_by_email(db: Session, email: str) -> Optional[User]:
@@ -71,11 +105,15 @@ def get_user_by_username(db: Session, username: str) -> Optional[User]:
     return db.query(User).filter(User.username == username).first()
 
 
+_CLAVE_FALSA = hash_password("sin-usuario")
+
+
 def authenticate_user(db: Session, email: str, password: str) -> Optional[User]:
-    user = get_user_by_email(db, email)
-    if not user or not verify_password(password, user.hashed_password):
-        return None
-    return user
+    user = get_user_by_email(db, email.strip().lower())
+    # Sin usuario se compara igual contra una clave falsa: si no, la demora
+    # delata qué correos están registrados.
+    ok = verify_password(password, user.hashed_password if user else _CLAVE_FALSA)
+    return user if user and ok else None
 
 
 def get_token_from_cookie(request: Request) -> Optional[str]:
@@ -87,17 +125,20 @@ def get_current_user_optional(
     db: Session = Depends(get_db),
 ) -> Optional[User]:
     """Devuelve el usuario actual si está autenticado, o None."""
-    token = get_token_from_cookie(request)
-    if not token:
+    payload = _leer_token(request)
+    if not payload:
         return None
-    try:
-        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
-        username: str = payload.get("sub")
-        if not username:
+    user = get_user_by_username(db, payload["sub"])
+    if not user or user.is_active is False:
+        return None
+    pv, actual = payload.get("pv"), huella(user)
+    if pv is None:
+        if datetime.now(timezone.utc) > _SIN_HUELLA_HASTA:
             return None
-    except JWTError:
+    elif not hmac.compare_digest(str(pv).encode(), actual.encode()):
         return None
-    return get_user_by_username(db, username)
+    request.state.sesion = (user.username, actual, payload.get("exp", 0), pv is not None)
+    return user
 
 
 class NotAuthenticatedException(Exception):

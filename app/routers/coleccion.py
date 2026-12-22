@@ -400,7 +400,7 @@ CAMPOS_BUSQUEDA = (Coin.name, Coin.denomination, Coin.currency_unit, Coin.mint, 
 
 
 @router.get("", response_class=HTMLResponse)
-async def coleccion(
+def coleccion(
     request: Request,
     q: str = "",
     categoria: str = "",
@@ -431,9 +431,9 @@ async def coleccion(
         query = query.filter(Coin.country == pais)
     if material:
         query = query.filter(Coin.material == material)
-    if anio_desde.isdigit():
+    if anio_desde.isdecimal():
         query = query.filter(Coin.year >= int(anio_desde))
-    if anio_hasta.isdigit():
+    if anio_hasta.isdecimal():
         query = query.filter(Coin.year <= int(anio_hasta))
 
     if orden == "nombre":
@@ -447,7 +447,7 @@ async def coleccion(
     else:
         query = query.order_by(Coin.created_at.desc())
 
-    has_filters = any([q.strip(), categoria, pais, material, denominacion, anio_desde.isdigit(), anio_hasta.isdigit()])
+    has_filters = any([q.strip(), categoria, pais, material, denominacion, anio_desde.isdecimal(), anio_hasta.isdecimal()])
     total_col = db.query(func.count(Coin.id)).filter(Coin.user_id == user.id).scalar()
     total_filtrado = query.count() if has_filters else total_col
     pagina = max(1, pagina)
@@ -491,7 +491,7 @@ async def coleccion(
 
 # ── Estadísticas ─────────────────────────────────────────────
 @router.get("/estadisticas", response_class=HTMLResponse)
-async def estadisticas(request: Request, tipo: str = "", db: Session = Depends(get_db)):
+def estadisticas(request: Request, tipo: str = "", db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     tipo_filter = tipo if tipo in ("moneda", "billete") else None
 
@@ -585,7 +585,7 @@ async def estadisticas(request: Request, tipo: str = "", db: Session = Depends(g
 
 # ── Países del mundo ─────────────────────────────────────────
 @router.get("/paises", response_class=HTMLResponse)
-async def paises(request: Request, db: Session = Depends(get_db)):
+def paises(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     rows = (db.query(Coin.country, Coin.tipo, func.count(Coin.id))
             .filter(Coin.user_id == user.id, Coin.country != None, Coin.country != "")
@@ -647,7 +647,7 @@ def _album(serie, rareza) -> dict:
     return {"grupos": list(grupos.values()), "ceca": cecas.pop() if len(cecas) == 1 else None}
 
 @router.get("/series", response_class=HTMLResponse)
-async def series_progreso(request: Request, db: Session = Depends(get_db)):
+def series_progreso(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
 
     # Las series se agrupan por sala igual que en el museo, con la misma ficha
@@ -734,14 +734,14 @@ async def series_progreso(request: Request, db: Session = Depends(get_db)):
 
 # ── API: búsqueda de monedas ─────────────────────────────────
 @router.get("/api/search")
-async def api_search_coins(request: Request, q: str = "", id: int = 0, limit: int = 15, db: Session = Depends(get_db)):
+def api_search_coins(request: Request, q: str = "", id: int = 0, limit: int = 15, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     base = db.query(Coin).filter(Coin.user_id == user.id, Coin.quantity > 0)
     if id:
         base = base.filter(Coin.id == id)
     else:
         base = B.filtrar(base, q, CAMPOS_BUSQUEDA, (Coin.year,))
-    coins = base.order_by(Coin.name).limit(limit).all()
+    coins = base.order_by(Coin.name).limit(max(1, min(limit, 50))).all()
     return JSONResponse([{
         "id":        c.id,
         "name":      c.name,
@@ -785,18 +785,18 @@ def _form_ctx(db: Session, extra: dict) -> dict:
 
 
 @router.get("/agregar", response_class=HTMLResponse)
-async def agregar_page(request: Request, db: Session = Depends(get_db)):
+def agregar_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     return templates.TemplateResponse(request, "coleccion/form.html",
         _form_ctx(db, {"user": user, "coin": None,
                        "action": "/coleccion/agregar", "title": "Agregar moneda",
                        # Desde el álbum de series: la variante que falta ya viene elegida.
-                       "prefill_variante": int(v) if (v := request.query_params.get("variante", "")).isdigit() else None})
+                       "prefill_variante": int(v) if (v := request.query_params.get("variante", "")).isdecimal() else None})
     )
 
 
 @router.post("/agregar", response_class=HTMLResponse)
-async def agregar(
+def agregar(
     request: Request,
     tipo: str = Form("moneda"),
     name: str = Form(...),
@@ -827,7 +827,7 @@ async def agregar(
     if not name.strip():
         errors.append("El nombre es obligatorio.")
 
-    def to_int(v): return int(v) if v.strip().isdigit() else None
+    def to_int(v): return int(v) if v.strip().isdecimal() else None
     def to_decimal(v):
         try: return float(v.strip()) if v.strip() else None
         except: return None
@@ -854,7 +854,7 @@ async def agregar(
     save_custom_option(db, "currency_unit", currency_unit.strip(), ALL_CURRENCY_UNITS)
 
     es_billete = tipo == "billete"
-    vid = int(variante_id) if variante_id.strip().isdigit() else None
+    vid = int(variante_id) if variante_id.strip().isdecimal() else None
     if vid and not db.query(SerieVariante.id).filter(SerieVariante.id == vid).first():
         vid = None
     coin = Coin(
@@ -889,7 +889,7 @@ async def agregar(
 
 # ── Ver detalle ───────────────────────────────────────────────
 @router.get("/{coin_id}", response_class=HTMLResponse)
-async def detalle(coin_id: int, request: Request, db: Session = Depends(get_db)):
+def detalle(coin_id: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     coin = db.query(Coin).filter(Coin.id == coin_id).first()
     # El admin ve cualquier pieza (desde el panel de colecciones), pero solo de lectura
@@ -921,7 +921,7 @@ async def detalle(coin_id: int, request: Request, db: Session = Depends(get_db))
 
 # ── Editar ────────────────────────────────────────────────────
 @router.get("/{coin_id}/editar", response_class=HTMLResponse)
-async def editar_page(coin_id: int, request: Request, db: Session = Depends(get_db)):
+def editar_page(coin_id: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     coin = db.query(Coin).filter(Coin.id == coin_id, Coin.user_id == user.id).first()
     if not coin:
@@ -934,7 +934,7 @@ async def editar_page(coin_id: int, request: Request, db: Session = Depends(get_
 
 
 @router.post("/{coin_id}/editar", response_class=HTMLResponse)
-async def editar(
+def editar(
     coin_id: int,
     request: Request,
     tipo: str = Form("moneda"),
@@ -965,7 +965,7 @@ async def editar(
     if not coin:
         raise HTTPException(status_code=404, detail="Moneda no encontrada")
 
-    def to_int(v): return int(v) if v.strip().isdigit() else None
+    def to_int(v): return int(v) if v.strip().isdecimal() else None
     def to_decimal(v):
         try: return float(v.strip()) if v.strip() else None
         except: return None
@@ -993,7 +993,7 @@ async def editar(
     coin.description    = description.strip() or None
     coin.is_public      = bool(is_public)
 
-    vid = int(variante_id) if variante_id.strip().isdigit() else None
+    vid = int(variante_id) if variante_id.strip().isdecimal() else None
     if vid and not db.query(SerieVariante.id).filter(SerieVariante.id == vid).first():
         vid = None
     coin.variante_id    = None if es_billete else vid
@@ -1009,7 +1009,7 @@ async def editar(
 
 # ── Eliminar ──────────────────────────────────────────────────
 @router.post("/{coin_id}/eliminar")
-async def eliminar(coin_id: int, request: Request, db: Session = Depends(get_db)):
+def eliminar(coin_id: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     coin = db.query(Coin).filter(Coin.id == coin_id, Coin.user_id == user.id).first()
     if not coin:
@@ -1021,7 +1021,7 @@ async def eliminar(coin_id: int, request: Request, db: Session = Depends(get_db)
 
 # ── Toggle público ────────────────────────────────────────────
 @router.post("/{coin_id}/toggle-publico")
-async def toggle_publico(coin_id: int, request: Request, db: Session = Depends(get_db)):
+def toggle_publico(coin_id: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     coin = db.query(Coin).filter(Coin.id == coin_id, Coin.user_id == user.id).first()
     if not coin:

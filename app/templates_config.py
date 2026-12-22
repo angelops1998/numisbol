@@ -5,6 +5,9 @@ import markdown as md
 import json
 import hmac
 import hashlib
+import os
+import threading
+import nh3
 
 templates = Jinja2Templates(directory="app/templates")
 
@@ -32,12 +35,21 @@ templates.env.globals["csrf_input"] = _csrf_input
 
 _md = md.Markdown(extensions=["extra", "nl2br"])
 
+_md_lock = threading.Lock()   # el conversor guarda estado: de a uno
+
 def render_md(text: str) -> Markup:
-    _md.reset()
-    return Markup(_md.convert(text or ""))
+    """Markdown → HTML sin scripts, eventos ni enlaces javascript:."""
+    with _md_lock:
+        _md.reset()
+        html = _md.convert(text or "")
+    return Markup(nh3.clean(html))
+
+# Dentro de un <script>, un "</script>" en un dato cerraría la etiqueta.
+_ESCAPES_JS = {ord("<"): "\\u003c", ord(">"): "\\u003e", ord("&"): "\\u0026",
+               ord("'"): "\\u0027", 0x2028: "\\u2028", 0x2029: "\\u2029"}
 
 def tojson_filter(value, indent=None):
-    return Markup(json.dumps(value, ensure_ascii=False, default=str))
+    return Markup(json.dumps(value, ensure_ascii=False, default=str).translate(_ESCAPES_JS))
 
 templates.env.filters["markdown"] = render_md
 templates.env.filters["tojson"]   = tojson_filter
@@ -115,7 +127,7 @@ def miniatura(url: str, lado: int = 480) -> str:
             destino.parent.mkdir(parents=True, exist_ok=True)
             with Image.open(origen) as img:
                 img.thumbnail((lado, lado), Image.LANCZOS)
-                tmp = destino.with_suffix(".tmp")
+                tmp = destino.with_suffix(f".{os.getpid()}-{threading.get_ident()}.tmp")
                 img.save(tmp, "WEBP", quality=80, method=4)
                 tmp.replace(destino)
         resultado = f"/static/img/uploads/t/{destino.name}"

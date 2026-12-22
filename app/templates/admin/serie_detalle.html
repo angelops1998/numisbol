@@ -124,7 +124,7 @@
             {% for v in serie.variantes %}
             <form id="edit-v-{{ v.id }}" class="sd-vform" method="post" action="/admin/series/variantes/{{ v.id }}" data-vid="{{ v.id }}">{{ csrf_input(request) }}</form>
             <form id="del-v-{{ v.id }}" method="post" action="/admin/series/variantes/{{ v.id }}/eliminar"
-                  onsubmit="return confirm('¿Eliminar la variante {{ v.etiqueta|truncate(80)|e }}? También se borran sus precios.')">{{ csrf_input(request) }}</form>
+                  data-confirmar="¿Eliminar la variante {{ v.etiqueta|truncate(80) }}? También se borran sus precios." onsubmit="return confirm(this.dataset.confirmar)">{{ csrf_input(request) }}</form>
             {% endfor %}
 
             <div class="sd-tabla-scroll">
@@ -238,7 +238,7 @@
         <details class="sd-peligro">
             <summary>Eliminar esta serie</summary>
             <form method="post" action="/admin/series/{{ serie.id }}/eliminar"
-                  onsubmit="return confirm('¿Eliminar la serie «{{ serie.nombre|e }}» con sus {{ serie.variantes|length }} variantes y precios? Las monedas vinculadas no se eliminan.')">
+                  data-confirmar="¿Eliminar la serie «{{ serie.nombre }}» con sus {{ serie.variantes|length }} variantes y precios? Las monedas vinculadas no se eliminan." onsubmit="return confirm(this.dataset.confirmar)">
                 {{ csrf_input(request) }}
                 <p class="sx-hint">Se borran la serie, sus {{ serie.variantes|length }} variantes y todos sus precios. Las monedas de los usuarios no se tocan.</p>
                 <button type="submit" class="btn-danger-sm">Eliminar serie definitivamente</button>

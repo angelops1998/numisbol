@@ -1,0 +1,12 @@
+# /etc/fail2ban/jail.d/numisbol.local
+# IP que choca más de 150 veces en 5 minutos contra los límites de nginx: afuera media hora.
+[numisbol-limites]
+enabled  = true
+filter   = nginx-limit-req
+backend  = auto
+logpath  = /var/log/nginx/error.log
+port     = http,https
+findtime = 5m
+maxretry = 150
+bantime  = 30m
+bantime.increment = false

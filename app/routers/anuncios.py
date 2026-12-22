@@ -20,7 +20,7 @@ def require_admin(request, db):
 # ── Panel admin ───────────────────────────────────────────────────────────────
 
 @router.get("", response_class=HTMLResponse)
-async def admin_anuncios(request: Request, db: Session = Depends(get_db)):
+def admin_anuncios(request: Request, db: Session = Depends(get_db)):
     user = require_admin(request, db)
     anuncios = db.query(Anuncio).order_by(Anuncio.orden, Anuncio.id).all()
     return templates.TemplateResponse(request, "admin/anuncios.html", {
@@ -30,7 +30,7 @@ async def admin_anuncios(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/crear", response_class=HTMLResponse)
-async def crear_anuncio(
+def crear_anuncio(
     request: Request,
     titulo: str = Form(""),
     descripcion: str = Form(""),
@@ -62,7 +62,7 @@ async def crear_anuncio(
 
 
 @router.post("/{id}/toggle", response_class=HTMLResponse)
-async def toggle_anuncio(request: Request, id: int, db: Session = Depends(get_db)):
+def toggle_anuncio(request: Request, id: int, db: Session = Depends(get_db)):
     require_admin(request, db)
     anuncio = db.get(Anuncio, id)
     if anuncio:
@@ -72,7 +72,7 @@ async def toggle_anuncio(request: Request, id: int, db: Session = Depends(get_db
 
 
 @router.post("/{id}/eliminar", response_class=HTMLResponse)
-async def eliminar_anuncio(request: Request, id: int, db: Session = Depends(get_db)):
+def eliminar_anuncio(request: Request, id: int, db: Session = Depends(get_db)):
     require_admin(request, db)
     anuncio = db.get(Anuncio, id)
     if anuncio:

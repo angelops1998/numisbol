@@ -298,7 +298,7 @@ def _ctx(request, db, **kw):
 
 
 @router.get("", response_class=HTMLResponse)
-async def museo_index(request: Request, db: Session = Depends(get_db)):
+def museo_index(request: Request, db: Session = Depends(get_db)):
     salas, series, fichas = _salas(db)
     grupos = lambda *gs: [g for g in gs if g["series"]]
     secciones = [s for s in (
@@ -322,7 +322,7 @@ async def museo_index(request: Request, db: Session = Depends(get_db)):
 
 
 @router.get("/sala/{key}", response_class=HTMLResponse)
-async def museo_sala(key: str, request: Request, db: Session = Depends(get_db)):
+def museo_sala(key: str, request: Request, db: Session = Depends(get_db)):
     salas, _, _ = _salas(db)
     idx = next((i for i, s in enumerate(salas) if s["key"] == key), None)
     if idx is None:
@@ -335,7 +335,7 @@ async def museo_sala(key: str, request: Request, db: Session = Depends(get_db)):
 
 
 @router.get("/serie/{serie_id}", response_class=HTMLResponse)
-async def museo_serie(serie_id: int, request: Request, db: Session = Depends(get_db)):
+def museo_serie(serie_id: int, request: Request, db: Session = Depends(get_db)):
     _, series, fichas = _salas(db)
     idx = next((i for i, s in enumerate(series) if s.id == serie_id), None)
     if idx is None:
@@ -358,7 +358,7 @@ async def museo_serie(serie_id: int, request: Request, db: Session = Depends(get
 
 
 @router.get("/escuela/{slug}", response_class=HTMLResponse)
-async def museo_leccion(slug: str, request: Request, db: Session = Depends(get_db)):
+def museo_leccion(slug: str, request: Request, db: Session = Depends(get_db)):
     idx = next((i for i, l in enumerate(C.LECCIONES) if l["slug"] == slug), None)
     if idx is None:
         raise HTTPException(404)

@@ -3,6 +3,7 @@
     'use strict';
 
     function norm(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
     function isTouch() { return window.matchMedia('(hover: none)').matches; }
 
     /* ── Singleton bottom sheet ─────────────────────────────── */
@@ -114,7 +115,8 @@
             li.className = 'ss-sheet-option' + (sel ? ' ss-sheet-selected' : '');
             li.dataset.value = node.dataset.value;
             li.dataset.label = node.textContent.trim();
-            li.innerHTML = '<span class="ss-sheet-check">✓</span>' + node.textContent.trim();
+            li.innerHTML = '<span class="ss-sheet-check">✓</span>';
+            li.appendChild(document.createTextNode(node.textContent.trim()));
             li.addEventListener('click', function () { selectSheetOption(li.dataset.value, li.dataset.label); });
             sheetList.appendChild(li);
         });
@@ -399,11 +401,11 @@
                         var li = document.createElement('li');
                         li.className = 'ss-sheet-option ss-sheet-dyn-item';
                         li.innerHTML =
-                            (item.img ? '<img src="' + item.img + '" class="ss-sheet-dyn-img" alt="">' :
+                            (item.img ? '<img src="' + esc(item.img) + '" class="ss-sheet-dyn-img" alt="">' :
                                         '<div class="ss-sheet-dyn-img ss-sheet-dyn-img--placeholder">🪙</div>') +
                             '<span class="ss-sheet-dyn-info">' +
-                                '<span class="ss-sheet-dyn-label">' + item.label + '</span>' +
-                                (item.sublabel ? '<span class="ss-sheet-dyn-sub">' + item.sublabel + '</span>' : '') +
+                                '<span class="ss-sheet-dyn-label">' + esc(item.label) + '</span>' +
+                                (item.sublabel ? '<span class="ss-sheet-dyn-sub">' + esc(item.sublabel) + '</span>' : '') +
                             '</span>';
                         li.addEventListener('click', function () {
                             closeSheet();

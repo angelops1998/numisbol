@@ -61,7 +61,7 @@
                         <td style="font-size:.75rem;color:var(--text-dim);white-space:nowrap">{{ p.created_at.strftime('%d/%m/%Y') }}</td>
                         <td>
                             <form method="post" action="/admin/blog/{{ p.id }}/eliminar"
-                                  onsubmit="return confirm('¿Eliminar el artículo «{{ p.titulo }}»?')" style="display:inline">
+                                  data-confirmar="¿Eliminar el artículo «{{ p.titulo }}»?" onsubmit="return confirm(this.dataset.confirmar)" style="display:inline">
                                 {{ csrf_input(request) }}
                                 <button type="submit" class="btn-danger-sm">🗑 Eliminar</button>
                             </form>

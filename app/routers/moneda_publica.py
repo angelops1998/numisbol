@@ -75,7 +75,7 @@ def _likes(db: Session, coins, user):
 
 # ── Galería de monedas públicas ──────────────────────────────
 @galeria_router.get("", response_class=HTMLResponse)
-async def galeria(
+def galeria(
     request: Request,
     q: str = "",
     pais: str = "",
@@ -110,9 +110,9 @@ async def galeria(
         query = query.filter(Coin.tipo == tipo)
     if coleccionista:
         query = query.filter(User.username == coleccionista)
-    if anio_desde.isdigit():
+    if anio_desde.isdecimal():
         query = query.filter(Coin.year >= int(anio_desde))
-    if anio_hasta.isdigit():
+    if anio_hasta.isdecimal():
         query = query.filter(Coin.year <= int(anio_hasta))
 
     total_publicas = _publicas(db).count()
@@ -177,7 +177,7 @@ async def galeria(
 
 # ── Ranking: las más gustadas ────────────────────────────────
 @galeria_router.get("/mas-gustadas", response_class=HTMLResponse)
-async def mas_gustadas(request: Request, pagina: int = 1, db: Session = Depends(get_db)):
+def mas_gustadas(request: Request, pagina: int = 1, db: Session = Depends(get_db)):
     """Piezas públicas con al menos un like, de la más gustada a la menos."""
     user = get_current_user_optional(request, db)
 
@@ -215,7 +215,7 @@ async def mas_gustadas(request: Request, pagina: int = 1, db: Session = Depends(
 
 # ── Detalle público de un ítem ───────────────────────────────
 @router.get("/{coin_id}", response_class=HTMLResponse)
-async def moneda_publica(coin_id: int, request: Request, db: Session = Depends(get_db)):
+def moneda_publica(coin_id: int, request: Request, db: Session = Depends(get_db)):
     coin = (
         db.query(Coin)
         .options(joinedload(Coin.owner))
@@ -249,7 +249,7 @@ async def moneda_publica(coin_id: int, request: Request, db: Session = Depends(g
 
 # ── Me gusta (toggle) ────────────────────────────────────────
 @router.post("/{coin_id}/like")
-async def toggle_like(coin_id: int, request: Request, db: Session = Depends(get_db)):
+def toggle_like(coin_id: int, request: Request, db: Session = Depends(get_db)):
     """Pone o quita el like del usuario actual. Responde JSON para el front."""
     user = get_current_user_optional(request, db)
     if not user:

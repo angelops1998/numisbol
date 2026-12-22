@@ -2,7 +2,7 @@
 {% block title %}Estadísticas de ventas — NumisBol{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ static_v('js/vendor/chart-4.4.0.umd.min.js') }}"></script>
 <style>
 /* ── Tarjetas resumen ── */
 .stats-grid {
@@ -344,12 +344,12 @@ Chart.defaults.font.size = isMobile ? 10 : 12;
 /* Moneda vs Billete */
 {% if por_item.has_data %}
 (function() {
-    const labels = {{ por_item.labels_json | safe }}.map(l => ({moneda:'Moneda',billete:'Billete'})[l] || l);
+    const labels = {{ por_item.labels | tojson }}.map(l => ({moneda:'Moneda',billete:'Billete'})[l] || l);
     new Chart(document.getElementById('chartItem'), {
         type: 'doughnut',
         data: {
             labels: labels,
-            datasets: [{ data: {{ por_item.values_json | safe }},
+            datasets: [{ data: {{ por_item.values | tojson }},
                 backgroundColor: PALETTE.map(c => c + 'bb'),
                 borderColor: '#1a1a22', borderWidth: 3, hoverOffset: 4 }]
         },
@@ -364,7 +364,7 @@ Chart.defaults.font.size = isMobile ? 10 : 12;
 /* Por material */
 {% if por_material.has_data %}
 (function() {
-    const raw = {{ por_material.labels_json | safe }};
+    const raw = {{ por_material.labels | tojson }};
     const labels = raw.map(l => l.length > 18 ? l.slice(0,16) + '…' : l);
     const rowH = isMobile ? 32 : 38;
     const wrap = document.getElementById('chartMatWrap');
@@ -374,7 +374,7 @@ Chart.defaults.font.size = isMobile ? 10 : 12;
         type: 'bar',
         data: {
             labels: labels,
-            datasets: [{ data: {{ por_material.values_json | safe }},
+            datasets: [{ data: {{ por_material.values | tojson }},
                 backgroundColor: PALETTE.map(c => c + 'bb'),
                 borderColor: PALETTE,
                 borderWidth: 1, borderRadius: 4 }]

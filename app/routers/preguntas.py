@@ -8,6 +8,7 @@ from ..models.pregunta import Pregunta, Respuesta
 from ..auth import get_current_user, get_current_user_optional
 from ..templates_config import templates, marcar_preguntas_vistas, AVISO_PREGUNTAS_USUARIO
 from ..routers.coleccion import save_upload
+from ..seguridad import ruta_interna
 
 router = APIRouter(prefix="/preguntas", tags=["preguntas"])
 
@@ -22,7 +23,7 @@ def _base_ctx(request, db):
 # ── Lista ──────────────────────────────────────────────────────────────────────
 
 @router.get("", response_class=HTMLResponse)
-async def lista(request: Request, db: Session = Depends(get_db),
+def lista(request: Request, db: Session = Depends(get_db),
                 q: str = "", pagina: int = 1, sin_respuesta: int = 0):
     user = get_current_user_optional(request, db)
     if not user:
@@ -57,7 +58,7 @@ async def lista(request: Request, db: Session = Depends(get_db),
 # ── Nueva ──────────────────────────────────────────────────────────────────────
 
 @router.get("/nueva", response_class=HTMLResponse)
-async def nueva_get(request: Request, db: Session = Depends(get_db)):
+def nueva_get(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     activas = db.query(func.count(Pregunta.id)).filter(
         Pregunta.user_id == user.id, Pregunta.is_closed == False
@@ -69,7 +70,7 @@ async def nueva_get(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/nueva", response_class=HTMLResponse)
-async def nueva_post(
+def nueva_post(
     request: Request,
     titulo: str = Form(""),
     cuerpo: str = Form(""),
@@ -112,7 +113,7 @@ async def nueva_post(
 # ── Aviso al admin ─────────────────────────────────────────────────────────────
 
 @router.get("/aviso/visto")
-async def aviso_visto(request: Request, ir: int = 0, db: Session = Depends(get_db)):
+def aviso_visto(request: Request, ir: int = 0, db: Session = Depends(get_db)):
     """Marca como vistas las preguntas nuevas y, si se pide, abre una."""
     user = get_current_user(request, db)
     if user.is_admin and user.username == AVISO_PREGUNTAS_USUARIO:
@@ -122,11 +123,11 @@ async def aviso_visto(request: Request, ir: int = 0, db: Session = Depends(get_d
         from urllib.parse import urlparse
         u = urlparse(destino)
         destino = (u.path or "/") + (f"?{u.query}" if u.query else "")
-    return RedirectResponse(url=destino, status_code=303)
+    return RedirectResponse(url=ruta_interna(destino, "/preguntas"), status_code=303)
 
 
 @router.get("/{pid}", response_class=HTMLResponse)
-async def detalle(pid: int, request: Request, db: Session = Depends(get_db)):
+def detalle(pid: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     if not user:
         return templates.TemplateResponse(request, "preguntas/acceso_requerido.html", {})
@@ -147,7 +148,7 @@ async def detalle(pid: int, request: Request, db: Session = Depends(get_db)):
 # ── Responder ──────────────────────────────────────────────────────────────────
 
 @router.post("/{pid}/responder", response_class=HTMLResponse)
-async def responder(
+def responder(
     pid: int, request: Request,
     cuerpo: str = Form(""),
     db: Session = Depends(get_db),
@@ -174,7 +175,7 @@ async def responder(
 # ── Marcar mejor respuesta ─────────────────────────────────────────────────────
 
 @router.post("/{pid}/mejor/{rid}", response_class=HTMLResponse)
-async def marcar_mejor(pid: int, rid: int, request: Request, db: Session = Depends(get_db)):
+def marcar_mejor(pid: int, rid: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     pregunta = db.query(Pregunta).filter(Pregunta.id == pid).first()
     if not pregunta or pregunta.user_id != user.id:
@@ -191,7 +192,7 @@ async def marcar_mejor(pid: int, rid: int, request: Request, db: Session = Depen
 # ── Cerrar/reabrir ─────────────────────────────────────────────────────────────
 
 @router.post("/{pid}/cerrar")
-async def cerrar(pid: int, request: Request, db: Session = Depends(get_db)):
+def cerrar(pid: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     pregunta = db.query(Pregunta).filter(Pregunta.id == pid).first()
     if not pregunta or (pregunta.user_id != user.id and not user.is_admin):
@@ -204,7 +205,7 @@ async def cerrar(pid: int, request: Request, db: Session = Depends(get_db)):
 # ── Eliminar ───────────────────────────────────────────────────────────────────
 
 @router.post("/{pid}/eliminar")
-async def eliminar(pid: int, request: Request, db: Session = Depends(get_db)):
+def eliminar(pid: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     pregunta = db.query(Pregunta).filter(Pregunta.id == pid).first()
     if not pregunta or (pregunta.user_id != user.id and not user.is_admin):

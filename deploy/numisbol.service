@@ -1,14 +1,47 @@
 # /etc/systemd/system/numisbol.service
 [Unit]
 Description=NumisBol FastAPI app
-After=network.target
+After=network.target postgresql.service
 
 [Service]
-User=root
+# Usuario sin privilegios: un fallo en la app no entrega el servidor entero.
+User=numisbol
+Group=numisbol
+UMask=0022
 WorkingDirectory=/var/www/numisbol
-Environment="PATH=/var/www/numisbol/venv/bin"
-ExecStart=/var/www/numisbol/venv/bin/gunicorn app.main:app -w 1 -k uvicorn.workers.UvicornWorker --bind 127.0.0.1:8000
+Environment="PATH=/var/www/numisbol/.venv/bin:/usr/bin:/bin"
+Environment="PYTHONDONTWRITEBYTECODE=1"
+ExecStart=/var/www/numisbol/.venv/bin/gunicorn app.main:app -w 1 -k uvicorn.workers.UvicornWorker --bind 127.0.0.1:8000 --timeout 60 --graceful-timeout 15 --no-control-socket
 Restart=always
+RestartSec=2
+
+# Solo puede escribir en las fotos subidas; no ve los otros sitios del servidor.
+ProtectSystem=strict
+ReadWritePaths=/var/www/numisbol/app/static/img/uploads
+InaccessiblePaths=-/opt -/etc/nginx -/etc/letsencrypt
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+# El servidor tiene 1 GB y tres sitios: si la app se desborda se reinicia ella sola.
+MemoryHigh=350M
+MemoryMax=450M
+TasksMax=100
 
 [Install]
 WantedBy=multi-user.target

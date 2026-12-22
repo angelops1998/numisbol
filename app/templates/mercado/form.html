@@ -289,7 +289,7 @@
         // Preview
         const meta = [coin.year, coin.country, coin.condition].filter(Boolean).join(' · ');
         prevImg.innerHTML  = coin.img
-            ? `<img src="${coin.img}" alt="${coin.name}" style="width:100%;height:100%;object-fit:cover">`
+            ? `<img src="${esc(coin.img)}" alt="${esc(coin.name)}" style="width:100%;height:100%;object-fit:cover">`
             : '🪙';
         prevName.textContent = coin.name;
         prevMeta.textContent = meta;
@@ -346,6 +346,8 @@
         input.focus();
     }
 
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
     function renderResults(coins) {
         dropdown.innerHTML = '';
         if (!coins.length) {
@@ -356,10 +358,10 @@
                 li.className = 'cp-item';
                 const meta = [c.year, c.country, c.condition].filter(Boolean).join(' · ');
                 li.innerHTML = `
-                    <div class="cp-item-img">${c.img ? `<img src="${c.img}" alt="${c.name}">` : '<span class="cp-no-img">🪙</span>'}</div>
+                    <div class="cp-item-img">${c.img ? `<img src="${esc(c.img)}" alt="${esc(c.name)}">` : '<span class="cp-no-img">🪙</span>'}</div>
                     <div class="cp-item-info">
-                        <span class="cp-item-name">${c.name}</span>
-                        <span class="cp-item-meta">${meta}</span>
+                        <span class="cp-item-name">${esc(c.name)}</span>
+                        <span class="cp-item-meta">${esc(meta)}</span>
                     </div>`;
                 li.addEventListener('mousedown', function(e) {
                     e.preventDefault();

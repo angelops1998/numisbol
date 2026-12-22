@@ -188,6 +188,9 @@
                         Contactá directamente al vendedor para coordinar la operación.
                     </p>
                     <div class="contact-btns">
+                        {% if not user %}
+                        <a href="/auth/login?next=/mercado/{{ listing.id }}" class="btn btn-primary btn-lg">Iniciá sesión para contactar</a>
+                        {% else %}
                         {% if listing.seller.whatsapp %}
                         {% set wa_num = listing.seller.whatsapp | replace(' ', '') %}
                         {% set wa_msg = "Hola " ~ listing.seller.username ~ ", estoy interesado en tu anuncio *" ~ listing.title ~ "* publicado en NumisBol." %}
@@ -209,6 +212,7 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
                             Correo electrónico
                         </a>
+                        {% endif %}
                     </div>
                 </div>
                 {% endif %}

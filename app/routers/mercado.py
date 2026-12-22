@@ -1,4 +1,4 @@
-import os, shutil, uuid, json
+import re
 from typing import Optional
 from datetime import datetime, timezone
 from ..templates_config import templates
@@ -44,7 +44,7 @@ def _denominacion_anuncio(a):
 
 
 @router.get("", response_class=HTMLResponse)
-async def mercado(
+def mercado(
     request: Request,
     q: str = "",
     tipo: str = "",
@@ -73,13 +73,13 @@ async def mercado(
         anuncios, _denominacion_anuncio,
         lambda a: not pais or B.D.norm(pais) in B.D.norm(a.coin_country))
     query = B.filtrar(query, q, CAMPOS_BUSQUEDA, (Listing.coin_year,), Listing.id, claves, denominacion)
-    if tipo:
+    if tipo in ListingType._value2member_map_:
         query = query.filter(Listing.listing_type == tipo)
     if condicion:
         query = query.filter(Listing.coin_condition == condicion)
     if pais:
         query = query.filter(Listing.coin_country.ilike(f"%{pais}%"))
-    if precio_max.replace(".", "").isdigit():
+    if re.fullmatch(r"[0-9]{1,9}(\.[0-9]{1,4})?", precio_max):
         query = query.filter(Listing.price <= float(precio_max))
     if verificado == "1":
         query = query.join(User, Listing.user_id == User.id).filter(User.is_verified == True)
@@ -119,7 +119,7 @@ async def mercado(
 
 # ── Mis publicaciones ────────────────────────────────────────
 @router.get("/mis-publicaciones", response_class=HTMLResponse)
-async def mis_publicaciones(request: Request, pagina: int = 1, db: Session = Depends(get_db)):
+def mis_publicaciones(request: Request, pagina: int = 1, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     base = db.query(Listing).filter(
         Listing.user_id == user.id,
@@ -137,7 +137,7 @@ async def mis_publicaciones(request: Request, pagina: int = 1, db: Session = Dep
 
 # ── Publicar anuncio ─────────────────────────────────────────
 @router.get("/publicar", response_class=HTMLResponse)
-async def publicar_page(request: Request, desde_coin: int = 0, db: Session = Depends(get_db)):
+def publicar_page(request: Request, desde_coin: int = 0, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     coin_origen = None
     if desde_coin:
@@ -155,7 +155,7 @@ async def publicar_page(request: Request, desde_coin: int = 0, db: Session = Dep
 
 
 @router.post("/publicar", response_class=HTMLResponse)
-async def publicar_post(
+def publicar_post(
     request: Request,
     title: str = Form(""),
     description: str = Form(""),
@@ -199,7 +199,7 @@ async def publicar_post(
         draft.image_back_url = None
         draft.status         = type('_', (), {'value': 'activo'})()
         coin_origen_draft = None
-        if coin_id.strip():
+        if coin_id.strip().isdecimal():
             coin_origen_draft = db.query(Coin).filter(Coin.id == int(coin_id), Coin.user_id == user.id).first()
         return templates.TemplateResponse(request, "mercado/form.html", {
             "user": user, "errors": errors, "listing": draft,
@@ -207,14 +207,14 @@ async def publicar_post(
             "action": "/mercado/publicar", "title": "Publicar anuncio",
         }, status_code=422)
 
-    def to_int(v): return int(v) if str(v).strip().isdigit() else None
+    def to_int(v): return int(v) if str(v).strip().isdecimal() else None
     def to_dec(v):
         try: return float(str(v).strip()) if str(v).strip() else None
         except: return None
 
     # Si seleccionó una moneda de su colección, copiar datos
     linked_coin = None
-    if coin_id and str(coin_id).isdigit():
+    if coin_id and str(coin_id).isdecimal():
         linked_coin = db.query(Coin).filter(Coin.id == int(coin_id), Coin.user_id == user.id).first()
 
     img_url  = save_upload(image)
@@ -248,7 +248,7 @@ async def publicar_post(
 
 # ── Detalle de anuncio ───────────────────────────────────────
 @router.get("/{listing_id}", response_class=HTMLResponse)
-async def detalle(listing_id: int, request: Request, db: Session = Depends(get_db)):
+def detalle(listing_id: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     listing = db.query(Listing).filter(Listing.id == listing_id).first()
     if not listing:
@@ -267,7 +267,7 @@ async def detalle(listing_id: int, request: Request, db: Session = Depends(get_d
 
 # ── Editar anuncio ───────────────────────────────────────────
 @router.get("/{listing_id}/editar", response_class=HTMLResponse)
-async def editar_page(listing_id: int, request: Request, db: Session = Depends(get_db)):
+def editar_page(listing_id: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     listing = db.query(Listing).filter(Listing.id == listing_id, Listing.user_id == user.id).first()
     if not listing:
@@ -280,7 +280,7 @@ async def editar_page(listing_id: int, request: Request, db: Session = Depends(g
 
 
 @router.post("/{listing_id}/editar", response_class=HTMLResponse)
-async def editar_post(
+def editar_post(
     listing_id: int, request: Request,
     title: str = Form(""),
     description: str = Form(""),
@@ -310,7 +310,7 @@ async def editar_post(
             "action": f"/mercado/{listing_id}/editar", "title": "Editar anuncio",
         }, status_code=422)
 
-    def to_int(v): return int(v) if str(v).strip().isdigit() else None
+    def to_int(v): return int(v) if str(v).strip().isdecimal() else None
     def to_dec(v):
         try: return float(str(v).strip()) if str(v).strip() else None
         except: return None
@@ -339,7 +339,7 @@ async def editar_post(
 
 # ── Cambiar estado ───────────────────────────────────────────
 @router.post("/{listing_id}/estado")
-async def cambiar_estado(
+def cambiar_estado(
     listing_id: int, request: Request,
     nuevo_estado: str = Form(...),
     sale_price_actual: str = Form(""),
@@ -365,7 +365,7 @@ async def cambiar_estado(
 
 # ── Estadísticas mis publicaciones ──────────────────────────
 @router.get("/mis-publicaciones/estadisticas", response_class=HTMLResponse)
-async def mis_publicaciones_stats(request: Request, db: Session = Depends(get_db)):
+def mis_publicaciones_stats(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     uid = user.id
 
@@ -425,8 +425,7 @@ async def mis_publicaciones_stats(request: Request, db: Session = Depends(get_db
                 .group_by(col).order_by(func.count().desc()).limit(limit).all())
         lbls = [r.k or "" for r in rows]
         vals = [r.n for r in rows]
-        return {"labels_json": json.dumps(lbls, ensure_ascii=False),
-                "values_json": json.dumps(vals),
+        return {"labels": lbls, "values": vals,
                 "has_data": bool(lbls)}
 
     por_item     = top_group(Listing.item_type)
@@ -452,7 +451,7 @@ async def mis_publicaciones_stats(request: Request, db: Session = Depends(get_db
 
 # ── Reporte de ventas ────────────────────────────────────────
 @router.get("/mis-publicaciones/ventas", response_class=HTMLResponse)
-async def reporte_ventas(
+def reporte_ventas(
     request: Request,
     q: str = "",
     desde: str = "",
@@ -511,7 +510,7 @@ async def reporte_ventas(
 
 # ── Eliminar ─────────────────────────────────────────────────
 @router.post("/{listing_id}/eliminar")
-async def eliminar(listing_id: int, request: Request, db: Session = Depends(get_db)):
+def eliminar(listing_id: int, request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     listing = db.query(Listing).filter(Listing.id == listing_id, Listing.user_id == user.id).first()
     if not listing:

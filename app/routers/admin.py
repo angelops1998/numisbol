@@ -16,6 +16,7 @@ from ..models.pregunta import Pregunta, Respuesta
 from ..models.serie import Serie, SerieVariante, SeriePrecio
 from ..auth import get_current_user
 from ..cambio import tasa as tasa_cambio
+from ..config import get_settings
 
 
 def _require_admin(request: Request, db: Session = Depends(get_db)):
@@ -39,7 +40,7 @@ def require_admin(request, db):
 
 @router.get("", response_class=HTMLResponse)
 @router.get("/", response_class=HTMLResponse)
-async def dashboard(request: Request, db: Session = Depends(get_db)):
+def dashboard(request: Request, db: Session = Depends(get_db)):
     user = require_admin(request, db)
 
     try:
@@ -70,7 +71,7 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
 # ── Usuarios ───────────────────────────────────────────────────────────────────
 
 @router.get("/usuarios", response_class=HTMLResponse)
-async def usuarios(request: Request, q: str = "", db: Session = Depends(get_db)):
+def usuarios(request: Request, q: str = "", db: Session = Depends(get_db)):
     user = require_admin(request, db)
     query = db.query(User)
     query = B.filtrar(query, q, (User.username, User.email, User.full_name), prefijo=False)
@@ -82,7 +83,7 @@ async def usuarios(request: Request, q: str = "", db: Session = Depends(get_db))
 
 
 @router.post("/usuarios/{uid}/verificar")
-async def toggle_verificado(uid: int, request: Request, db: Session = Depends(get_db)):
+def toggle_verificado(uid: int, request: Request, db: Session = Depends(get_db)):
     require_admin(request, db)
     u = db.query(User).filter(User.id == uid).first()
     if not u:
@@ -93,7 +94,7 @@ async def toggle_verificado(uid: int, request: Request, db: Session = Depends(ge
 
 
 @router.post("/usuarios/{uid}/admin")
-async def toggle_admin(uid: int, request: Request, db: Session = Depends(get_db)):
+def toggle_admin(uid: int, request: Request, db: Session = Depends(get_db)):
     current = require_admin(request, db)
     if uid == current.id:
         raise HTTPException(status_code=400, detail="No podés quitarte el rol de admin a vos mismo.")
@@ -105,8 +106,24 @@ async def toggle_admin(uid: int, request: Request, db: Session = Depends(get_db)
     return RedirectResponse(url="/admin/usuarios?saved=1", status_code=302)
 
 
+@router.post("/usuarios/{uid}/enlace-contrasena", response_class=HTMLResponse)
+def enlace_contrasena(uid: int, request: Request, db: Session = Depends(get_db)):
+    """Enlace de un solo uso para que el usuario ponga una contraseña nueva."""
+    user = require_admin(request, db)
+    u = db.query(User).filter(User.id == uid).first()
+    if not u:
+        raise HTTPException(status_code=404)
+    from .recovery import crear_enlace, TOKEN_EXPIRE_HOURS
+    ruta = crear_enlace(db, u)
+    return templates.TemplateResponse(request, "admin/usuarios.html", {
+        "user": user, "users": [u], "q": u.username, "saved": None,
+        "enlace": str(request.base_url.replace(scheme="https" if get_settings().https_only else "http")).rstrip("/") + ruta,
+        "enlace_de": u, "enlace_horas": TOKEN_EXPIRE_HOURS,
+    }, headers={"Cache-Control": "no-store"})
+
+
 @router.post("/usuarios/{uid}/eliminar")
-async def eliminar_usuario(uid: int, request: Request, db: Session = Depends(get_db)):
+def eliminar_usuario(uid: int, request: Request, db: Session = Depends(get_db)):
     current = require_admin(request, db)
     if uid == current.id:
         raise HTTPException(status_code=400, detail="No podés eliminarte a vos mismo.")
@@ -121,7 +138,7 @@ async def eliminar_usuario(uid: int, request: Request, db: Session = Depends(get
 # ── Mercado ────────────────────────────────────────────────────────────────────
 
 @router.get("/mercado", response_class=HTMLResponse)
-async def admin_mercado(request: Request, q: str = "", pagina: int = 1, db: Session = Depends(get_db)):
+def admin_mercado(request: Request, q: str = "", pagina: int = 1, db: Session = Depends(get_db)):
     user = require_admin(request, db)
     PER_PAGE = 20
     query = db.query(Listing)
@@ -139,7 +156,7 @@ async def admin_mercado(request: Request, q: str = "", pagina: int = 1, db: Sess
 
 
 @router.post("/mercado/{lid}/eliminar")
-async def admin_eliminar_listing(lid: int, request: Request, db: Session = Depends(get_db)):
+def admin_eliminar_listing(lid: int, request: Request, db: Session = Depends(get_db)):
     require_admin(request, db)
     l = db.query(Listing).filter(Listing.id == lid).first()
     if l:
@@ -151,7 +168,7 @@ async def admin_eliminar_listing(lid: int, request: Request, db: Session = Depen
 # ── Preguntas ──────────────────────────────────────────────────────────────────
 
 @router.get("/preguntas", response_class=HTMLResponse)
-async def admin_preguntas(request: Request, q: str = "", pagina: int = 1, db: Session = Depends(get_db)):
+def admin_preguntas(request: Request, q: str = "", pagina: int = 1, db: Session = Depends(get_db)):
     user = require_admin(request, db)
     PER_PAGE = 20
     query = db.query(Pregunta)
@@ -169,7 +186,7 @@ async def admin_preguntas(request: Request, q: str = "", pagina: int = 1, db: Se
 
 
 @router.post("/preguntas/{pid}/eliminar")
-async def admin_eliminar_pregunta(pid: int, request: Request, db: Session = Depends(get_db)):
+def admin_eliminar_pregunta(pid: int, request: Request, db: Session = Depends(get_db)):
     require_admin(request, db)
     p = db.query(Pregunta).filter(Pregunta.id == pid).first()
     if p:
@@ -181,7 +198,7 @@ async def admin_eliminar_pregunta(pid: int, request: Request, db: Session = Depe
 # ── Blog ───────────────────────────────────────────────────────────────────────
 
 @router.get("/blog", response_class=HTMLResponse)
-async def admin_blog(request: Request, q: str = "", pagina: int = 1, db: Session = Depends(get_db)):
+def admin_blog(request: Request, q: str = "", pagina: int = 1, db: Session = Depends(get_db)):
     user = require_admin(request, db)
     from ..models.blog import BlogPost, BlogComentario
     PER_PAGE = 20
@@ -200,7 +217,7 @@ async def admin_blog(request: Request, q: str = "", pagina: int = 1, db: Session
 
 
 @router.post("/blog/{pid}/eliminar")
-async def admin_eliminar_post(pid: int, request: Request, db: Session = Depends(get_db)):
+def admin_eliminar_post(pid: int, request: Request, db: Session = Depends(get_db)):
     require_admin(request, db)
     from ..models.blog import BlogPost
     p = db.query(BlogPost).filter(BlogPost.id == pid).first()
@@ -213,7 +230,7 @@ async def admin_eliminar_post(pid: int, request: Request, db: Session = Depends(
 # ── Colección ─────────────────────────────────────────────────────────────────
 
 @router.get("/coleccion", response_class=HTMLResponse)
-async def admin_coleccion(request: Request, uid: int = 0, q: str = "", denominacion: str = "", pagina: int = 1, vacios: int = 0, db: Session = Depends(get_db)):
+def admin_coleccion(request: Request, uid: int = 0, q: str = "", denominacion: str = "", pagina: int = 1, vacios: int = 0, db: Session = Depends(get_db)):
     user = require_admin(request, db)
     users = db.query(User).order_by(User.username).all()
 
@@ -342,7 +359,7 @@ def _resumen_precios(precios) -> dict | None:
 
 
 @router.get("/series", response_class=HTMLResponse)
-async def admin_series(request: Request, db: Session = Depends(get_db)):
+def admin_series(request: Request, db: Session = Depends(get_db)):
     user = require_admin(request, db)
     series = db.query(Serie).order_by(Serie.orden, Serie.nombre).all()
     conteos = dict(
@@ -375,7 +392,7 @@ async def admin_series(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/series")
-async def admin_crear_serie(
+def admin_crear_serie(
     request: Request,
     nombre: str = Form(""),
     descripcion: str = Form(""),
@@ -398,7 +415,7 @@ async def admin_crear_serie(
 
 
 @router.get("/series/{sid}", response_class=HTMLResponse)
-async def admin_serie_detalle(sid: int, request: Request, db: Session = Depends(get_db)):
+def admin_serie_detalle(sid: int, request: Request, db: Session = Depends(get_db)):
     user = require_admin(request, db)
     serie = db.query(Serie).filter(Serie.id == sid).first()
     if not serie:
@@ -447,7 +464,7 @@ async def admin_serie_detalle(sid: int, request: Request, db: Session = Depends(
 
 
 @router.post("/series/{sid}")
-async def admin_editar_serie(
+def admin_editar_serie(
     sid: int,
     request: Request,
     nombre: str = Form(""),
@@ -476,7 +493,7 @@ async def admin_editar_serie(
 
 
 @router.post("/series/{sid}/orden")
-async def admin_reordenar_serie(
+def admin_reordenar_serie(
     sid: int,
     request: Request,
     orden: int = Form(100),
@@ -492,7 +509,7 @@ async def admin_reordenar_serie(
 
 
 @router.post("/series/{sid}/eliminar")
-async def admin_eliminar_serie(sid: int, request: Request, db: Session = Depends(get_db)):
+def admin_eliminar_serie(sid: int, request: Request, db: Session = Depends(get_db)):
     require_admin(request, db)
     serie = db.query(Serie).filter(Serie.id == sid).first()
     if serie:
@@ -503,7 +520,7 @@ async def admin_eliminar_serie(sid: int, request: Request, db: Session = Depends
 
 def _datos_variante(anio, ensayador, ceca, mintage, nota) -> dict:
     return {
-        "anio":      int(anio) if anio.strip().isdigit() else None,
+        "anio":      int(anio) if anio.strip().isdecimal() else None,
         "ensayador": ensayador.strip() or None,
         "ceca":      ceca.strip() or None,
         "mintage":   mintage.strip() or None,
@@ -512,7 +529,7 @@ def _datos_variante(anio, ensayador, ceca, mintage, nota) -> dict:
 
 
 @router.post("/series/{sid}/variantes")
-async def admin_crear_variante(
+def admin_crear_variante(
     sid: int,
     request: Request,
     anio: str = Form(""),
@@ -533,7 +550,7 @@ async def admin_crear_variante(
 
 
 @router.post("/series/variantes/{vid}")
-async def admin_editar_variante(
+def admin_editar_variante(
     vid: int,
     request: Request,
     anio: str = Form(""),
@@ -554,7 +571,7 @@ async def admin_editar_variante(
 
 
 @router.post("/series/variantes/{vid}/eliminar")
-async def admin_eliminar_variante(vid: int, request: Request, db: Session = Depends(get_db)):
+def admin_eliminar_variante(vid: int, request: Request, db: Session = Depends(get_db)):
     require_admin(request, db)
     v = db.query(SerieVariante).filter(SerieVariante.id == vid).first()
     sid = v.serie_id if v else 0
@@ -579,7 +596,7 @@ def _parse_monto(texto: str) -> Decimal | None:
 
 
 @router.post("/series/{sid}/precios")
-async def admin_crear_precio(
+def admin_crear_precio(
     sid: int,
     request: Request,
     variante_id: str = Form(""),
@@ -598,7 +615,7 @@ async def admin_crear_precio(
     serie = db.query(Serie).filter(Serie.id == sid).first()
     if not serie:
         raise HTTPException(status_code=404)
-    vid = int(variante_id) if variante_id.isdigit() else None
+    vid = int(variante_id) if variante_id.isdecimal() else None
     if vid and not db.query(SerieVariante).filter(SerieVariante.id == vid, SerieVariante.serie_id == sid).first():
         vid = None
     destino = f"/admin/series/{sid}?saved=1" + (f"&open={vid}#v-{vid}" if vid else "#precios")
@@ -635,7 +652,7 @@ async def admin_crear_precio(
 
 
 @router.post("/series/precios/{pid}/eliminar")
-async def admin_eliminar_precio(pid: int, request: Request, db: Session = Depends(get_db)):
+def admin_eliminar_precio(pid: int, request: Request, db: Session = Depends(get_db)):
     require_admin(request, db)
     p = db.query(SeriePrecio).filter(SeriePrecio.id == pid).first()
     if not p:

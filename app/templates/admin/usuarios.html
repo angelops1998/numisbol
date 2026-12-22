@@ -14,6 +14,13 @@
         <div class="alert alert-success" style="margin-bottom:1rem">✓ Cambio guardado.</div>
         {% endif %}
 
+        {% if enlace %}
+        <div class="alert alert-success" style="margin-bottom:1rem;display:block">
+            <p style="margin:0 0 .5rem">Enlace para que <strong>@{{ enlace_de.username }}</strong> ponga una contraseña nueva. Sirve una sola vez y vence en {{ enlace_horas }} horas. Pasáselo solo a esa persona, después de comprobar que es quien dice ser.</p>
+            <input type="text" readonly value="{{ enlace }}" onclick="this.select()" class="admin-search-input" style="width:100%;max-width:none;box-sizing:border-box" aria-label="Enlace para la contraseña nueva">
+        </div>
+        {% endif %}
+
         <form method="get" action="/admin/usuarios" class="admin-search-form">
             <input type="search" name="q" value="{{ q }}" placeholder="Buscar por usuario o email..." class="admin-search-input">
             <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
@@ -31,6 +38,7 @@
                         <th>Registro</th>
                         <th>Verificado</th>
                         <th>Admin</th>
+                        <th>Contraseña</th>
                         <th>Eliminar</th>
                     </tr>
                 </thead>
@@ -70,9 +78,15 @@
                             {% endif %}
                         </td>
                         <td>
+                            <form method="post" action="/admin/usuarios/{{ u.id }}/enlace-contrasena" style="display:inline">
+                                {{ csrf_input(request) }}
+                                <button type="submit" class="btn-toggle-sm btn-toggle-off" title="Crear un enlace para que ponga una contraseña nueva">Enlace</button>
+                            </form>
+                        </td>
+                        <td>
                             {% if u.id != user.id %}
                             <form method="post" action="/admin/usuarios/{{ u.id }}/eliminar"
-                                  onsubmit="return confirm('¿Eliminar al usuario @{{ u.username }} y todos sus datos?')" style="display:inline">
+                                  data-confirmar="¿Eliminar al usuario @{{ u.username }} y todos sus datos?" onsubmit="return confirm(this.dataset.confirmar)" style="display:inline">
                                 {{ csrf_input(request) }}
                                 <button type="submit" class="btn-danger-sm">🗑</button>
                             </form>
