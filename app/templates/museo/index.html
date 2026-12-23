@@ -77,7 +77,7 @@
     <header class="mu-head reveal">
       <span class="kicker">El recorrido</span>
       <h2>Las salas del museo</h2>
-      <p>Cada sala reúne una época del catálogo. Entra para ver sus series, y cada serie para ver todas sus variantes y su rareza.</p>
+      <p>Cada sala reúne una época del catálogo: entra para ver sus series, con todas sus variantes y su rareza. La última es distinta: guarda mulas, errores y pruebas.</p>
     </header>
 
     <ol class="salas">
@@ -89,10 +89,11 @@
             <span class="sala-when">{{ s.cuando }}</span>
             <h3>{{ s.titulo }}</h3>
             <p>{{ s.texto }}</p>
-            <span class="sala-count">{{ s.series|length }} series · {{ s.variantes }} variantes</span>
+            <span class="sala-count">{% if s.especial %}{{ s.piezas }} piezas · {{ s.grupos|length }} vitrinas{% else %}{{ s.series|length }} series · {{ s.variantes }} variantes{% endif %}</span>
           </div>
           <div class="sala-coins" aria-hidden="true">
-            {% for f in s.series[:4] %}<span class="mini" style="--k:{{ loop.index0 }}">{{ medalla(f.medalla, 'i' ~ s.key ~ loop.index0) }}</span>{% endfor %}
+            {% if s.especial %}{% for m in s.minis %}<span class="mini" style="--k:{{ loop.index0 }}">{{ medalla(m, 'i' ~ s.key ~ loop.index0) }}</span>{% endfor %}
+            {%- else %}{% for f in s.series[:4] %}<span class="mini" style="--k:{{ loop.index0 }}">{{ medalla(f.medalla, 'i' ~ s.key ~ loop.index0) }}</span>{% endfor %}{% endif %}
           </div>
           <span class="sala-go" aria-hidden="true">→</span>
         </a>

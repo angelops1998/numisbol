@@ -467,6 +467,17 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .ficha-foto { font: 400 11px/1.4 var(--f-mono); color: var(--faint); margin: 10px 0 0; }
 .mu .fichas:has(> .ficha:only-child) { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 640px) { .mu .fichas { grid-template-columns: minmax(0, 1fr); } }
+/* Sala especial (mulas, errores y pruebas): vitrinas de piezas con foto. */
+.mu .cur-grupo { padding-top: 8px; margin-bottom: 56px; scroll-margin-top: 90px; }
+.mu .cur-head { max-width: 680px; }
+.mu .cur-head h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.08; }
+.mu .cur-head p { color: var(--muted); margin-top: 10px; }
+.mu .cur-fichas { margin: 24px 0 14px; }
+.mu .cur-fichas .ficha-img { min-height: 190px; }
+.mu .ficha-img.rect img { width: min(46%, 220px); border-radius: 4px; }
+.mu .ficha-img.rect img:only-child { width: min(100%, 420px); }
+.mu #sala-curiosidades .mini img { border-radius: 50%; }  /* fotos con fondo blanco */
+.mu .cur-leccion a { color: var(--gold); font-weight: 600; }
 .mu .d-narrow { display: none; }
 @media (max-width: 640px) {
   .mu .d-wide { display: none; }

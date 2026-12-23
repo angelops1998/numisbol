@@ -266,6 +266,14 @@ def _salas(db: Session):
     return salas, series, fichas
 
 
+def _con_curiosidades(salas: list[dict]) -> list[dict]:
+    """Las salas del catálogo más la de mulas, errores y pruebas, que es contenido
+    propio: va solo en el museo, no en el avance por series de la colección."""
+    cur = C.CURIOSIDADES
+    return salas + [{**cur, "num": _ROMANOS[len(salas)], "especial": True, "series": [],
+                     "piezas": sum(len(g["piezas"]) for g in cur["grupos"])}]
+
+
 def _detalle(nota: str | None) -> str:
     """Rasgo corto de la variante (denominación, mula, tipo) sacado de su nota."""
     for parte in re.split(r"[.\r\n]+", _RAR_RE.sub("", nota or "")):
@@ -300,6 +308,7 @@ def _ctx(request, db, **kw):
 @router.get("", response_class=HTMLResponse)
 def museo_index(request: Request, db: Session = Depends(get_db)):
     salas, series, fichas = _salas(db)
+    salas = _con_curiosidades(salas)
     grupos = lambda *gs: [g for g in gs if g["series"]]
     secciones = [s for s in (
         {"id": "piezas-unicas", "kicker": "Ejemplares únicos", "titulo": "Piezas únicas",
@@ -323,7 +332,7 @@ def museo_index(request: Request, db: Session = Depends(get_db)):
 
 @router.get("/sala/{key}", response_class=HTMLResponse)
 def museo_sala(key: str, request: Request, db: Session = Depends(get_db)):
-    salas, _, _ = _salas(db)
+    salas = _con_curiosidades(_salas(db)[0])
     idx = next((i for i, s in enumerate(salas) if s["key"] == key), None)
     if idx is None:
         raise HTTPException(404)

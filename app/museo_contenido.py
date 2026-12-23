@@ -107,6 +107,86 @@ PIEZAS = [
     },
 ]
 
+# Sala de curiosidades: mulas, errores y pruebas. No sale del catálogo sino de
+# las piezas bolivianas que ya muestran las lecciones (mismas fotos en img/fab).
+def _im(base, alt_a, alt_r=None):
+    if alt_r is None:
+        return [{"src": f"img/fab/{base}.webp", "alt": alt_a}]
+    return [{"src": f"img/fab/{base}_a.webp", "alt": alt_a}, {"src": f"img/fab/{base}_r.webp", "alt": alt_r}]
+
+
+CURIOSIDADES = {
+    "key": "curiosidades",
+    "titulo": "Mulas, errores y pruebas",
+    "texto": "Monedas que no salieron como mandaba la norma: cuños que no debían ir juntos, golpes que fallaron y piezas acuñadas para probar un diseño o un metal, no para circular.",
+    "historia": [
+        "Esta sala no sigue una época sino una pregunta: qué pasa cuando la acuñación se sale del guion. Algunas piezas nacieron de un accidente en la prensa, otras de un cuño equivocado y otras de una decisión deliberada de la ceca para probar antes de fabricar en serie.",
+        "Por eso aquí conviven monedas del siglo XIX y del XXI. Lo que las une es que cada una cuenta algo del proceso de fabricación que una moneda normal no deja ver.",
+    ],
+    "grupos": [
+        {"id": "mulas", "titulo": "Mulas", "leccion": "errores-de-acunacion",
+         "texto": "Una mula une en una sola pieza dos cuños que no estaban pensados para ir juntos, a veces separados por muchos años.",
+         "piezas": [
+             {"titulo": "Mula 1841 / 1856", "meta": "Anverso de 1841 · reverso de 1856", "rect": True,
+              "imgs": _im("mula_1841_1856", "Moneda con anverso fechado 1841 y reverso fechado 1856"),
+              "texto": "Quince años separan los dos cuños: el anverso lleva la fecha 1841 y el reverso la de 1856. Es el caso de manual de cuños de épocas distintas golpeando el mismo cospel."},
+             {"titulo": "Mula 1857 / 1853", "meta": "Natalicio del Jefe Supremo · 24 de diciembre de 1853", "rect": True,
+              "imgs": _im("mula_1857_1853", "Anverso «Al natalicio del Jefe Supremo» 1857 con reverso «24 de diciembre de 1853»"),
+              "texto": "El anverso dedicado al natalicio del Jefe Supremo, de 1857, quedó unido a un reverso fechado el 24 de diciembre de 1853. Aquí el reverso es más viejo que el anverso."},
+             {"titulo": "Mula 1843 / 1853", "meta": "Constitución de 1843 · Belzu 1853", "rect": True,
+              "imgs": _im("mula_1843_1853", "Anverso «A la Constitución de 1843» con reverso «Erijida por el J. Manuel Y. Belzu 1853»"),
+              "texto": "Un anverso que celebra la Constitución de 1843 combinado con un reverso de Belzu de 1853: dos gobiernos y una década de distancia en la misma pieza."},
+         ]},
+        {"id": "errores", "titulo": "Errores de acuñación", "leccion": "errores-de-acunacion",
+         "texto": "Golpes corridos, repetidos o sobre un cospel atascado: fallas de la prensa que los coleccionistas buscan mucho.",
+         "piezas": [
+             {"titulo": "Die cap en 50 centavos", "meta": "2010 · el «rey de los errores»",
+              "imgs": _im("diecap50", "50 centavos de Bolivia con error die cap, el diseño aplastado y el cospel ensanchado", "Reverso del mismo 50 centavos, de 2010, con el borde ensanchado"),
+              "texto": "Un cospel quedó pegado al cuño superior y siguió recibiendo golpes: el metal se fue abriendo alrededor del cuño como una gorra y el diseño se deformó. Es de los errores más raros que existen, en Bolivia y en el mundo.",
+              "foto": "Círculo Numismático Cochabamba."},
+             {"titulo": "Doble golpe en 10 centavos", "meta": "2008 · leyendas repetidas",
+              "imgs": _im("doble_golpe10", "10 centavos de 2008 con doble golpe, anverso con la leyenda REPUBLICA repetida", "10 centavos de 2008 con doble golpe, reverso con la leyenda LA UNION ES LA FUERZA repetida"),
+              "texto": "La moneda recibió un segundo golpe después de moverse un poco en la cámara de acuñación. Las leyendas y el borde quedaron impresos dos veces, uno corrido respecto del otro.",
+              "foto": "Círculo Numismático Cochabamba."},
+             {"titulo": "Descentrado en 25 centavos", "meta": "1972 · diseño corrido",
+              "imgs": _im("error25_1972", "25 centavos de 1972 con error de descentrado, anverso", "25 centavos de 1972 con error de descentrado, reverso"),
+              "texto": "El cospel no quedó en el centro entre los cuños. El diseño salió desplazado hacia un lado y el borde se deformó en la parte que quedó libre."},
+             {"titulo": "Descentrado en 10 centavos", "meta": "1987 · parte del diseño fuera del disco", "rect": True,
+              "imgs": _im("descentrada_1987", "10 centavos de 1987 acuñado fuera de centro"),
+              "texto": "Un golpe tan corrido que una parte del diseño cayó fuera del disco y otra parte del cospel quedó lisa, sin acuñar."},
+         ]},
+        {"id": "pruebas", "titulo": "Pruebas y patterns", "leccion": "pruebas-y-ensayos",
+         "texto": "Piezas acuñadas antes de una emisión para probar un diseño, un metal o el proceso. No se hacían para circular.",
+         "piezas": [
+             {"titulo": "Pattern de 20 centavos 1881", "meta": "1881 · bronce · diseño propuesto",
+              "imgs": _im("pattern20_1881", "Prueba pattern de 20 centavos de 1881 en bronce, anverso con el escudo ovalado", "Prueba pattern de 20 centavos de 1881 en bronce, reverso con la leyenda La unión es la fuerza"),
+              "texto": "Prueba de un diseño que no fue el definitivo: letras diferentes a las de la moneda corriente y un escudo ovalado más grande. Su acuñación es mucho más nítida que la de las piezas que circularon.",
+              "datos": ["Metal: bronce", "Conocidas: 2"]},
+             {"titulo": "Ensayo de 50 centavos 1902", "meta": "1902 · latón · Filadelfia", "rect": True,
+              "imgs": _im("pattern50_1902", "Prueba de 50 centavos de 1902 en latón dentro de su cápsula NGC, anverso", "Misma prueba, reverso, con la leyenda La unión es la fuerza"),
+              "texto": "No se hizo en Bolivia sino en la Casa de Moneda de Filadelfia, y en latón en vez de plata. Servía para evaluar el diseño y el proceso antes de la emisión.",
+              "datos": ["Catálogo: KM-Pn56", "NGC AU 55"]},
+         ]},
+        {"id": "piedfort", "titulo": "Piedforts", "leccion": "pruebas-y-ensayos",
+         "texto": "Mismos cuños que la moneda normal, pero sobre un cospel más grueso y pesado: piezas de muestra, nunca de circulación.",
+         "piezas": [
+             {"titulo": "20 centavos 1942 en plata", "meta": "1942 · plata · Filadelfia",
+              "imgs": _im("piedfort20_1942", "20 centavos de 1942 en plata, anverso con el escudo de Bolivia", "Mismo ejemplar, reverso con el caduceo, el valor 20 C y el año 1942"),
+              "texto": "La emisión normal fue de zinc. Este ejemplar salió de los mismos cuños pero en plata y en un cospel más grueso: es a la vez prueba en otro metal y piedfort. No se conoce otro.",
+              "datos": ["Peso: 5,0 g", "Diámetro: 22 mm", "Rareza: única"],
+              "foto": "William Camacho Mendoza (King's Collection)."},
+             {"titulo": "200 pesos bolivianos 1979", "meta": "1979 · plata · Año Internacional del Niño",
+              "imgs": _im("piedfort200_1979", "200 pesos bolivianos de 1979 piedfort, anverso con el escudo de Bolivia", "Mismo ejemplar, reverso con tres niños tocando instrumentos"),
+              "texto": "Versión de doble grosor de la conmemorativa del Año Internacional del Niño, acuñada por Valcambi en Suiza. Del piedfort en plata salieron apenas 90 piezas.",
+              "datos": ["Catálogo: KM-P9", "Tirada: 90", "PCGS PR67 DCAM"],
+              "foto": "Círculo Numismático Cochabamba."},
+         ]},
+    ],
+    # Monedas para la vista previa de la sala en el índice del museo.
+    "minis": ["img/fab/diecap50_a.webp", "img/fab/pattern20_1881_a.webp", "img/fab/piedfort20_1942_a.webp", "img/fab/doble_golpe10_a.webp"],
+    "cuando": "1841–2010",
+}
+
 # Escala de rareza que usa el catálogo (va en la nota de cada variante).
 RAREZAS = [
     ("U",  "Una conocida",        "Se conoce un solo ejemplar."),
