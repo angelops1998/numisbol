@@ -205,6 +205,11 @@ CURIOSIDADES = {
                        {"src": "img/home/soles1849_1_a.webp", "alt": "Mismo ejemplar, cara con el Cerro del Socavón y su capilla"}],
               "texto": "Se la considera la primera conmemorativa de Bolivia. Una cara agradece al presidente Manuel Isidoro Belzú, que autorizó la casa de moneda de Oruro; la otra muestra el Cerro del Socavón con su capilla. Existe con la palabra SOCABON completa, escrita con b, y abreviada como SOCN.",
               "datos": ["Ensayadores: JM", "Rareza: extremadamente rara"]},
+             {"titulo": "IV aniversario de Ingavi 1845", "meta": "1 sol · 1845 · Potosí",
+              "imgs": _im("ingavi_1845", "Moneda del IV aniversario de Ingavi, anverso con un indígena sentado que sostiene una rama de olivo y una cornucopia, y la leyenda La Capital de Potosí", "Mismo ejemplar, reverso con la Columna de Ingavi y la fecha 18 de noviembre de 1841"),
+              "texto": "Potosí la acuñó en 1845 para celebrar los cuatro años de la victoria de Ingavi, del 18 de noviembre de 1841. En el anverso, un indígena sentado lleva una rama de olivo y una cornucopia, sobre el lema «La abundancia en la paz»; en el reverso está la Columna de Ingavi. No indica su valor, pero sus características coinciden con las del 1 sol de fecha congelada de 1830.",
+              "datos": ["Sin valor indicado"],
+              "coleccion": "Círculo Numismático Cochabamba."},
          ]},
     ],
     # Monedas para la vista previa de la sala en el índice del museo.
