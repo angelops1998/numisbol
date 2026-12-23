@@ -107,7 +107,7 @@ PIEZAS = [
     },
 ]
 
-# Sala de curiosidades: mulas, errores y pruebas. No sale del catálogo sino de
+# Sala de curiosidades: mulas, errores, pruebas y conmemorativas. No sale del catálogo sino de
 # las piezas bolivianas que ya muestran las lecciones (mismas fotos en img/fab).
 def _im(base, alt_a, alt_r=None):
     if alt_r is None:
@@ -117,11 +117,11 @@ def _im(base, alt_a, alt_r=None):
 
 CURIOSIDADES = {
     "key": "curiosidades",
-    "titulo": "Mulas, errores y pruebas",
-    "texto": "Monedas que no salieron como mandaba la norma: cuños que no debían ir juntos, golpes que fallaron y piezas acuñadas para probar un diseño o un metal, no para circular.",
+    "titulo": "Mulas, errores, pruebas y conmemorativas",
+    "texto": "Monedas que se salen de lo corriente: cuños que no debían ir juntos, golpes que fallaron, piezas acuñadas para probar un diseño o un metal, y otras hechas para rendir homenaje.",
     "historia": [
-        "Esta sala no sigue una época sino una pregunta: qué pasa cuando la acuñación se sale del guion. Algunas piezas nacieron de un accidente en la prensa, otras de un cuño equivocado y otras de una decisión deliberada de la ceca para probar antes de fabricar en serie.",
-        "Por eso aquí conviven monedas del siglo XIX y del XXI. Lo que las une es que cada una cuenta algo del proceso de fabricación que una moneda normal no deja ver.",
+        "Esta sala no sigue una época sino una pregunta: qué pasa cuando la acuñación se sale del guion. Algunas piezas nacieron de un accidente en la prensa, otras de un cuño equivocado y otras de una decisión deliberada: probar antes de fabricar en serie, o recordar a una persona, un lugar o un hecho.",
+        "Por eso aquí conviven monedas del siglo XIX y del XXI. Lo que las une es que cada una cuenta algo que una moneda normal no deja ver.",
     ],
     "grupos": [
         {"id": "mulas", "titulo": "Mulas", "leccion": "errores-de-acunacion",
@@ -136,7 +136,8 @@ CURIOSIDADES = {
              {"titulo": "Mula 1843 / 1853", "meta": "Constitución de 1843 · Belzu 1853", "rect": True,
               "imgs": _im("mula_1843_1853", "Anverso «A la Constitución de 1843» con reverso «Erijida por el J. Manuel Y. Belzu 1853»"),
               "texto": "Un anverso que celebra la Constitución de 1843 combinado con un reverso de Belzu de 1853: dos gobiernos y una década de distancia en la misma pieza."},
-             # "serie": id del catálogo; esa serie deja de mostrarse en la sala de su época.
+             # "serie": id del catálogo; esa serie deja de mostrarse en la sala de su época,
+             # salvo que la pieza lleve "queda": True (entonces está en las dos).
              # Sin foto todavía: medalla dibujada. Al tener una, cambiar "medalla" por "imgs".
              {"titulo": "Tostón Frías 1859, primera mula", "meta": "8 soles · 1859 · Potosí · variedad 5", "serie": 56,
               "medalla": ["8 S", "1859", "PRIMERA MULA"],
@@ -195,6 +196,15 @@ CURIOSIDADES = {
               "texto": "Versión de doble grosor de la conmemorativa del Año Internacional del Niño, acuñada por Valcambi en Suiza. Del piedfort en plata salieron apenas 90 piezas.",
               "datos": ["Catálogo: KM-P9", "Tirada: 90", "PCGS PR67 DCAM"],
               "foto": "Círculo Numismático Cochabamba."},
+         ]},
+        {"id": "conmemorativas", "titulo": "Conmemorativas", "leccion": "la-ceca-de-oruro",
+         "texto": "Monedas hechas para rendir homenaje a una persona, un lugar o un hecho, y no solo para dar un valor con el que pagar.",
+         "piezas": [
+             {"titulo": "Sol de Oruro 1849", "meta": "1 sol · 1849 · Oruro · plata", "serie": 16, "queda": True,
+              "imgs": [{"src": "img/home/soles1849_1_r.webp", "alt": "1 sol de Oruro de 1849, cara con la leyenda Gratitud al Sor. Pte. y las iniciales de Belzú"},
+                       {"src": "img/home/soles1849_1_a.webp", "alt": "Mismo ejemplar, cara con el Cerro del Socavón y su capilla"}],
+              "texto": "Se la considera la primera conmemorativa de Bolivia. Una cara agradece al presidente Manuel Isidoro Belzú, que autorizó la casa de moneda de Oruro; la otra muestra el Cerro del Socavón con su capilla. Existe con la palabra SOCABON completa, escrita con b, y abreviada como SOCN.",
+              "datos": ["Ensayadores: JM", "Rareza: extremadamente rara"]},
          ]},
     ],
     # Monedas para la vista previa de la sala en el índice del museo.

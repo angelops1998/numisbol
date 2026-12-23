@@ -235,7 +235,7 @@ _SALA_HISTORIA = {
         "Con José María Linares en el gobierno, su ministro Tomás Frías impulsó la reforma del 17 de agosto de 1859: plata de 10 dineros 20 granos y un peso fuerte de 400 granos. La idea era terminar con casi treinta años de moneda feble, de baja ley, que Potosí, La Paz y Oruro venían acuñando desde la ley de 1829.",
         "Todos los valores salieron en plata de buena ley, más chicos y livianos: el 8 soles baja a unos 20 g. Se acuñaron en Potosí hasta 1863 y son las últimas monedas de plata del siglo XIX con Bolívar, ahora en un busto muy estilizado.",
         "El nombre: \"Frías\" es el apellido del ministro que hizo la reforma. \"Tostón\" viene del italiano testone, \"cabeza grande\", palabra que se usó para monedas de plata con una cabeza grabada y que en el mundo hispano terminó nombrando piezas grandes de plata, como las de 4 reales. En Bolivia el apodo se quedó en las monedas gruesas de plata, y a las de 1859 se les sumó el apellido para distinguirlas de los tostones febles anteriores.",
-        "El año 1859 tiene varias variedades, algunas muy raras, sobre todo en 8 soles. Por eso esta sala se ordena por variedades: con peso, sin peso y con Pº. Las dos mulas de la serie se exponen en la sala de mulas, errores y pruebas.",
+        "El año 1859 tiene varias variedades, algunas muy raras, sobre todo en 8 soles. Por eso esta sala se ordena por variedades: con peso, sin peso y con Pº. Las dos mulas de la serie se exponen en la sala VII, junto a otras mulas.",
     ],
     "lapaz": [
         "La Casa de Moneda de La Paz nació por decreto en 1851, bajo el gobierno de Manuel Isidoro Belzu, y empezó a acuñar en 1853. Funcionaba en una casona antigua en pleno centro de la ciudad. Fue la tercera ceca del país: antes estuvieron Potosí (la de siempre) y Oruro, que trabajó solo en 1849.",
@@ -248,7 +248,7 @@ _SALA_HISTORIA = {
 
 # Texto de una sala cuando en el museo difiere del de la época en el inicio.
 _SALA_TEXTO = {
-    "frias": "Con peso, sin peso y con Pº: las variedades de un capítulo corto, lleno de detalles para el ojo entrenado. Sus dos mulas están en la sala de mulas, errores y pruebas.",
+    "frias": "Con peso, sin peso y con Pº: las variedades de un capítulo corto, lleno de detalles para el ojo entrenado. Sus dos mulas están en la sala VII, junto a otras mulas.",
 }
 
 
@@ -273,13 +273,13 @@ def _salas(db: Session):
 
 
 def _con_curiosidades(salas: list[dict], fichas: list[dict]) -> list[dict]:
-    """Las salas del catálogo más la de mulas, errores y pruebas. Las series que
-    esa sala expone (piezas con "serie") salen de la sala de su época. Va solo en
+    """Las salas del catálogo más la de mulas, errores, pruebas y conmemorativas. Las series que
+    esa sala expone (piezas con "serie") salen de la sala de su época, salvo las marcadas con "queda". Va solo en
     el museo: el avance por series de la colección las sigue contando en su época."""
     cur = C.CURIOSIDADES
     piezas = [p for g in cur["grupos"] for p in g["piezas"]]
     sala = {**cur, "num": _ROMANOS[len(salas)], "especial": True, "series": [], "piezas": len(piezas)}
-    movidas = {p["serie"] for p in piezas if p.get("serie")}
+    movidas = {p["serie"] for p in piezas if p.get("serie") and not p.get("queda")}
     for f in fichas:
         if f["id"] in movidas:
             f["sala"] = sala
