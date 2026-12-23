@@ -19,6 +19,14 @@
 <section class="mu-sec" style="padding-top:0">
   <div class="wrap">
     {% if sala.especial %}
+    <nav class="cur-nav" id="cur-nav" aria-label="Categorías de la sala">
+      <div class="cur-tabs">
+        <a href="#todas" data-cat="" aria-current="true">Todas <small>{{ sala.piezas }}</small></a>
+        {% for g in sala.grupos %}<a href="#{{ g.id }}" data-cat="{{ g.id }}">{{ g.corto or g.titulo }} <small>{{ g.piezas|length }}</small></a>
+        {% endfor %}
+      </div>
+    </nav>
+    <div id="todas" class="cur-lista">
     {% for g in sala.grupos %}
     <div class="cur-grupo" id="{{ g.id }}">
       <header class="cur-head reveal">
@@ -36,6 +44,7 @@
       <p class="cur-leccion reveal"><a href="/museo/escuela/{{ g.leccion }}">Aprende más en la Escuela <span aria-hidden="true">→</span></a></p>
     </div>
     {% endfor %}
+    </div>
     {% else %}
     <div class="vitrinas">
       {% for f in sala.series %}

@@ -137,7 +137,7 @@ CURIOSIDADES = {
               "imgs": _im("mula_1843_1853", "Anverso «A la Constitución de 1843» con reverso «Erijida por el J. Manuel Y. Belzu 1853»"),
               "texto": "Un anverso que celebra la Constitución de 1843 combinado con un reverso de Belzu de 1853: dos gobiernos y una década de distancia en la misma pieza."},
          ]},
-        {"id": "errores", "titulo": "Errores de acuñación", "leccion": "errores-de-acunacion",
+        {"id": "errores", "titulo": "Errores de acuñación", "corto": "Errores", "leccion": "errores-de-acunacion",
          "texto": "Golpes corridos, repetidos o sobre un cospel atascado: fallas de la prensa que los coleccionistas buscan mucho.",
          "piezas": [
              {"titulo": "Die cap en 50 centavos", "meta": "2010 · el «rey de los errores»",
@@ -155,7 +155,7 @@ CURIOSIDADES = {
               "imgs": _im("descentrada_1987", "10 centavos de 1987 acuñado fuera de centro"),
               "texto": "Un golpe tan corrido que una parte del diseño cayó fuera del disco y otra parte del cospel quedó lisa, sin acuñar."},
          ]},
-        {"id": "pruebas", "titulo": "Pruebas y patterns", "leccion": "pruebas-y-ensayos",
+        {"id": "pruebas", "titulo": "Pruebas y patterns", "corto": "Patterns", "leccion": "pruebas-y-ensayos",
          "texto": "Piezas acuñadas antes de una emisión para probar un diseño, un metal o el proceso. No se hacían para circular.",
          "piezas": [
              {"titulo": "Pattern de 20 centavos 1881", "meta": "1881 · bronce · diseño propuesto",

@@ -468,7 +468,20 @@ html:has(#vitrina) { scroll-snap-type: none; } /* la portada del museo usa el sa
 .mu .fichas:has(> .ficha:only-child) { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 640px) { .mu .fichas { grid-template-columns: minmax(0, 1fr); } }
 /* Sala especial (mulas, errores y pruebas): vitrinas de piezas con foto. */
-.mu .cur-grupo { padding-top: 8px; margin-bottom: 56px; scroll-margin-top: 90px; }
+/* Barra de categorías: queda pegada bajo el menú y deja a la vista solo una. --nav-h la mide museo.js. */
+.mu .cur-nav { position: sticky; top: var(--nav-h, 64px); z-index: 5; margin: 0 calc(50% - 50vw) 28px; padding: 8px max(16px, calc(50vw - 50%)); background: var(--bg); border-block: 1px solid var(--line); }
+.mu .cur-tabs { display: flex; gap: 8px; padding: 2px 0; overflow-x: auto; scrollbar-width: none; }
+.mu .cur-tabs::-webkit-scrollbar { display: none; }
+.mu .cur-tabs a { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 14.5px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: none; }
+.mu .cur-tabs a small { font: 500 11.5px/1 var(--f-mono); opacity: .75; }
+.mu .cur-tabs a:hover { color: var(--ink); border-color: var(--gold); }
+.mu .cur-tabs a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.mu .cur-tabs a[aria-current] { background: var(--gold); border-color: var(--gold); color: #1b1c20; }
+.mu .cur-grupo[hidden] { display: none; }
+.mu .cur-lista.al-toque .reveal { opacity: 1; transform: none; transition: none; }
+html:has(.cur-nav) { overflow-anchor: none; }  /* si no, al volver a "Todas" el navegador corre el scroll */
+.mu .cur-grupo { padding-top: 8px; margin-bottom: 56px; scroll-margin-top: 154px; }
+@media (max-width: 760px) and (pointer: coarse) { .mu .cur-grupo { scroll-margin-top: 90px; } }  /* ahí main.css ya reserva el menú con scroll-padding */
 .mu .cur-head { max-width: 680px; }
 .mu .cur-head h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.08; }
 .mu .cur-head p { color: var(--muted); margin-top: 10px; }

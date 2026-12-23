@@ -329,6 +329,56 @@
 })();
 
 
+/* Sala de curiosidades: la barra de categorías muestra una sola (o todas). La
+   categoría va en el # de la dirección, así se puede compartir el enlace; sin
+   JavaScript los mismos enlaces bajan hasta cada grupo. */
+(function () {
+  const nav = document.getElementById('cur-nav');
+  if (!nav) return;
+  const lista = document.getElementById('todas');
+  const grupos = [...lista.querySelectorAll('.cur-grupo')];
+  const tabs = [...nav.querySelectorAll('a[data-cat]')];
+  const fila = nav.querySelector('.cur-tabs');
+  const menu = document.querySelector('body > header, body > nav, .navbar');
+  const medir = () => {
+    const pegado = menu && /sticky|fixed/.test(getComputedStyle(menu).position);
+    nav.parentNode.style.setProperty('--nav-h', (pegado ? Math.floor(menu.getBoundingClientRect().height) : 0) + 'px');
+  };
+  medir();
+  if (menu && 'ResizeObserver' in window) new ResizeObserver(medir).observe(menu);   // el menú se achica al bajar
+  window.addEventListener('resize', medir);
+
+  function mostrar(cat, subir) {
+    grupos.forEach((g) => { g.hidden = !!cat && g.id !== cat; });
+    lista.classList.add('al-toque');   // al elegir, las piezas aparecen ya, sin esperar la animación
+    tabs.forEach((t) => {
+      if (t.dataset.cat !== cat) { t.removeAttribute('aria-current'); return; }
+      t.setAttribute('aria-current', 'true');
+      fila.scrollLeft = t.offsetLeft - fila.offsetLeft - (fila.clientWidth - t.offsetWidth) / 2;
+    });
+    if (subir) {   // la barra queda justo bajo el menú y la lista empieza debajo
+      const alto = parseFloat(nav.parentNode.style.getPropertyValue('--nav-h')) || 0;
+      const hueco = parseFloat(getComputedStyle(nav).marginBottom) || 0;
+      window.scrollTo({ behavior: 'instant', top: lista.getBoundingClientRect().top + window.scrollY - alto - nav.offsetHeight - hueco + 1 });
+    }
+  }
+  const delHash = () => {
+    const h = location.hash.slice(1);
+    return grupos.some((g) => g.id === h) ? h : '';
+  };
+  tabs.forEach((t) => t.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const cat = t.dataset.cat;
+    // Si ya se había bajado, la categoría nueva arranca desde su principio.
+    const bajo = lista.getBoundingClientRect().top < nav.getBoundingClientRect().bottom;
+    try { history.replaceState(history.state, '', cat ? '#' + cat : location.pathname + location.search); } catch (err) {}
+    mostrar(cat, bajo);
+  }));
+  window.addEventListener('hashchange', () => mostrar(delHash(), true));
+  if (delHash()) mostrar(delHash(), true);
+})();
+
 /* Zoom: las fotos de detalle (encapsulados, errores) y las monedas de las fichas se abren grandes al hacer clic. */
 (function () {
   const imgs = document.querySelectorAll('.vdetalle img, .ficha-img img');
