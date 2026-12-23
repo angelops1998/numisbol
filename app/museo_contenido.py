@@ -136,6 +136,16 @@ CURIOSIDADES = {
              {"titulo": "Mula 1843 / 1853", "meta": "Constitución de 1843 · Belzu 1853", "rect": True,
               "imgs": _im("mula_1843_1853", "Anverso «A la Constitución de 1843» con reverso «Erijida por el J. Manuel Y. Belzu 1853»"),
               "texto": "Un anverso que celebra la Constitución de 1843 combinado con un reverso de Belzu de 1853: dos gobiernos y una década de distancia en la misma pieza."},
+             # "serie": id del catálogo; esa serie deja de mostrarse en la sala de su época.
+             # Sin foto todavía: medalla dibujada. Al tener una, cambiar "medalla" por "imgs".
+             {"titulo": "Tostón Frías 1859, primera mula", "meta": "8 soles · 1859 · Potosí · variedad 5", "serie": 56,
+              "medalla": ["8 S", "1859", "PRIMERA MULA"],
+              "texto": "Junta dos variedades de los tostones Frías: el anverso de la 3, que bajo el busto dice solo 400 Gs, y el reverso de la 4, con L 10 D 20 Gs abajo. Se conoce únicamente en 8 soles.",
+              "datos": ["Ensayadores: FJ", "Rareza: extremadamente rara"]},
+             {"titulo": "Tostón Frías 1860, segunda mula", "meta": "8 soles · 1860 · Potosí · variedad 6", "serie": 57,
+              "medalla": ["8 S", "1860", "SEGUNDA MULA"],
+              "texto": "El cruce al revés: el anverso de la variedad 4, con Pº 400 Gs, y el reverso normal de 1860, que lleva 10 Ds 20 Gs detrás de las alpacas. Solo existe en 8 soles de ese año y figura en el catálogo Krause.",
+              "datos": ["Ensayadores: FJ", "Rareza: extremadamente rara"]},
          ]},
         {"id": "errores", "titulo": "Errores de acuñación", "corto": "Errores", "leccion": "errores-de-acunacion",
          "texto": "Golpes corridos, repetidos o sobre un cospel atascado: fallas de la prensa que los coleccionistas buscan mucho.",

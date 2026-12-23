@@ -235,7 +235,7 @@ _SALA_HISTORIA = {
         "Con José María Linares en el gobierno, su ministro Tomás Frías impulsó la reforma del 17 de agosto de 1859: plata de 10 dineros 20 granos y un peso fuerte de 400 granos. La idea era terminar con casi treinta años de moneda feble, de baja ley, que Potosí, La Paz y Oruro venían acuñando desde la ley de 1829.",
         "Todos los valores salieron en plata de buena ley, más chicos y livianos: el 8 soles baja a unos 20 g. Se acuñaron en Potosí hasta 1863 y son las últimas monedas de plata del siglo XIX con Bolívar, ahora en un busto muy estilizado.",
         "El nombre: \"Frías\" es el apellido del ministro que hizo la reforma. \"Tostón\" viene del italiano testone, \"cabeza grande\", palabra que se usó para monedas de plata con una cabeza grabada y que en el mundo hispano terminó nombrando piezas grandes de plata, como las de 4 reales. En Bolivia el apodo se quedó en las monedas gruesas de plata, y a las de 1859 se les sumó el apellido para distinguirlas de los tostones febles anteriores.",
-        "El año 1859 tiene varias variedades, algunas muy raras, sobre todo en 8 soles. Por eso esta sala se ordena por variedades: con y sin peso, con Pº y las dos mulas.",
+        "El año 1859 tiene varias variedades, algunas muy raras, sobre todo en 8 soles. Por eso esta sala se ordena por variedades: con peso, sin peso y con Pº. Las dos mulas de la serie se exponen en la sala de mulas, errores y pruebas.",
     ],
     "lapaz": [
         "La Casa de Moneda de La Paz nació por decreto en 1851, bajo el gobierno de Manuel Isidoro Belzu, y empezó a acuñar en 1853. Funcionaba en una casona antigua en pleno centro de la ciudad. Fue la tercera ceca del país: antes estuvieron Potosí (la de siempre) y Oruro, que trabajó solo en 1849.",
@@ -243,6 +243,12 @@ _SALA_HISTORIA = {
         "Por eso las monedas de 1859 son tan raras. Ese año Bolivia vivía una crisis: los precios se habían disparado por tanta moneda feble, y la ceca estaba casi sin fondos. En marzo se rebajaron los sueldos en un tercio por falta de trabajo, y el edificio estaba tan deteriorado que el director temía su destrucción. A fines de junio ya no había plata ni para comprar pastas, y los mineros vendían su producción a particulares para cobrar al contado. La reforma monetaria del 17 de agosto dio un respiro: la ceca pidió cuños nuevos y en octubre recibió plata (438 marcos enviados y 420 confiscados como contrabando) para volver a acuñar. Pero el 24 de octubre el ministro Tomás Frías ordenó cerrarla. Casi no alcanzó a producir con esa ley nueva, y de ahí la escasez de las piezas de 1859.",
         "El edificio siguió su camino: fue colegio (el Ayacucho), facultad de Derecho, cuartel y luego propiedad de la Sociedad Católica San José. En 1972 se expropió el terreno para levantar el Palacio de Telecomunicaciones. Gran parte de estos datos salió a la luz en 2016, en el libro «Casa de Moneda de La Paz» del municipio paceño (Jorge Silva Candia y Ricardo Quiroga), armado con documentos de los archivos de Potosí y Sucre. La crisis de 1859 sigue el relato de Horace P. Flatt en «The troubled history of the La Paz Mint».",
     ],
+}
+
+
+# Texto de una sala cuando en el museo difiere del de la época en el inicio.
+_SALA_TEXTO = {
+    "frias": "Con peso, sin peso y con Pº: las variedades de un capítulo corto, lleno de detalles para el ojo entrenado. Sus dos mulas están en la sala de mulas, errores y pruebas.",
 }
 
 
@@ -266,12 +272,22 @@ def _salas(db: Session):
     return salas, series, fichas
 
 
-def _con_curiosidades(salas: list[dict]) -> list[dict]:
-    """Las salas del catálogo más la de mulas, errores y pruebas, que es contenido
-    propio: va solo en el museo, no en el avance por series de la colección."""
+def _con_curiosidades(salas: list[dict], fichas: list[dict]) -> list[dict]:
+    """Las salas del catálogo más la de mulas, errores y pruebas. Las series que
+    esa sala expone (piezas con "serie") salen de la sala de su época. Va solo en
+    el museo: el avance por series de la colección las sigue contando en su época."""
     cur = C.CURIOSIDADES
-    return salas + [{**cur, "num": _ROMANOS[len(salas)], "especial": True, "series": [],
-                     "piezas": sum(len(g["piezas"]) for g in cur["grupos"])}]
+    piezas = [p for g in cur["grupos"] for p in g["piezas"]]
+    sala = {**cur, "num": _ROMANOS[len(salas)], "especial": True, "series": [], "piezas": len(piezas)}
+    movidas = {p["serie"] for p in piezas if p.get("serie")}
+    for f in fichas:
+        if f["id"] in movidas:
+            f["sala"] = sala
+    for s in salas:
+        s["series"] = [f for f in s["series"] if f["id"] not in movidas]
+        s["variantes"] = sum(f["n"] for f in s["series"])
+        s["texto"] = _SALA_TEXTO.get(s["key"], s["texto"])
+    return salas + [sala]
 
 
 def _detalle(nota: str | None) -> str:
@@ -308,7 +324,7 @@ def _ctx(request, db, **kw):
 @router.get("", response_class=HTMLResponse)
 def museo_index(request: Request, db: Session = Depends(get_db)):
     salas, series, fichas = _salas(db)
-    salas = _con_curiosidades(salas)
+    salas = _con_curiosidades(salas, fichas)
     grupos = lambda *gs: [g for g in gs if g["series"]]
     secciones = [s for s in (
         {"id": "piezas-unicas", "kicker": "Ejemplares únicos", "titulo": "Piezas únicas",
@@ -332,7 +348,8 @@ def museo_index(request: Request, db: Session = Depends(get_db)):
 
 @router.get("/sala/{key}", response_class=HTMLResponse)
 def museo_sala(key: str, request: Request, db: Session = Depends(get_db)):
-    salas = _con_curiosidades(_salas(db)[0])
+    salas, _, fichas = _salas(db)
+    salas = _con_curiosidades(salas, fichas)
     idx = next((i for i, s in enumerate(salas) if s["key"] == key), None)
     if idx is None:
         raise HTTPException(404)
@@ -345,7 +362,8 @@ def museo_sala(key: str, request: Request, db: Session = Depends(get_db)):
 
 @router.get("/serie/{serie_id}", response_class=HTMLResponse)
 def museo_serie(serie_id: int, request: Request, db: Session = Depends(get_db)):
-    _, series, fichas = _salas(db)
+    salas, series, fichas = _salas(db)
+    _con_curiosidades(salas, fichas)   # deja en cada ficha la sala donde se expone
     idx = next((i for i, s in enumerate(series) if s.id == serie_id), None)
     if idx is None:
         raise HTTPException(404)

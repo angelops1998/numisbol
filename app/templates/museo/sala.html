@@ -36,8 +36,8 @@
       <div class="fichas cur-fichas">
         {% for f in g.piezas %}
         <article class="ficha reveal" style="--d:{{ (loop.index0 % 2) * 70 }}ms">
-          <div class="ficha-img{% if f.rect %} rect{% endif %}">{% for im in f.imgs %}<img src="{{ static_v(im.src) }}" alt="{{ im.alt }}" loading="lazy"{% if not f.rect %} width="300" height="300"{% endif %}>{% endfor %}</div>
-          <div class="ficha-body"><h3>{{ f.titulo }}</h3>{% if f.meta %}<p class="ficha-meta">{{ f.meta }}</p>{% endif %}<p class="ficha-txt">{{ f.texto }}</p>{% if f.datos %}<ul class="ficha-datos">{% for d in f.datos %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}{% if f.foto %}<p class="ficha-foto">Foto: {{ f.foto }}</p>{% endif %}</div>
+          <div class="ficha-img{% if f.rect %} rect{% endif %}">{% if f.medalla %}{{ medalla(f.medalla, g.id ~ loop.index) }}{% endif %}{% for im in f.imgs or [] %}<img src="{{ static_v(im.src) }}" alt="{{ im.alt }}" loading="lazy"{% if not f.rect %} width="300" height="300"{% endif %}>{% endfor %}</div>
+          <div class="ficha-body"><h3>{{ f.titulo }}</h3>{% if f.meta %}<p class="ficha-meta">{{ f.meta }}</p>{% endif %}<p class="ficha-txt">{{ f.texto }}</p>{% if f.datos %}<ul class="ficha-datos">{% for d in f.datos %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}{% if f.foto %}<p class="ficha-foto">Foto: {{ f.foto }}</p>{% endif %}{% if f.serie %}<p class="ficha-serie"><a href="/museo/serie/{{ f.serie }}">Ver en el catálogo <span aria-hidden="true">→</span></a></p>{% endif %}</div>
         </article>
         {% endfor %}
       </div>

@@ -490,7 +490,9 @@ html:has(.cur-nav) { overflow-anchor: none; }  /* si no, al volver a "Todas" el 
 .mu .ficha-img.rect img { width: min(46%, 220px); border-radius: 4px; }
 .mu .ficha-img.rect img:only-child { width: min(100%, 420px); }
 .mu #sala-curiosidades .mini img { border-radius: 50%; }  /* fotos con fondo blanco */
-.mu .cur-leccion a { color: var(--gold); font-weight: 600; }
+.mu .ficha-img svg.medal { width: min(42%, 140px); height: auto; filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); }
+.mu .ficha-serie { margin: 12px 0 0; font-size: 14.5px; }
+.mu .ficha-serie a, .mu .cur-leccion a { color: var(--gold); font-weight: 600; }
 .mu .d-narrow { display: none; }
 @media (max-width: 640px) {
   .mu .d-wide { display: none; }
