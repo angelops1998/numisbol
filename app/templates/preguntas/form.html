@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Nueva pregunta — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/preguntas.css') }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/preguntas.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-wrapper">
@@ -44,7 +44,7 @@
             <div class="empty-icon">🚫</div>
             <h3>Límite alcanzado</h3>
             <p>Tenés {{ max_activas }} preguntas abiertas. Cerrá alguna antes de publicar una nueva.</p>
-            <a href="/preguntas" class="btn btn-outline" style="margin-top:.75rem">Ver mis preguntas</a>
+            <a href="/preguntas" class="btn btn-outline" style="margin-top:.75rem">Ver las preguntas</a>
         </div>
 
         {% else %}
@@ -54,7 +54,7 @@
         {% endif %}
 
         <form method="post" action="/preguntas/nueva" enctype="multipart/form-data"
-              class="settings-card" style="padding:1.75rem;display:flex;flex-direction:column;gap:1.35rem">
+              class="form-section" style="display:flex;flex-direction:column;gap:1.35rem">
                 {{ csrf_input(request) }}
 
             <div class="form-group">
@@ -88,9 +88,9 @@
                             <span style="font-weight:600">Foto 1</span>
                             <span style="font-size:.65rem;color:var(--text-dim)">JPG · PNG · WEBP</span>
                         </label>
-                        <input type="file" id="foto1" name="foto1" accept=".jpg,.jpeg,.png,.webp"
-                               style="display:none" onchange="previewImg(this,'prev1','lbl1')">
-                        <img id="prev1" src="" alt=""
+                        <input type="file" id="foto1" name="foto1" accept="image/*" data-foto
+                               class="visually-hidden">
+                        <img id="prev1" alt=""
                              style="display:none;width:100%;border-radius:10px;margin-top:.5rem;max-height:150px;object-fit:cover;border:1px solid var(--border)">
                     </div>
                     <div>
@@ -100,15 +100,15 @@
                             <span style="font-weight:600">Foto 2</span>
                             <span style="font-size:.65rem;color:var(--text-dim)">JPG · PNG · WEBP</span>
                         </label>
-                        <input type="file" id="foto2" name="foto2" accept=".jpg,.jpeg,.png,.webp"
-                               style="display:none" onchange="previewImg(this,'prev2','lbl2')">
-                        <img id="prev2" src="" alt=""
+                        <input type="file" id="foto2" name="foto2" accept="image/*" data-foto
+                               class="visually-hidden">
+                        <img id="prev2" alt=""
                              style="display:none;width:100%;border-radius:10px;margin-top:.5rem;max-height:150px;object-fit:cover;border:1px solid var(--border)">
                     </div>
                 </div>
             </div>
 
-            <div style="display:flex;gap:.75rem;justify-content:flex-end;padding-top:.25rem">
+            <div class="form-actions">
                 <a href="/preguntas" class="btn btn-outline">Cancelar</a>
                 <button type="submit" class="btn btn-primary">Publicar pregunta</button>
             </div>
@@ -120,24 +120,18 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{{ static_v('js/fotos.js') }}"></script>
 <script>
-function previewImg(input, prevId, lblId) {
-    var prev = document.getElementById(prevId);
-    var lbl  = document.getElementById(lblId);
-    if (input.files && input.files[0]) {
-        var reader = new FileReader();
-        reader.onload = function(e) {
-            prev.src = e.target.result;
-            prev.style.display = 'block';
-            lbl.style.borderColor = '#7c3aed';
-            lbl.style.background  = 'rgba(124,58,237,.06)';
-        };
-        reader.readAsDataURL(input.files[0]);
-    } else {
-        prev.style.display = 'none';
-        lbl.style.borderColor = '';
-        lbl.style.background  = '';
-    }
-}
+// Vista previa: «foto:lista» llega cuando la foto ya quedó achicada (js/fotos.js)
+[1, 2].forEach(function (n) {
+    var input = document.getElementById('foto' + n), prev = document.getElementById('prev' + n), lbl = document.getElementById('lbl' + n);
+    input.addEventListener('foto:lista', function () {
+        var f = input.files[0];
+        if (prev.src) URL.revokeObjectURL(prev.src);
+        if (f) prev.src = URL.createObjectURL(f); else prev.removeAttribute('src');
+        prev.style.display = f ? 'block' : 'none';
+        lbl.style.borderColor = f ? 'var(--accent)' : '';
+    });
+});
 </script>
 {% endblock %}

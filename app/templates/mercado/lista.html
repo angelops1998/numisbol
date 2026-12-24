@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_denominacion.html" import select_denominacion %}
 {% block title %}Mercado — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-wrapper">
@@ -189,7 +189,7 @@
             </aside>
 
             <!-- Grilla de anuncios -->
-            <main class="coins-area" data-total="{{ total }}">
+            <main class="coins-area" id="resultados" data-total="{{ total }}">
                 {% if listings %}
                 <div class="market-grid">
                     {% for l in listings %}
@@ -220,7 +220,7 @@
                                 {% else %}
                                 <span class="market-price-trade">Solo intercambio</span>
                                 {% endif %}
-                                <span class="market-seller-user">@{{ l.seller.username }}</span>
+                                <span class="market-seller-user">@{{ l.seller.alias }}</span>
                             </div>
                             {% if l.seller.is_verified %}
                             <div class="badge-ver-wrap">
@@ -240,7 +240,7 @@
                 {% set base = '/mercado?' ~ filters_qs ~ ('&' if filters_qs) %}
                 <div class="pagination">
                     {% if pagina > 1 %}
-                    <a href="{{ base }}pagina={{ pagina - 1 }}" class="pag-btn">← Anterior</a>
+                    <a href="{{ base }}pagina={{ pagina - 1 }}#resultados" class="pag-btn">← Anterior</a>
                     {% else %}
                     <span class="pag-btn pag-disabled">← Anterior</span>
                     {% endif %}
@@ -249,14 +249,14 @@
                         {% if p == pagina %}
                         <span class="pag-btn pag-active">{{ p }}</span>
                         {% elif p == 1 or p == total_paginas or (p >= pagina - 2 and p <= pagina + 2) %}
-                        <a href="{{ base }}pagina={{ p }}" class="pag-btn">{{ p }}</a>
+                        <a href="{{ base }}pagina={{ p }}#resultados" class="pag-btn">{{ p }}</a>
                         {% elif p == pagina - 3 or p == pagina + 3 %}
                         <span class="pag-btn pag-ellipsis">…</span>
                         {% endif %}
                     {% endfor %}
 
                     {% if pagina < total_paginas %}
-                    <a href="{{ base }}pagina={{ pagina + 1 }}" class="pag-btn">Siguiente →</a>
+                    <a href="{{ base }}pagina={{ pagina + 1 }}#resultados" class="pag-btn">Siguiente →</a>
                     {% else %}
                     <span class="pag-btn pag-disabled">Siguiente →</span>
                     {% endif %}
@@ -266,7 +266,7 @@
                 {% else %}
                 <div class="empty-state">
                     <div class="empty-icon">🛒</div>
-                    {% if filters.q or filters.tipo or filters.condicion or filters.pais or filters.denominacion %}
+                    {% if filters.q or filters.tipo or filters.condicion or filters.pais or filters.denominacion or filters.precio_max or filters.verificado %}
                         <h3>Sin resultados</h3>
                         <p>No hay anuncios con esos criterios.</p>
                         <a href="/mercado" class="btn btn-outline">Limpiar filtros</a>
@@ -302,6 +302,7 @@
 {% block extra_scripts %}
 <script src="{{ static_v('js/searchable-select.js') }}"></script>
 <script src="{{ static_v('js/filtros-auto.js') }}"></script>
+<script src="{{ static_v('js/panel-filtros.js') }}"></script>
 <script>
 // Sin botón "Aplicar": los resultados se actualizan solos al cambiar un filtro.
 filtrosAuto(document.getElementById('filterForm'), {
@@ -311,56 +312,8 @@ filtrosAuto(document.getElementById('filterForm'), {
         document.getElementById('filtrosVer').textContent = 'Ver ' + n + ' resultado' + (n !== 1 ? 's' : '');
     },
 });
-document.getElementById('filtrosVer').addEventListener('click', function () {
-    document.getElementById('filtersClose').click();
-});
 </script>
 <script>
 initSearchableSelects();
-
-// ── Scroll a resultados tras aplicar filtros (mobile) ─────────
-(function() {
-    var params = new URLSearchParams(window.location.search);
-    var hasFilter = params.get('q') || params.get('tipo') || params.get('condicion') ||
-                    params.get('pais') || params.get('precio_max') || params.get('orden') ||
-                    params.get('pagina');
-    if (hasFilter && window.matchMedia('(hover: none)').matches) {
-        var results = document.querySelector('.coins-area');
-        if (results) {
-            var navH = (document.querySelector('nav, header, .navbar') || {}).offsetHeight || 0;
-            var top = results.getBoundingClientRect().top + window.scrollY - navH - 12;
-            window.scrollTo({ top: top, behavior: 'smooth' });
-        }
-    }
-})();
-
-// ── Toggle panel filtros (mobile) ─────────────────────────
-(function(){
-    var btn      = document.getElementById('filtersToggle');
-    var panel    = document.getElementById('filtersPanel');
-    var backdrop = document.getElementById('filtersBackdrop');
-    if (!btn || !panel) return;
-
-    function openPanel() {
-        panel.classList.add('filters-panel--open');
-        if (backdrop) backdrop.classList.add('filters-backdrop--open');
-        btn.setAttribute('aria-expanded', 'true');
-    }
-    function closePanel() {
-        panel.classList.remove('filters-panel--open');
-        if (backdrop) backdrop.classList.remove('filters-backdrop--open');
-        btn.setAttribute('aria-expanded', 'false');
-        document.querySelectorAll('.searchable-select').forEach(function(s){ s.classList.remove('open'); });
-    }
-
-    btn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        panel.classList.contains('filters-panel--open') ? closePanel() : openPanel();
-    });
-    var closeBtn = document.getElementById('filtersClose');
-    if (closeBtn) closeBtn.addEventListener('click', closePanel);
-    if (backdrop) backdrop.addEventListener('click', closePanel);
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closePanel(); });
-})();
 </script>
 {% endblock %}

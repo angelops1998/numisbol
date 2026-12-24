@@ -2,12 +2,13 @@ import re
 import os, shutil, uuid
 from urllib.parse import urlencode
 from typing import Optional
-from ..templates_config import templates
+from ..templates_config import miniatura, templates
 from fastapi import APIRouter, Depends, Request, Form, UploadFile, File, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, func
 from ..cambio import a_usd, tasa
+from ..formato import importe
 from ..database import get_db
 from ..models.coin import Coin, CustomOption
 from ..models.serie import Serie, SerieVariante
@@ -404,7 +405,7 @@ def coleccion(
     request: Request,
     q: str = "",
     categoria: str = "",
-    pais: str = "Bolivia",
+    pais: str | None = None,
     material: str = "",
     denominacion: str = "",
     anio_desde: str = "",
@@ -421,6 +422,10 @@ def coleccion(
     # select salen solo de lo que hay en el país elegido, con cuántas piezas.
     piezas = (db.query(Coin.id, Coin.name, Coin.denomination, Coin.currency_unit, Coin.country)
               .filter(Coin.user_id == user.id).all())
+    # Abre en Bolivia, salvo que no tenga ninguna boliviana (o todavía no tenga nada).
+    pais_inicial = "Bolivia" if any(p.country == "Bolivia" for p in piezas) else ""
+    if pais is None:
+        pais = pais_inicial
     claves, denominaciones = B.claves_y_opciones(piezas, D.de_moneda,
                                                  lambda c: not pais or c.country == pais)
     query = B.filtrar(query, q, CAMPOS_BUSQUEDA, (Coin.year,), Coin.id, claves, denominacion)
@@ -479,6 +484,7 @@ def coleccion(
         "pagina": pagina,
         "total_paginas": total_paginas,
         "filters": filters,
+        "pais_inicial": pais_inicial,
         "countries": COUNTRIES,
         "categories": flat_categories,
         "materials": MATERIALS,
@@ -494,18 +500,6 @@ def coleccion(
 def estadisticas(request: Request, tipo: str = "", db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     tipo_filter = tipo if tipo in ("moneda", "billete") else None
-
-    def base():
-        q = db.query(Coin).filter(Coin.user_id == user.id)
-        if tipo_filter:
-            q = q.filter(Coin.tipo == tipo_filter)
-        return q
-
-    def agg():
-        q = db.query(func.count(Coin.id), func.sum(Coin.estimated_value)).filter(Coin.user_id == user.id)
-        if tipo_filter:
-            q = q.filter(Coin.tipo == tipo_filter)
-        return q.one()
 
     def group_count(attr):
         col = getattr(Coin, attr)
@@ -523,15 +517,15 @@ def estadisticas(request: Request, tipo: str = "", db: Session = Depends(get_db)
     total_monedas  = tipo_map.get("moneda", 0)
     total_billetes = tipo_map.get("billete", 0)
 
-    total_raw, _ = agg()
-    total = total_raw or 0
+    total = tipo_map.get(tipo_filter, 0) if tipo_filter else total_monedas + total_billetes
 
+    # Los duplicados también suman, como en la cabecera de la colección.
     total_usd, count_con_valor = (
-        db.query(func.coalesce(func.sum(Coin.estimated_value), 0), func.count(Coin.id))
+        db.query(func.coalesce(func.sum(Coin.estimated_value * Coin.quantity), 0), func.sum(Coin.quantity))
         .filter(Coin.user_id == user.id, Coin.estimated_value != None)
         .filter(*([Coin.tipo == tipo_filter] if tipo_filter else []))
         .one())
-    total_usd = float(total_usd)
+    total_usd, count_con_valor = float(total_usd), count_con_valor or 0
     promedio_usd = total_usd / count_con_valor if count_con_valor else 0
 
     por_pais      = group_count("country")
@@ -741,7 +735,8 @@ def api_search_coins(request: Request, q: str = "", id: int = 0, limit: int = 15
         base = base.filter(Coin.id == id)
     else:
         base = B.filtrar(base, q, CAMPOS_BUSQUEDA, (Coin.year,))
-    coins = base.order_by(Coin.name).limit(max(1, min(limit, 50))).all()
+    orden = Coin.name if q.strip() else Coin.id.desc()   # sin búsqueda: las últimas agregadas
+    coins = base.order_by(orden).limit(max(1, min(limit, 50))).all()
     return JSONResponse([{
         "id":        c.id,
         "name":      c.name,
@@ -750,11 +745,15 @@ def api_search_coins(request: Request, q: str = "", id: int = 0, limit: int = 15
         "condition": c.condition or "",
         "material":  c.material or "",
         "tipo":      c.tipo or "moneda",
-        "img":       c.image_url or "",
+        "img":       miniatura(c.image_url, 160),
     } for c in coins])
 
 
 # ── Agregar ──────────────────────────────────────────────────
+def _entero(texto: str) -> int | None:
+    return int(texto) if texto.strip().isdecimal() else None
+
+
 def _form_ctx(db: Session, extra: dict) -> dict:
     """Contexto base para el formulario de moneda."""
     series = db.query(Serie).filter(Serie.activo == True).order_by(Serie.orden, Serie.nombre).all()
@@ -799,7 +798,7 @@ def agregar_page(request: Request, db: Session = Depends(get_db)):
 def agregar(
     request: Request,
     tipo: str = Form("moneda"),
-    name: str = Form(...),
+    name: str = Form(""),
     denomination: str = Form(""),
     currency_unit: str = Form(""),
     assayer: str = Form(""),
@@ -827,11 +826,7 @@ def agregar(
     if not name.strip():
         errors.append("El nombre es obligatorio.")
 
-    def to_int(v): return int(v) if v.strip().isdecimal() else None
-    def to_decimal(v):
-        try: return float(v.strip()) if v.strip() else None
-        except: return None
-
+    vid = int(variante_id) if variante_id.strip().isdecimal() else None
     if errors:
         return templates.TemplateResponse(request, "coleccion/form.html",
             _form_ctx(db, {"user": user, "errors": errors, "action": "/coleccion/agregar",
@@ -845,7 +840,7 @@ def agregar(
                                "purchase_price": purchase_price,
                                "value_currency": value_currency,
                                "purchase_currency": purchase_currency,
-                               "quantity": quantity,
+                               "quantity": quantity, "variante_id": vid,
                                "description": description, "is_public": bool(is_public),
                            }}),
             status_code=422)
@@ -854,7 +849,6 @@ def agregar(
     save_custom_option(db, "currency_unit", currency_unit.strip(), ALL_CURRENCY_UNITS)
 
     es_billete = tipo == "billete"
-    vid = int(variante_id) if variante_id.strip().isdecimal() else None
     if vid and not db.query(SerieVariante.id).filter(SerieVariante.id == vid).first():
         vid = None
     coin = Coin(
@@ -864,17 +858,17 @@ def agregar(
         denomination     = denomination.strip() or None,
         currency_unit    = currency_unit.strip() or None,
         assayer          = None if es_billete else (assayer.strip() or None),
-        year             = to_int(year),
+        year             = _entero(year),
         country          = country.strip() or "Bolivia",
         mint             = None if es_billete else (mint.strip() or None),
         material         = None if es_billete else (material.strip() or None),
         condition        = condition or None,
         category         = category or None,
-        estimated_value  = a_usd(to_decimal(estimated_value), value_currency),
-        purchase_price   = a_usd(to_decimal(purchase_price), purchase_currency),
+        estimated_value  = a_usd(importe(estimated_value), value_currency),
+        purchase_price   = a_usd(importe(purchase_price), purchase_currency),
         purchase_currency= "USD",
         value_currency   = "USD",
-        quantity         = max(1, to_int(quantity) or 1),
+        quantity         = max(1, _entero(quantity) or 1),
         description      = description.strip() or None,
         is_public        = bool(is_public),
         variante_id      = None if es_billete else vid,
@@ -883,8 +877,9 @@ def agregar(
     )
     db.add(coin)
     db.commit()
-    db.refresh(coin)
-    return RedirectResponse(url="/coleccion", status_code=302)
+    # La lista puede abrir filtrada por Bolivia: una pieza de otro país no se vería.
+    destino = "/coleccion" if coin.country == "Bolivia" else "/coleccion?" + urlencode({"pais": coin.country or ""})
+    return RedirectResponse(url=destino, status_code=302)
 
 
 # ── Ver detalle ───────────────────────────────────────────────
@@ -938,7 +933,7 @@ def editar(
     coin_id: int,
     request: Request,
     tipo: str = Form("moneda"),
-    name: str = Form(...),
+    name: str = Form(""),
     denomination: str = Form(""),
     currency_unit: str = Form(""),
     assayer: str = Form(""),
@@ -965,10 +960,8 @@ def editar(
     if not coin:
         raise HTTPException(status_code=404, detail="Moneda no encontrada")
 
-    def to_int(v): return int(v) if v.strip().isdecimal() else None
-    def to_decimal(v):
-        try: return float(v.strip()) if v.strip() else None
-        except: return None
+    if not name.strip():
+        name = coin.name   # el nombre no puede quedar vacío: se conserva el que tenía
 
     save_custom_option(db, "mint", mint.strip(), ALL_MINTS)
     save_custom_option(db, "currency_unit", currency_unit.strip(), ALL_CURRENCY_UNITS)
@@ -979,17 +972,17 @@ def editar(
     coin.denomination    = denomination.strip() or None
     coin.currency_unit   = currency_unit.strip() or None
     coin.assayer         = None if es_billete else (assayer.strip() or None)
-    coin.year            = to_int(year)
+    coin.year            = _entero(year)
     coin.country         = country.strip() or "Bolivia"
     coin.mint            = None if es_billete else (mint.strip() or None)
     coin.material        = None if es_billete else (material.strip() or None)
     coin.condition       = condition or None
     coin.category        = category or None
-    coin.estimated_value = a_usd(to_decimal(estimated_value), value_currency)
-    coin.purchase_price  = a_usd(to_decimal(purchase_price), purchase_currency)
+    coin.estimated_value = a_usd(importe(estimated_value), value_currency)
+    coin.purchase_price  = a_usd(importe(purchase_price), purchase_currency)
     coin.purchase_currency = "USD"
     coin.value_currency  = "USD"
-    coin.quantity       = max(1, to_int(quantity) or 1)
+    coin.quantity       = max(1, _entero(quantity) or 1)
     coin.description    = description.strip() or None
     coin.is_public      = bool(is_public)
 

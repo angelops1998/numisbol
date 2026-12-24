@@ -34,7 +34,7 @@
                     value="{{ form.email if form else '' }}"
                     placeholder="ejemplo@correo.com"
                     required
-                    autofocus
+                    data-foco
                     autocomplete="email"
                 >
             </div>
@@ -67,7 +67,7 @@
 
         <div class="auth-footer">
             ¿No tienes cuenta? &nbsp;
-            <a href="/auth/registro">Crear cuenta gratis</a>
+            <a href="/auth/registro{% if next and next != '/' %}?next={{ next | urlencode }}{% endif %}">Crear cuenta gratis</a>
         </div>
     </div>
 </div>

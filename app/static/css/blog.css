@@ -2,8 +2,7 @@
    NumisBol — Blog
    ============================================================ */
 
-/* Hereda page-header, page-title, breadcrumb, botones, etc. */
-@import url('/static/css/coleccion.css');
+/* Se carga después de coleccion.css: usa su page-header, page-title, breadcrumb, etc. */
 
 /* ── Filtros / buscador ───────────────────────────────────── */
 .blog-filters {
@@ -52,7 +51,8 @@
     border-radius: 8px;
     color: var(--text-secondary);
     font-size: var(--font-sm);
-    padding: .42rem .8rem;
+    min-height: 40px;
+    padding: .42rem .9rem;
     cursor: pointer;
     white-space: nowrap;
     transition: border-color .15s, color .15s;
@@ -68,7 +68,7 @@
     top: calc(100% + 6px);
     left: 0;
     min-width: 140px;
-    background: var(--surface-2, #1E1E2A);
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 10px;
     box-shadow: 0 8px 24px rgba(0,0,0,.45);
@@ -251,8 +251,8 @@
     gap: .3rem;
     font-size: var(--font-xs);
     font-weight: 700;
-    color: #fff;
-    background: #2563eb;
+    color: #16171b;
+    background: var(--accent);
     padding: .25rem .7rem;
     border-radius: 99px;
     width: fit-content;
@@ -497,7 +497,7 @@
 .blog-share-btn:hover { opacity: .85; transform: translateY(-1px); }
 .blog-share-wa   { background: #25d366; color: #fff; }
 .blog-share-copy { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); }
-.blog-share-copy.copied { background: #2563eb; color: #fff; border-color: #2563eb; }
+.blog-share-copy.copied { background: var(--accent); color: #16171b; border-color: var(--accent); }
 
 .blog-art-meta {
     display: flex;
@@ -789,7 +789,7 @@
     gap: 1.75rem;
     align-items: start;
 }
-.blog-form-main { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.blog-form-main { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
 
 /* Editor */
 .editor-toolbar {
@@ -1048,6 +1048,13 @@
     letter-spacing: .02em;
 }
 .blog-nueva-cat-toggle:hover { opacity: .8; }
+.blog-cats-elegidas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+.blog-cats-elegidas:not(:has(.cat-tag)) { display: none; }
+.cat-tag button { background: none; border: none; cursor: pointer; color: inherit; font-size: .9rem; line-height: 1; padding: .5rem; margin: -.4rem -.45rem -.4rem -.25rem; }
+@media (pointer: coarse) {
+    .editor-toolbar .editor-btn { min-width: 40px; min-height: 40px; font-size: var(--font-sm); }
+    .blog-nueva-cat-toggle { min-height: 40px; }
+}
 .blog-nueva-cat-form {
     display: none;
     flex-direction: column;
@@ -1208,8 +1215,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.1rem;
-    height: 2.1rem;
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--surface);
@@ -1225,9 +1232,9 @@
     color: var(--accent);
 }
 .blog-page-current {
-    background: #2563eb !important;
-    border-color: #2563eb !important;
-    color: #fff !important;
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #16171b !important;
     font-weight: 700 !important;
     cursor: default;
 }
@@ -1422,7 +1429,7 @@
 
     /* Badge destacado solo en mobile */
     .blog-dest-badge { display: inline-flex; }
-    .blog-destacado { border: 2px solid #2563eb; }
+    .blog-destacado { border-color: var(--accent-dim); }
 
     /* Filtros blog en mobile */
     .blog-filters-row { flex-direction: column; align-items: stretch; }
@@ -1440,6 +1447,6 @@
 
     /* Paginación */
     .blog-page-nums { gap: .25rem; }
-    .blog-page-num { min-width: 32px; height: 32px; font-size: var(--font-xs); }
+    .blog-page-num { font-size: var(--font-xs); }
     .blog-page-btn { padding: .45rem .75rem; font-size: var(--font-xs); }
 }

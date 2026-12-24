@@ -245,6 +245,7 @@ body.page-museo { background: #16171b; }
 .mu .bignum { position: absolute; right: -2%; top: -6%; font: 500 italic clamp(200px, 34vw, 460px)/1 var(--f-serif); color: rgba(227,192,126,.06); pointer-events: none; user-select: none; }
 .mu .mu-page-hero h1 { font-size: clamp(42px, 6.5vw, 76px); line-height: 1; margin: 18px 0 20px; position: relative; }
 .mu .crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; font: 400 12px/1 var(--f-mono); color: var(--faint); }
+.mu .crumbs a { padding: 12px 5px; margin: -12px -5px; }
 .mu .crumbs a:hover { color: var(--gold); }
 
 .mu .vitrinas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
@@ -338,7 +339,7 @@ body.page-museo { background: #16171b; }
 @media (min-width: 900px) { .mu .diag { margin-inline: -60px; } }
 
 .mu .grados { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 18px 12px; }
-.mu .grado { display: grid; gap: 4px; justify-items: center; text-align: center; }
+.mu .grado { display: grid; gap: 4px; justify-items: center; align-content: start; text-align: center; }
 .mu .grado svg { width: 76px; margin-bottom: 6px; }
 .mu .grado .g-base { fill: #9aa2ad; }
 .mu .grado .g-det { stroke: #3e444e; stroke-width: 3; opacity: calc(.12 + var(--w) * .88); filter: blur(calc((1 - var(--w)) * 1.4px)); }
@@ -696,13 +697,15 @@ html:has(.cur-nav) { overflow-anchor: none; }  /* si no, al volver a "Todas" el 
 @keyframes cl-t3 { 0%, 54% { opacity: 0; } 60%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .mu .anim-fig [class^="a-"] { animation: none !important; }
+  .mu .a-mo-o { opacity: .15; } .mu .a-mo-t { transform: translate(18px, 98px) scale(1.8); } .mu .a-mo-s { transform: translate(-54px, 110px) scale(1.8); }
+  .mu .a-mo-p { transform: translate(var(--px, 104px), 110px) scale(1.8); } .mu .a-mo-i { transform: translate(-84px, 128px) scale(1.4); }
   .mu .a-pe-cb, .mu .a-pe-lb, .mu .a-pe-rb, .mu .a-pe-d2, .mu .a-ml-anv, .mu .a-ml-flash, .mu .a-im-tb, .mu .a-dg-t1, .mu .a-dg-t2, .mu .a-dg-f1, .mu .a-dg-f2, .mu .a-ds-t1, .mu .a-ds-t2, .mu .a-ds-f, .mu .a-dc-b1, .mu .a-dc-b2, .mu .a-dc-fl, .mu .a-dc-t1, .mu .a-dc-t2, .mu .a-cl-t1, .mu .a-cl-t2, .mu .a-cl-fl { display: none; }
 }
 
 /* Las más raras */
 .mu .er-grupo { display: grid; gap: 6px; padding-bottom: 18px; scroll-margin-top: 90px; }
 .mu .er-grupo + .er-list, .mu .er-list + .er-grupo { margin-top: 0; }
-.mu .er-list + .er-grupo { padding-top: 56px; }
+.mu .er-list + .er-grupo, .mu .er-toggle + .er-grupo { padding-top: 56px; }
 .mu .er-grupo h3 { font-size: 30px; color: var(--gold); }
 .mu .er-grupo p { color: var(--muted); font-size: 15px; }
 .mu .er-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
@@ -753,11 +756,6 @@ html:has(.cur-nav) { overflow-anchor: none; }  /* si no, al volver a "Todas" el 
 .mu .vdetalle-imgs { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .mu .vdetalle-imgs img { width: min(100%, 240px); }
 .mu .vdetalle img { cursor: zoom-in; }
-.mu-zoom { position: fixed; inset: 0; z-index: 1000; background: rgba(8,8,10,.92); display: flex; align-items: center; justify-content: center; overflow: auto; padding: 24px; }
-.mu-zoom img { max-width: 100%; max-height: 100%; width: auto; height: auto; cursor: zoom-in; border-radius: 14px; }
-.mu-zoom.full { align-items: flex-start; justify-content: flex-start; }
-.mu-zoom.full img { max-width: none; max-height: none; cursor: zoom-out; margin: auto; }
-.mu-zoom-x { position: fixed; top: 14px; right: 18px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(20,20,24,.7); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; z-index: 2; }
 
 .mu .er-list.cerrada > li.er-mas { display: none; }
 .mu .er-toggle { display: flex; justify-content: center; padding-top: 28px; }

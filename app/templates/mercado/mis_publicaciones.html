@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Mis publicaciones — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-wrapper">
@@ -27,7 +27,7 @@
             <div class="mis-listing-row">
                 <div class="mis-listing-img">
                     {% if l.image_url %}
-                        <img src="{{ l.image_url }}" alt="{{ l.title }}">
+                        <img src="{{ miniatura(l.image_url, 160) }}" alt="" loading="lazy">
                     {% else %}
                         <div class="coin-item-no-img" style="height:100%;font-size:2rem">🪙</div>
                     {% endif %}

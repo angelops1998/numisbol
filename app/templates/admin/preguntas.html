@@ -16,7 +16,7 @@
 
         <form method="get" action="/admin/preguntas" class="admin-search-form">
             <input type="search" name="q" value="{{ q }}" placeholder="Buscar por título..." class="admin-search-input">
-            <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
+            <button type="submit" class="btn btn-outline btn-sm">Buscar</button>
             {% if q %}<a href="/admin/preguntas" class="btn btn-outline btn-sm">Limpiar</a>{% endif %}
         </form>
 
@@ -73,12 +73,12 @@
 
         {% if total_paginas > 1 %}
         <div class="pq-pagination" style="margin-top:1.5rem">
-            {% if pagina > 1 %}<a href="?q={{ q }}&pagina={{ pagina-1 }}" class="pag-btn">← Anterior</a>{% else %}<span class="pag-btn pag-disabled">← Anterior</span>{% endif %}
+            {% if pagina > 1 %}<a href="?q={{ q | urlencode }}&pagina={{ pagina-1 }}" class="pag-btn">← Anterior</a>{% else %}<span class="pag-btn pag-disabled">← Anterior</span>{% endif %}
             {% for p in range(1, total_paginas+1) %}
                 {% if p == pagina %}<span class="pag-btn pag-active">{{ p }}</span>
-                {% elif p == 1 or p == total_paginas or (p >= pagina-2 and p <= pagina+2) %}<a href="?q={{ q }}&pagina={{ p }}" class="pag-btn">{{ p }}</a>{% endif %}
+                {% elif p == 1 or p == total_paginas or (p >= pagina-2 and p <= pagina+2) %}<a href="?q={{ q | urlencode }}&pagina={{ p }}" class="pag-btn">{{ p }}</a>{% endif %}
             {% endfor %}
-            {% if pagina < total_paginas %}<a href="?q={{ q }}&pagina={{ pagina+1 }}" class="pag-btn">Siguiente →</a>{% else %}<span class="pag-btn pag-disabled">Siguiente →</span>{% endif %}
+            {% if pagina < total_paginas %}<a href="?q={{ q | urlencode }}&pagina={{ pagina+1 }}" class="pag-btn">Siguiente →</a>{% else %}<span class="pag-btn pag-disabled">Siguiente →</span>{% endif %}
         </div>
         {% endif %}
     </main>

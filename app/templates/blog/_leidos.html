@@ -1,0 +1,19 @@
+{# Lista de los más leídos: la usan la portada del blog y sus filtros (fetch). #}
+{% for post in mas_leidos %}
+<a href="/blog/{{ post.slug }}" class="blog-leido-item">
+    <div class="blog-leido-img">
+        {% if post.portada_url %}
+        <img src="{{ miniatura(post.portada_url, 240) }}" alt="" loading="lazy" decoding="async">
+        {% else %}
+        <span>📰</span>
+        {% endif %}
+        <span class="blog-leido-num">{{ loop.index }}</span>
+    </div>
+    <div class="blog-leido-info">
+        <span class="blog-leido-titulo">{{ post.titulo }}</span>
+        <span class="blog-leido-vistas">👁 {{ post.vistas }} vista{{ '' if post.vistas == 1 else 's' }}</span>
+    </div>
+</a>
+{% else %}
+<p class="blog-leidos-empty">Sin artículos leídos con estos filtros.</p>
+{% endfor %}

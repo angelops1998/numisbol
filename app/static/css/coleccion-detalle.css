@@ -15,8 +15,8 @@
 .cd-carousel .coin-carousel-slide img { padding: 7%; filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
 .cd .detail-img-label { left: 14px; bottom: 14px; background: rgba(20,22,27,.7); font: 500 11px/1 var(--f-data); letter-spacing: .1em; text-transform: uppercase; padding: 7px 11px; color: var(--ink); }
 .cd .coin-car-arrow { border-radius: 999px; width: 40px; height: 40px; }
-.cd .coin-car-dots { bottom: 18px; }
-.cd .coin-car-dot-active { background: var(--gold); }
+.cd .coin-car-dots { bottom: 6px; }
+.cd .coin-car-dot-active::before { background: var(--gold); }
 .cd-placeholder { height: 100%; border: 0; }
 .cd-hint { margin-top: .75rem; text-align: center; color: var(--muted); font: 400 11px/1 var(--f-data); letter-spacing: .08em; }
 

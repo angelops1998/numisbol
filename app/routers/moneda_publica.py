@@ -8,7 +8,7 @@ from ..database import get_db
 from ..models.coin import Coin
 from ..models.coin_like import CoinLike
 from ..models.user import User
-from ..auth import get_current_user_optional
+from ..auth import get_current_user_optional, get_user_by_alias
 from .. import denominaciones as D, busqueda as B
 from .coleccion import CAMPOS_BUSQUEDA
 
@@ -109,7 +109,8 @@ def galeria(
     if tipo in ("moneda", "billete"):
         query = query.filter(Coin.tipo == tipo)
     if coleccionista:
-        query = query.filter(User.username == coleccionista)
+        dueno = get_user_by_alias(db, coleccionista)
+        query = query.filter(Coin.user_id == (dueno.id if dueno else 0))
     if anio_desde.isdecimal():
         query = query.filter(Coin.year >= int(anio_desde))
     if anio_hasta.isdecimal():
@@ -140,14 +141,14 @@ def galeria(
 
     likes, mis_likes = _likes(db, coins, user)
 
-    coleccionistas = (
-        db.query(User.username, func.count(Coin.id).label("n"))
+    coleccionistas = [
+        {"alias": u.alias, "n": n} for u, n in
+        db.query(User, func.count(Coin.id))
         .join(Coin, Coin.user_id == User.id)
         .filter(Coin.is_public == True, User.is_active.isnot(False))
-        .group_by(User.username)
+        .group_by(User.id)
         .order_by(func.count(Coin.id).desc(), User.username)
-        .all()
-    )
+    ]
 
     filters = {
         "q": q, "pais": pais, "material": material, "denominacion": denominacion, "categoria": categoria,

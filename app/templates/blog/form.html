@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{% if post %}Editar artículo{% else %}Nuevo artículo{% endif %} — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/blog.css') }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/blog.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-wrapper">
@@ -41,9 +41,9 @@
                     <div class="form-group">
                         <label for="titulo">Título del artículo</label>
                         <input type="text" id="titulo" name="titulo"
-                               value="{{ post.titulo if post else (form.titulo if form else '') }}"
+                               value="{{ form.titulo if form else (post.titulo if post else '') }}"
                                placeholder="Un título claro y descriptivo..."
-                               required autofocus>
+                               required>
                         <small id="slugPreview" class="blog-slug-preview"></small>
                     </div>
 
@@ -54,7 +54,7 @@
                         </label>
                         <textarea id="extracto" name="extracto" rows="3"
                                   placeholder="Un breve resumen que aparecerá en la lista del blog (máx. 400 caracteres)..."
-                                  maxlength="400">{{ post.extracto if post and post.extracto else (form.extracto if form else '') }}</textarea>
+                                  maxlength="400">{{ form.extracto if form else (post.extracto if post and post.extracto else '') }}</textarea>
                         <small><span id="extractoCount">0</span>/400 caracteres</small>
                     </div>
 
@@ -74,13 +74,14 @@
                                   placeholder="Escribí el contenido completo del artículo aquí...
 &#10;&#10;Podés usar párrafos separados con doble Enter.
 &#10;&#10;La barra de herramientas te ayuda a formatear el texto."
-                                  required>{{ post.contenido if post else (form.contenido if form else '') }}</textarea>
+                                  required>{{ form.contenido if form else (post.contenido if post else '') }}</textarea>
                         <small id="contenidoCount">0 palabras</small>
                     </div>
 
                 </div>
 
                 <!-- ── Columna lateral ────────────────────── -->
+                {% set publica = form.publicado if form else (post.publicado if post else True) %}
                 <div class="blog-form-side">
 
                     <!-- Categoría -->
@@ -88,16 +89,14 @@
                         <h3 class="blog-side-title">Categoría</h3>
 
                         <!-- Multi-select de categorías -->
-                        <div id="catTagsWrap" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;min-height:1.5rem">
-                            {% if post and post.categorias %}
-                            {% for c in post.categorias %}
+                        <div id="catTagsWrap" class="blog-cats-elegidas">
+                            {% for c in (elegidas if form else (post.categorias if post else [])) %}
                             <span class="cat-tag" data-id="{{ c.id }}" style="display:inline-flex;align-items:center;gap:.3rem;background:{{ c.color }}22;color:{{ c.color }};border:1px solid {{ c.color }}55;border-radius:20px;padding:.2rem .65rem;font-size:.8rem;font-weight:600">
                                 {{ c.nombre }}
-                                <button type="button" onclick="removeTag(this)" style="background:none;border:none;cursor:pointer;color:inherit;font-size:.9rem;line-height:1;padding:0">✕</button>
+                                <button type="button" onclick="removeTag(this)" aria-label="Quitar {{ c.nombre }}">✕</button>
                                 <input type="hidden" name="categoria_ids" value="{{ c.id }}">
                             </span>
                             {% endfor %}
-                            {% endif %}
                         </div>
                         <div class="searchable-select" id="catSelect">
                             <div class="ss-display" tabindex="0" id="catDisplay">
@@ -136,7 +135,7 @@
                         <h3 class="blog-side-title">Imagen de portada</h3>
                         <div class="blog-portada-preview {% if not post or not post.portada_url %}blog-portada-empty{% endif %}" id="portadaPreview">
                             {% if post and post.portada_url %}
-                                <img src="{{ post.portada_url }}" alt="Portada actual">
+                                <img src="{{ miniatura(post.portada_url, 800) }}" alt="Portada actual">
                             {% else %}
                                 <span>📷</span><p>Sin imagen</p>
                             {% endif %}
@@ -144,7 +143,7 @@
                         <label class="btn btn-outline btn-sm btn-full" for="portada" style="margin-top:.75rem">
                             {% if post and post.portada_url %}Cambiar portada{% else %}Subir portada{% endif %}
                         </label>
-                        <input type="file" id="portada" name="portada" accept="image/*" class="visually-hidden">
+                        <input type="file" id="portada" name="portada" accept="image/*" data-foto class="visually-hidden">
                     </div>
 
                     <!-- Galería de imágenes -->
@@ -155,12 +154,12 @@
                         <div class="blog-galeria-actual" id="galeriaActual">
                             {% for img in post.imagenes %}
                             <div class="blog-galeria-thumb" id="thumb-{{ img.id }}">
-                                <img src="{{ img.url }}" alt="Imagen {{ loop.index }}">
+                                <img src="{{ miniatura(img.url) }}" alt="Imagen {{ loop.index }}">
                                 <label class="blog-galeria-del" title="Eliminar esta imagen">
                                     <input type="checkbox" name="eliminar_imagenes"
                                            value="{{ img.id }}" class="visually-hidden"
                                            onchange="marcarEliminar(this)">
-                                    ✕
+                                    <span aria-hidden="true">✕</span>
                                 </label>
                             </div>
                             {% endfor %}
@@ -174,7 +173,7 @@
                             + Agregar imágenes
                         </label>
                         <input type="file" id="imagenes" name="imagenes"
-                               accept="image/*" multiple class="visually-hidden">
+                               accept="image/*" data-foto multiple class="visually-hidden">
                         <small style="display:block;margin-top:.4rem;color:var(--text-dim)">
                             Podés seleccionar varias a la vez.
                         </small>
@@ -188,12 +187,12 @@
                             <div class="blog-radio-group">
                                 <label class="blog-radio">
                                     <input type="radio" name="publicado" value="si"
-                                           {% if not post or post.publicado %}checked{% endif %}>
+                                           {% if publica %}checked{% endif %}>
                                     <span>🌐 Publicado</span>
                                 </label>
                                 <label class="blog-radio">
                                     <input type="radio" name="publicado" value="no"
-                                           {% if post and not post.publicado %}checked{% endif %}>
+                                           {% if not publica %}checked{% endif %}>
                                     <span>📝 Borrador</span>
                                 </label>
                             </div>
@@ -215,47 +214,31 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{{ static_v('js/fotos.js') }}"></script>
 <script>
-// ── Preview portada ───────────────────────────────────────
-document.getElementById('portada')?.addEventListener('change', function () {
-    const file = this.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-        const wrap = document.getElementById('portadaPreview');
-        wrap.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
-        wrap.classList.remove('blog-portada-empty');
-    };
-    reader.readAsDataURL(file);
+// ── Vista previa: «foto:lista» llega con las fotos ya achicadas (js/fotos.js) ──
+document.getElementById('portada').addEventListener('foto:lista', function () {
+    if (!this.files[0]) return;
+    const wrap = document.getElementById('portadaPreview'), img = new Image();
+    img.src = URL.createObjectURL(this.files[0]); img.alt = 'Portada elegida';
+    wrap.replaceChildren(img);
+    wrap.classList.remove('blog-portada-empty');
 });
-
-// ── Preview galería múltiple ──────────────────────────────
-document.getElementById('imagenes')?.addEventListener('change', function () {
-    const preview = document.getElementById('nuevasPreview');
-    preview.innerHTML = '';
-    Array.from(this.files).forEach(file => {
-        const reader = new FileReader();
-        reader.onload = e => {
-            const div = document.createElement('div');
-            div.className = 'blog-galeria-thumb blog-galeria-new';
-            div.innerHTML = `<img src="${e.target.result}" alt="">`;
-            preview.appendChild(div);
-        };
-        reader.readAsDataURL(file);
-    });
+document.getElementById('imagenes').addEventListener('foto:lista', function () {
+    document.getElementById('nuevasPreview').replaceChildren(...Array.from(this.files, file => {
+        const div = document.createElement('div'), img = new Image();
+        div.className = 'blog-galeria-thumb blog-galeria-new';
+        img.src = URL.createObjectURL(file); img.alt = '';
+        div.appendChild(img);
+        return div;
+    }));
 });
 
 // ── Marcar imagen para eliminar ───────────────────────────
 function marcarEliminar(checkbox) {
-    const thumb = document.getElementById('thumb-' + checkbox.value.split('-')[0]);
-    const container = checkbox.closest('.blog-galeria-thumb');
-    if (checkbox.checked) {
-        container.classList.add('blog-galeria-marcada');
-        container.querySelector('.blog-galeria-del').textContent = '↺';
-    } else {
-        container.classList.remove('blog-galeria-marcada');
-        container.querySelector('.blog-galeria-del').textContent = '✕';
-    }
+    // Solo cambia el icono: si se pisara todo el contenido se perdería la casilla
+    checkbox.closest('.blog-galeria-thumb').classList.toggle('blog-galeria-marcada', checkbox.checked);
+    checkbox.nextElementSibling.textContent = checkbox.checked ? '↺' : '✕';
 }
 
 // ── Contador extracto ─────────────────────────────────────
@@ -285,12 +268,13 @@ function slugify(t) {
 }
 const tituloIn = document.getElementById('titulo');
 const slugPrev = document.getElementById('slugPreview');
-tituloIn?.addEventListener('input', function () {
-    const s = slugify(this.value);
-    slugPrev.textContent = s ? 'URL: /blog/' + s : '';
-});
-// Dispara al cargar si hay valor
-if (tituloIn?.value) tituloIn.dispatchEvent(new Event('input'));
+const slugFijo = {{ (post.slug if post and post.publicado else '') | tojson }};   // ya publicado: su enlace no cambia
+function verSlug() {
+    const s = slugFijo || slugify(tituloIn.value);
+    slugPrev.textContent = s ? 'Enlace: /blog/' + s : '';
+}
+tituloIn.addEventListener('input', verSlug);
+verSlug();
 
 // ── Multi-select de categorías con tags ──────────────────
 (function(){
@@ -319,7 +303,7 @@ if (tituloIn?.value) tituloIn.dispatchEvent(new Event('input'));
         span.className = 'cat-tag';
         span.dataset.id = id;
         span.style.cssText = `display:inline-flex;align-items:center;gap:.3rem;background:${color}22;color:${color};border:1px solid ${color}55;border-radius:20px;padding:.2rem .65rem;font-size:.8rem;font-weight:600`;
-        span.innerHTML = `<b style="font-weight:inherit"></b><button type="button" onclick="removeTag(this)" style="background:none;border:none;cursor:pointer;color:inherit;font-size:.9rem;line-height:1;padding:0">✕</button><input type="hidden" name="categoria_ids" value="${id}">`;
+        span.innerHTML = `<b style="font-weight:inherit"></b><button type="button" onclick="removeTag(this)" aria-label="Quitar">✕</button><input type="hidden" name="categoria_ids" value="${id}">`;
         span.querySelector('b').textContent = nombre;
         tagsWrap.appendChild(span);
         updateOptionVisibility();
@@ -411,7 +395,7 @@ async function crearCategoria() {
             input.value = '';
         } else {
             msg.style.color = '#F0A0A0';
-            msg.textContent = 'Error al crear la categoría.';
+            msg.textContent = data.error || data.detail || 'No se pudo crear la categoría.';
         }
     } catch(e) {
         msg.style.color = '#F0A0A0';

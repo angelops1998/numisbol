@@ -144,6 +144,7 @@
 }
 .admin-search-input {
     flex: 1;
+    min-width: 0;
     max-width: 360px;
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -185,6 +186,7 @@
     border: 1px solid var(--border);
     transition: background .15s;
 }
+@media (pointer: coarse) { .btn-toggle-sm { min-height: 36px; } }
 .btn-toggle-on  { background: linear-gradient(135deg,#1d4ed8,#7c3aed); color:#fff; border-color:transparent; }
 .btn-toggle-off { background: var(--bg-card); color: var(--text-dim); }
 

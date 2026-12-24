@@ -11,7 +11,7 @@
             <div class="perfil-hero-inner">
                 <div class="perfil-avatar-wrap">
                     {% if user.avatar_url %}
-                        <img src="{{ user.avatar_url }}" alt="Avatar" class="perfil-avatar-img">
+                        <img src="{{ miniatura(user.avatar_url, 320) }}" alt="Avatar" class="perfil-avatar-img">
                     {% else %}
                         <div class="perfil-avatar-placeholder">
                             {{ (user.full_name or user.username)[0] | upper }}
@@ -25,9 +25,9 @@
                     <p class="perfil-hero-bio">{{ user.bio }}</p>
                     {% endif %}
                     <div class="perfil-hero-meta">
-                        <span>📅 Miembro desde {{ user.created_at.strftime("%B %Y") }}</span>
+                        <span>📅 Miembro desde {{ user.created_at | mes_anio }}</span>
                         {% if user.whatsapp %}
-                        <span>📱 +{{ user.whatsapp }}</span>
+                        <span>📱 +{{ user.whatsapp | telefono }}</span>
                         {% endif %}
                     </div>
                 </div>
@@ -85,7 +85,7 @@
                     <div class="perfil-avatar-col">
                         <div class="perfil-avatar-preview" id="avatarPreview">
                             {% if user.avatar_url %}
-                                <img src="{{ user.avatar_url }}" alt="Avatar" id="avatarImg">
+                                <img src="{{ miniatura(user.avatar_url, 320) }}" alt="Avatar" id="avatarImg">
                             {% else %}
                                 <div class="perfil-avatar-placeholder perfil-avatar-placeholder-lg"
                                      id="avatarPlaceholder">
@@ -97,8 +97,8 @@
                             📷 Cambiar foto
                         </label>
                         <input type="file" id="avatar" name="avatar"
-                               accept="image/*" class="visually-hidden">
-                        <p class="perfil-avatar-hint">JPG, PNG o WebP. Máx. 2 MB.</p>
+                               accept="image/*" data-foto class="visually-hidden">
+                        <p class="perfil-avatar-hint">JPG, PNG o WebP. Se achica sola.</p>
                     </div>
 
                     <!-- Columna derecha: campos -->
@@ -134,7 +134,7 @@
                             <div class="input-whatsapp">
                                 <span class="whatsapp-prefix">+</span>
                                 <input type="tel" id="whatsapp" name="whatsapp"
-                                       value="{{ user.whatsapp or '' }}"
+                                       value="{{ user.whatsapp | telefono or '' }}"
                                        placeholder="591 77712345"
                                        autocomplete="tel">
                             </div>
@@ -279,6 +279,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{{ static_v('js/fotos.js') }}"></script>
 <script>
 // ── Tabs ──────────────────────────────────────────────────────
 (function () {
@@ -297,15 +298,11 @@
 })();
 
 // ── Preview avatar ────────────────────────────────────────────
-document.getElementById('avatar')?.addEventListener('change', function () {
-    const file = this.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-        const wrap = document.getElementById('avatarPreview');
-        wrap.innerHTML = `<img src="${e.target.result}" alt="Avatar" id="avatarImg">`;
-    };
-    reader.readAsDataURL(file);
+document.getElementById('avatar').addEventListener('foto:lista', function () {
+    if (!this.files[0]) return;
+    const img = new Image();
+    img.src = URL.createObjectURL(this.files[0]); img.alt = 'Foto elegida'; img.id = 'avatarImg';
+    document.getElementById('avatarPreview').replaceChildren(img);
 });
 
 // ── Contador bio ──────────────────────────────────────────────

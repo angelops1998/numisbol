@@ -153,6 +153,8 @@
 }
 .perfil-form-narrow { max-width: 480px; padding-bottom: 3rem; }
 
+.perfil-fields-col { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+
 /* Columna avatar */
 .perfil-avatar-col {
     display: flex;
@@ -260,17 +262,6 @@
     color: var(--error-text);
 }
 
-/* ── Utilidades ───────────────────────────────────────────────── */
-.visually-hidden {
-    position: absolute;
-    width: 1px; height: 1px;
-    padding: 0; margin: -1px;
-    overflow: hidden;
-    clip: rect(0,0,0,0);
-    white-space: nowrap;
-    border: 0;
-}
-
 /* ── Responsive ───────────────────────────────────────────────── */
 @media (max-width: 860px) {
     .perfil-hero-inner {
@@ -303,7 +294,8 @@
     .perfil-hero-stats { justify-content: center; }
 
     /* Tabs scrollables */
-    .perfil-tab { padding: .65rem 1rem; font-size: var(--font-sm); }
+    .perfil-tabs { justify-content: space-between; }
+    .perfil-tab { padding: .8rem .35rem; font-size: var(--font-sm); }
 
     /* Accesos: 1 columna en móvil pequeño */
     .perfil-accesos-grid { grid-template-columns: 1fr; }

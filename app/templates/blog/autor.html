@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ autor.full_name or autor.username }} — Blog NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/blog.css') }}">{% endblock %}
+{% block title %}{{ autor.full_name or autor.alias }} — Blog NumisBol{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/blog.css') }}">{% endblock %}
 
 {% block content %}
+<div class="page-wrapper">
 <div class="container" style="padding-top:2.5rem; padding-bottom:3rem">
 
     <div style="margin-bottom:1.25rem">
@@ -13,14 +14,14 @@
     <div class="blog-autor-header">
         <div class="blog-autor-avatar">
             {% if autor.avatar_url %}
-            <img src="{{ autor.avatar_url }}" alt="">
+            <img src="{{ miniatura(autor.avatar_url, 160) }}" alt="">
             {% else %}
-            <span>{{ (autor.full_name or autor.username)[0]|upper }}</span>
+            <span>{{ (autor.full_name or autor.alias)[0]|upper }}</span>
             {% endif %}
         </div>
         <div class="blog-autor-info">
-            <h1 class="blog-autor-name">{{ autor.full_name or autor.username }}</h1>
-            <div class="blog-autor-user">@{{ autor.username }}</div>
+            <h1 class="blog-autor-name">{{ autor.full_name or autor.alias }}</h1>
+            <div class="blog-autor-user">@{{ autor.alias }}</div>
             {% if autor.bio %}
             <p class="blog-autor-bio">{{ autor.bio }}</p>
             {% endif %}
@@ -35,19 +36,21 @@
         <a href="/blog/{{ p.slug }}" class="blog-card">
             <div class="blog-card-img">
                 {% if p.portada_url %}
-                <img src="{{ p.portada_url }}" alt="{{ p.titulo }}">
+                <img src="{{ miniatura(p.portada_url) }}" alt="" loading="lazy" decoding="async">
                 {% else %}
                 <span class="blog-card-placeholder">📰</span>
                 {% endif %}
             </div>
             <div class="blog-card-body">
+                {% if p.categorias %}
+                <div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.5rem">
                 {% for cat in p.categorias %}
-                <span class="blog-badge blog-badge-sm" style="background:{{ cat.color }}20; color:{{ cat.color }}; border-color:{{ cat.color }}40">
-                    {{ cat.nombre }}
-                </span>
+                <span class="blog-badge blog-badge-sm" style="background:{{ cat.color }}20;color:{{ cat.color }};border-color:{{ cat.color }}40">{{ cat.nombre }}</span>
                 {% endfor %}
+                </div>
+                {% endif %}
                 <h2 class="blog-card-title">{{ p.titulo }}</h2>
-                {% if p.extracto %}<p class="blog-card-extract">{{ p.extracto }}</p>{% endif %}
+                {% if p.extracto %}<p class="blog-card-extracto">{{ p.extracto }}</p>{% endif %}
                 <div class="blog-card-meta">
                     <span>{{ p.created_at.strftime("%d/%m/%Y") }}</span>
                     <span>{{ p.vistas or 0 }} vistas</span>
@@ -63,7 +66,7 @@
     {% if total_paginas > 1 %}
     <nav class="blog-pagination" style="margin-top:2rem">
         {% if pagina > 1 %}
-        <a href="/blog/autor/{{ username }}?pagina={{ pagina - 1 }}" class="blog-page-btn">← Anterior</a>
+        <a href="/blog/autor/{{ autor.alias | urlencode }}?pagina={{ pagina - 1 }}" class="blog-page-btn">← Anterior</a>
         {% else %}
         <span class="blog-page-btn blog-page-disabled">← Anterior</span>
         {% endif %}
@@ -73,7 +76,7 @@
                 {% if p == pagina %}
                 <span class="blog-page-num blog-page-current">{{ p }}</span>
                 {% elif p == 1 or p == total_paginas or (p >= pagina - 2 and p <= pagina + 2) %}
-                <a href="/blog/autor/{{ username }}?pagina={{ p }}" class="blog-page-num">{{ p }}</a>
+                <a href="/blog/autor/{{ autor.alias | urlencode }}?pagina={{ p }}" class="blog-page-num">{{ p }}</a>
                 {% elif p == pagina - 3 or p == pagina + 3 %}
                 <span class="blog-page-ellipsis">…</span>
                 {% endif %}
@@ -81,15 +84,13 @@
         </div>
 
         {% if pagina < total_paginas %}
-        <a href="/blog/autor/{{ username }}?pagina={{ pagina + 1 }}" class="blog-page-btn">Siguiente →</a>
+        <a href="/blog/autor/{{ autor.alias | urlencode }}?pagina={{ pagina + 1 }}" class="blog-page-btn">Siguiente →</a>
         {% else %}
         <span class="blog-page-btn blog-page-disabled">Siguiente →</span>
         {% endif %}
     </nav>
     {% endif %}
 
-    <div style="margin-top:2rem">
-        <a href="/blog" class="btn btn-outline">← Volver al blog</a>
-    </div>
+</div>
 </div>
 {% endblock %}

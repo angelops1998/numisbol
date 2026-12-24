@@ -61,7 +61,8 @@ def save_upload(file: UploadFile, max_side: int = 1600) -> Optional[str]:
     except (ImagenDemasiadoGrande, Image.DecompressionBombError):
         raise HTTPException(status_code=413, detail="La imagen tiene demasiada resolución.")
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
-        return None
+        # Antes se guardaba todo sin la foto y sin avisar.
+        raise HTTPException(status_code=422, detail="No pudimos leer una de las fotos. Probá con una en JPG o PNG.")
     filename = f"{uuid.uuid4().hex}.webp"
     with open(os.path.join(UPLOAD_DIR, filename), "wb") as f:
         f.write(webp)

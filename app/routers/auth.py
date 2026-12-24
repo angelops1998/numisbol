@@ -1,5 +1,6 @@
 import re
 from ..templates_config import templates
+from ..formato import telefono
 from ..seguridad import ruta_interna
 from fastapi import APIRouter, Depends, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -25,7 +26,8 @@ def registro_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     if user:
         return RedirectResponse(url="/", status_code=302)
-    return templates.TemplateResponse(request, "auth/registro.html", {"hide_footer": True})
+    return templates.TemplateResponse(request, "auth/registro.html", {
+        "next": ruta_interna(request.query_params.get("next")), "hide_footer": True})
 
 
 @router.post("/registro", response_class=HTMLResponse)
@@ -37,8 +39,10 @@ def registro(
     full_name: str = Form(""),
     whatsapp: str = Form(""),
     sitio_web: str = Form(""),
+    next: str = Form("/"),
     db: Session = Depends(get_db),
 ):
+    next = ruta_interna(next)
     if sitio_web:   # solo un bot completa el campo oculto
         return RedirectResponse(url="/", status_code=302)
     errors = []
@@ -64,12 +68,9 @@ def registro(
     if errors:
         return templates.TemplateResponse(
             request, "auth/registro.html",
-            {"errors": errors, "form": {"username": username, "email": email, "full_name": full_name, "whatsapp": whatsapp}, "hide_footer": True},
+            {"errors": errors, "form": {"username": username, "email": email, "full_name": full_name, "whatsapp": whatsapp}, "next": next, "hide_footer": True},
             status_code=422,
         )
-
-    # Limpiar número: solo dígitos
-    wa_clean = re.sub(r"[^0-9]", "", whatsapp)[:15] or None
 
     hashed = hash_password(password)
     new_user = User(
@@ -77,7 +78,7 @@ def registro(
         email=email.lower().strip(),
         hashed_password=hashed,
         full_name=full_name.strip() or None,
-        whatsapp=wa_clean,
+        whatsapp=telefono(whatsapp),
     )
     try:
         db.add(new_user)
@@ -88,11 +89,11 @@ def registro(
         errors.append("El nombre de usuario o email ya está en uso.")
         return templates.TemplateResponse(
             request, "auth/registro.html",
-            {"errors": errors, "form": {"username": username, "email": email, "full_name": full_name}, "hide_footer": True},
+            {"errors": errors, "form": {"username": username, "email": email, "full_name": full_name, "whatsapp": whatsapp}, "next": next, "hide_footer": True},
             status_code=422,
         )
 
-    response = RedirectResponse(url="/", status_code=302)
+    response = RedirectResponse(url=next, status_code=302)
     set_session_cookie(response, new_user)
     return response
 
@@ -116,15 +117,17 @@ def login(
 ):
     # Validación manual para mostrar errores en HTML, no JSON
     next = ruta_interna(next)
-    password = password.strip()
-    if not email.strip() or not password:
+    if not email.strip() or not password.strip():
         return templates.TemplateResponse(
             request, "auth/login.html",
             {"error": "Completá el correo y la contraseña.", "next": next, "form": {"email": email}, "hide_footer": True},
             status_code=422,
         )
 
-    user = authenticate_user(db, email, password)
+    # El teclado del celular suele agregar un espacio al final.
+    user = authenticate_user(db, email, password.strip())
+    if not user and password != password.strip():
+        user = authenticate_user(db, email, password)
     if not user:
         return templates.TemplateResponse(
             request, "auth/login.html",

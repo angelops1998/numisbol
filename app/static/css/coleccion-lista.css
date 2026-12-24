@@ -56,6 +56,7 @@ body.page-cl { background: #16171b; }
 .cl-actions { display: flex; flex-direction: column; align-items: flex-end; gap: .9rem; }
 .cl-links { display: flex; gap: 1.25rem; }
 .cl-links a { position: relative; color: var(--muted); font-size: 15px; padding-block: 4px; text-decoration: none; transition: color 180ms var(--ease); }
+@media (pointer: coarse) { .cl-links a { padding-block: 11px; margin-block: -7px; } .cl-links a::after { bottom: 7px; } }
 .cl-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--copper); transform: scaleX(0); transform-origin: right; transition: transform 300ms var(--ease); }
 .cl-links a:hover { color: var(--ink); }
 .cl-links a:hover::after { transform: scaleX(1); transform-origin: left; }
@@ -120,7 +121,7 @@ body.page-cl .ss-sheet {
 body.page-cl .ss-sheet-handle { background: #6a7280; width: 40px; margin-top: .7rem; }
 body.page-cl .ss-sheet-header { padding: .6rem 1.25rem .9rem; }
 body.page-cl .ss-sheet-title { font: 800 20px/1 "Archivo", sans-serif; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em; color: #f2eee6; }
-body.page-cl .ss-sheet-close { width: 38px; height: 38px; padding: 0; border-radius: 50%; background: transparent; border: 1px solid #33363e; color: #f2eee6; }
+body.page-cl .ss-sheet-close { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: transparent; border: 1px solid #33363e; color: #f2eee6; }
 body.page-cl .ss-sheet-search { background: #16171b; border: 1px solid #33363e; border-radius: 14px; min-height: 52px; color: #f2eee6; font: 400 16px/1.4 "Archivo", sans-serif; }
 body.page-cl .ss-sheet-search:focus { border-color: #e3c07e; box-shadow: 0 0 0 3px rgba(227,192,126,.18); }
 body.page-cl .ss-sheet-search::placeholder { color: #7d8592; }
@@ -131,6 +132,7 @@ body.page-cl .ss-sheet-check { color: #e3c07e; }
 body.page-cl .ss-sheet-group { font: 500 11px/1 "JetBrains Mono", monospace; letter-spacing: .14em; color: #e3c07e; padding-top: 1rem; }
 body.page-cl .ss-sheet-empty { color: #aeb2ba; }
 @media (max-width: 560px) {
+  .cl-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); }
   .cl-stats div { padding: .9rem .75rem; }
   .cl-stats dd { font-size: 22px; }
   .cl-actions .cl-btn-copper { width: 100%; }

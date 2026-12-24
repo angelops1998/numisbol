@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Reporte de ventas — NumisBol{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">
+<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">
 <style>
 /* ── Filtros ── */
 .vt-filters-card {
@@ -14,7 +14,7 @@
 .vt-filter-group { display: flex; flex-direction: column; gap: .3rem; flex: 1; min-width: 120px; }
 .vt-filter-group label { font-size: .68rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
 .vt-filter-group input, .vt-filter-group select {
-    background: var(--bg-primary); border: 1px solid var(--border);
+    background: var(--bg); border: 1px solid var(--border);
     color: var(--text-primary); border-radius: 9px;
     padding: .55rem .75rem; font-size: .85rem; min-width: 0; width: 100%;
     transition: border-color .15s; color-scheme: dark;
@@ -123,7 +123,7 @@
     padding: .4rem .8rem; border-radius: 8px; font-size: .82rem;
     border: 1px solid var(--border); color: var(--text-dim); text-decoration: none;
 }
-.vt-pag a:hover { background: var(--bg-hover); color: var(--text-primary); }
+.vt-pag a:hover { background: var(--bg-input); color: var(--text-primary); }
 .vt-pag .active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
 .vt-pag .disabled { opacity: .35; pointer-events: none; }
 
@@ -170,7 +170,7 @@
             <div class="page-header-inner">
                 <div>
                     <h1 class="page-title">Reporte de ventas</h1>
-                    <p class="page-subtitle">{{ total }} venta{{ 's' if total != 1 else '' }} encontrada{{ 's' if total != 1 else '' }}</p>
+                    <p class="page-subtitle">{{ total }} venta{{ 's' if total != 1 else '' }}{% if has_filter %} encontrada{{ 's' if total != 1 else '' }}{% endif %}</p>
                 </div>
                 <div style="display:flex;gap:.75rem;flex-wrap:wrap">
                     <a href="/mercado/mis-publicaciones/estadisticas" class="btn btn-outline">📊 Estadísticas</a>
@@ -212,15 +212,14 @@
             </div>
         </div>
 
-        {% if not has_filter %}
+        {% if not total %}
         <div class="vt-empty-state">
-            <div class="vt-empty-icon">🔍</div>
-            <p>Usá los filtros para buscar ventas por nombre o fecha.</p>
+            <div class="vt-empty-icon">{{ '🔍' if has_filter else '🏷' }}</div>
+            <p>{% if has_filter %}No hay ventas que coincidan con los filtros.{% else %}Todavía no registraste ventas. Cuando vendas algo, abrí tu anuncio y tocá «Marcar como vendido».{% endif %}</p>
         </div>
         {% else %}
 
         <!-- Resumen financiero del filtro -->
-        {% if total > 0 %}
         <div class="vt-summary">
             <div class="vt-sum-card vt-sum-card--green">
                 <div class="vt-sum-label">Ingresos</div>
@@ -245,11 +244,9 @@
                 {% endif %}
             </div>
         </div>
-        {% endif %}
 
         <!-- Tabla desktop -->
         <div class="vt-table-wrap">
-            {% if ventas %}
             <table class="vt-table">
                 <thead>
                     <tr>
@@ -302,9 +299,6 @@
                     {% endfor %}
                 </tbody>
             </table>
-            {% else %}
-            <p class="empty-hint" style="padding:1rem 0">No hay ventas que coincidan con los filtros.</p>
-            {% endif %}
         </div>
 
         <!-- Cards mobile -->
@@ -345,15 +339,13 @@
                 <div class="vt-card-note">📝 {{ l.sale_notes }}</div>
                 {% endif %}
             </div>
-            {% else %}
-            <p class="empty-hint">No hay ventas que coincidan con los filtros.</p>
             {% endfor %}
         </div>
 
         <!-- Paginación -->
         {% set total_pags = ((total + per_page - 1) // per_page) %}
         {% if total_pags > 1 %}
-        {% macro page_url(p) %}?q={{ q }}&desde={{ desde }}&hasta={{ hasta }}&pagina={{ p }}{% endmacro %}
+        {% macro page_url(p) %}?{% if filters_qs %}{{ filters_qs }}&{% endif %}pagina={{ p }}{% endmacro %}
         <div class="vt-pag">
             <a href="{{ page_url(pagina - 1) }}" class="{% if pagina == 1 %}disabled{% endif %}">‹ Ant.</a>
             {% for p in range([1, pagina - 2]|max, [total_pags + 1, pagina + 3]|min) %}
@@ -363,7 +355,7 @@
         </div>
         {% endif %}
 
-        {% endif %}{# end has_filter #}
+        {% endif %}
 
     </div>
 </div>
@@ -375,7 +367,8 @@ function setQuickRange(days) {
     const hasta = new Date();
     const desde = new Date();
     desde.setDate(desde.getDate() - days);
-    const fmt = d => d.toISOString().slice(0, 10);
+    // Fecha local: toISOString() la pasa a UTC y de noche da el día siguiente
+    const fmt = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
     const url = new URL(window.location.href);
     url.searchParams.set('desde', fmt(desde));
     url.searchParams.set('hasta', fmt(hasta));

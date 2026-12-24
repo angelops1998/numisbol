@@ -33,7 +33,7 @@ def recuperar_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     if user:
         return RedirectResponse(url="/", status_code=302)
-    return templates.TemplateResponse(request, "auth/recuperar.html", {})
+    return templates.TemplateResponse(request, "auth/recuperar.html", {"hide_footer": True})
 
 
 # ── Paso 2: Nueva contraseña ──────────────────────────────────
@@ -46,10 +46,10 @@ def nueva_contrasena_page(
     reset = _get_valid_token(db, token)
     if not reset:
         return templates.TemplateResponse(request, "auth/recuperar.html", {
-            "error": "El enlace no es válido o ya expiró. Pedí uno nuevo."
+            "error": "El enlace no es válido o ya expiró. Pedí uno nuevo.", "hide_footer": True,
         })
     return templates.TemplateResponse(request, "auth/nueva_contrasena.html", {
-        "token": token
+        "token": token, "hide_footer": True,
     })
 
 
@@ -57,16 +57,18 @@ def nueva_contrasena_page(
 def nueva_contrasena_post(
     token: str,
     request: Request,
-    password: str = Form(...),
-    password2: str = Form(...),
+    password: str = Form(""),
+    password2: str = Form(""),
     db: Session = Depends(get_db),
 ):
     reset = _get_valid_token(db, token)
     if not reset:
         return templates.TemplateResponse(request, "auth/recuperar.html", {
-            "error": "El enlace no es válido o ya expiró. Pedí uno nuevo."
+            "error": "El enlace no es válido o ya expiró. Pedí uno nuevo.", "hide_footer": True,
         })
 
+    # Igual que al registrarse e iniciar sesión: sin los espacios de los costados.
+    password, password2 = password.strip(), password2.strip()
     errors = []
     if len(password) < 8:
         errors.append("La contraseña debe tener al menos 8 caracteres.")
@@ -75,8 +77,8 @@ def nueva_contrasena_post(
 
     if errors:
         return templates.TemplateResponse(request, "auth/nueva_contrasena.html", {
-            "token": token, "errors": errors
-        })
+            "token": token, "errors": errors, "hide_footer": True,
+        }, status_code=422)
 
     # Actualizar contraseña
     user = db.query(User).filter(User.id == reset.user_id).first()
@@ -87,7 +89,7 @@ def nueva_contrasena_post(
     db.commit()
 
     return templates.TemplateResponse(request, "auth/nueva_contrasena.html", {
-        "done": True
+        "done": True, "hide_footer": True,
     })
 
 

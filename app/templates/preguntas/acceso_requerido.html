@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Preguntas — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-wrapper">
@@ -24,12 +24,9 @@
                 tener una cuenta en NumisBol.
             </p>
             <div class="mercado-acceso-btns">
-                <a href="/auth/registro" class="btn btn-primary btn-lg">Crear cuenta gratis</a>
-                <a href="/auth/login"    class="btn btn-outline btn-lg">Iniciar sesión</a>
+                <a href="/auth/registro?next={{ request.url.path }}" class="btn btn-primary btn-lg">Crear cuenta gratis</a>
+                <a href="/auth/login?next={{ request.url.path }}" class="btn btn-outline btn-lg">Iniciar sesión</a>
             </div>
-            <p class="mercado-acceso-sub">
-                ¿Ya tenés cuenta? <a href="/auth/login">Iniciá sesión</a> para acceder a las preguntas.
-            </p>
         </div>
     </div>
 </div>

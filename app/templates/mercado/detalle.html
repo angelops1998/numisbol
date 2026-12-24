@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ listing.title }} — Mercado NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-wrapper">
@@ -35,7 +35,7 @@
                 {% endfor %}
                 <button type="button" class="btn owner-btn"
                     style="background:#16a34a;color:#fff;border-color:#16a34a"
-                    onclick="document.getElementById('modalVenta').classList.add('modal-open')">
+                    data-abrir="modalVenta">
                     Marcar como vendido ✓
                 </button>
                 <div class="owner-btn-sep"></div>
@@ -56,12 +56,12 @@
             {% if listing.image_url %}{% set imgs = imgs + [{'src': listing.image_url, 'label': 'Anverso'}] %}{% endif %}
             {% if listing.image_back_url %}{% set imgs = imgs + [{'src': listing.image_back_url, 'label': 'Reverso'}] %}{% endif %}
 
-            <div class="coin-carousel" id="coinCarousel">
+            <div class="coin-carousel" id="coinCarousel" data-auto="3500">
                 {% if imgs %}
                 <div class="coin-carousel-track" id="coinCarouselTrack">
                     {% for im in imgs %}
-                    <div class="coin-carousel-slide coin-lb-trigger" data-src="{{ im.src }}" data-index="{{ loop.index0 }}" style="cursor:zoom-in">
-                        <img src="{{ im.src }}" alt="{{ im.label }} de {{ listing.title }}">
+                    <div class="coin-carousel-slide coin-lb-trigger" data-src="{{ im.src }}">
+                        <img src="{{ im.src }}"{% if loop.first %} fetchpriority="high"{% endif %} decoding="async" alt="{{ im.label }} de {{ listing.title }}">
                         <span class="detail-img-label">{{ im.label }}</span>
                     </div>
                     {% endfor %}
@@ -71,7 +71,7 @@
                 <button class="coin-car-arrow coin-car-next" id="coinCarNext" aria-label="Siguiente">&#8250;</button>
                 <div class="coin-car-dots" id="coinCarDots">
                     {% for im in imgs %}
-                    <button class="coin-car-dot {% if loop.first %}coin-car-dot-active{% endif %}" data-idx="{{ loop.index0 }}"></button>
+                    <button class="coin-car-dot {% if loop.first %}coin-car-dot-active{% endif %}" aria-label="{{ im.label }}"></button>
                     {% endfor %}
                 </div>
                 {% endif %}
@@ -87,8 +87,8 @@
             <div class="detail-info">
 
                 <!-- Tipo y estado -->
-                <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">
-                    <span class="market-type-badge market-type-{{ listing.listing_type.value }}" style="position:static;font-size:var(--font-xs)">
+                <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+                    <span class="market-type-badge market-type-{{ listing.listing_type.value }}" style="position:static">
                         {% if listing.listing_type.value == 'venta' %}En venta
                         {% elif listing.listing_type.value == 'intercambio' %}Solo intercambio
                         {% else %}Venta o intercambio{% endif %}
@@ -158,7 +158,7 @@
                 <div class="seller-card">
                     <div class="seller-info">
                         <div class="seller-name">
-                            {{ listing.seller.full_name or listing.seller.username }}
+                            {{ listing.seller.full_name or listing.seller.alias }}
                             {% if listing.seller.is_verified %}
                             <span class="badge-ver badge-ver--lg" title="Vendedor verificado">
                                 <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -166,15 +166,15 @@
                             </span>
                             {% endif %}
                         </div>
-                        <div class="seller-username">@{{ listing.seller.username }}</div>
-                        <div class="seller-since">Miembro desde {{ listing.seller.created_at.strftime("%B %Y") }}</div>
+                        <div class="seller-username">@{{ listing.seller.alias }}</div>
+                        <div class="seller-since">Miembro desde {{ listing.seller.created_at | mes_anio }}</div>
                     </div>
                     <div class="seller-avatar-right">
                         {% if listing.seller.avatar_url %}
-                            <img src="{{ listing.seller.avatar_url }}" alt="{{ listing.seller.username }}">
+                            <img src="{{ miniatura(listing.seller.avatar_url, 96) }}" alt="{{ listing.seller.alias }}">
                         {% else %}
                             <span class="seller-avatar-initial">
-                                {{ (listing.seller.full_name or listing.seller.username)[0] | upper }}
+                                {{ (listing.seller.full_name or listing.seller.alias)[0] | upper }}
                             </span>
                         {% endif %}
                     </div>
@@ -192,9 +192,8 @@
                         <a href="/auth/login?next=/mercado/{{ listing.id }}" class="btn btn-primary btn-lg">Iniciá sesión para contactar</a>
                         {% else %}
                         {% if listing.seller.whatsapp %}
-                        {% set wa_num = listing.seller.whatsapp | replace(' ', '') %}
-                        {% set wa_msg = "Hola " ~ listing.seller.username ~ ", estoy interesado en tu anuncio *" ~ listing.title ~ "* publicado en NumisBol." %}
-                        <a href="https://wa.me/{{ wa_num }}?text={{ wa_msg | urlencode }}"
+                        {% set wa_msg = "Hola " ~ listing.seller.alias ~ ", estoy interesado en tu anuncio *" ~ listing.title ~ "* publicado en NumisBol: " ~ url_abs(request, "/mercado/" ~ listing.id) %}
+                        <a href="https://wa.me/{{ listing.seller.whatsapp | telefono }}?text={{ wa_msg | urlencode }}"
                            target="_blank" rel="noopener"
                            class="btn btn-whatsapp btn-lg">
                             <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.532 5.862L.054 23.25a.75.75 0 0 0 .916.916l5.388-1.478A11.955 11.955 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.718 9.718 0 0 1-4.952-1.355l-.355-.211-3.685 1.01 1.01-3.587-.23-.371A9.718 9.718 0 0 1 2.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/></svg>
@@ -207,7 +206,8 @@
                         </button>
                         {% endif %}
 
-                        <a href="mailto:{{ listing.seller.email }}?subject=Consulta por: {{ listing.title }}&body=Hola {{ listing.seller.username }},%0A%0AEstoy interesado en tu anuncio '{{ listing.title }}' publicado en NumisBol.%0A%0ASaludos."
+                        {% set mail_msg = "Hola " ~ listing.seller.alias ~ ",\n\nEstoy interesado en tu anuncio '" ~ listing.title ~ "' publicado en NumisBol.\n\nSaludos." %}
+                        <a href="mailto:{{ listing.seller.email }}?subject={{ ('Consulta por: ' ~ listing.title) | urlencode }}&body={{ mail_msg | urlencode }}"
                            class="btn btn-email btn-lg">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
                             Correo electrónico
@@ -219,12 +219,11 @@
 
                 {% if es_dueno %}
                 <!-- Modal venta -->
-                <div class="modal-overlay" id="modalVenta"
-                     onclick="if(event.target===this)this.classList.remove('modal-open')">
+                <dialog class="modal" id="modalVenta" aria-labelledby="modalVentaTitulo">
                     <div class="modal-box">
                         <div class="modal-header">
-                            <h3 class="modal-title">Registrar venta</h3>
-                            <button class="modal-close" onclick="document.getElementById('modalVenta').classList.remove('modal-open')">✕</button>
+                            <h3 class="modal-title" id="modalVentaTitulo">Registrar venta</h3>
+                            <button type="button" class="modal-close" data-cerrar aria-label="Cerrar">✕</button>
                         </div>
                         <form method="post" action="/mercado/{{ listing.id }}/estado">
                 {{ csrf_input(request) }}
@@ -233,7 +232,7 @@
                                 <div class="form-group" style="margin-bottom:1rem">
                                     <label for="sale_price_actual">Precio de venta real <span style="color:var(--text-dim)">(Bs)</span></label>
                                     <input type="number" id="sale_price_actual" name="sale_price_actual"
-                                        step="0.01" min="0"
+                                        step="0.01" min="0" inputmode="decimal"
                                         value="{{ listing.price if listing.price else '' }}"
                                         placeholder="Ej: 250.00">
                                     <small>Si difiere del precio publicado, ingresá el valor real acordado.</small>
@@ -245,13 +244,12 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-outline"
-                                    onclick="document.getElementById('modalVenta').classList.remove('modal-open')">Cancelar</button>
+                                <button type="button" class="btn btn-outline" data-cerrar>Cancelar</button>
                                 <button type="submit" class="btn btn-primary">Confirmar venta ✓</button>
                             </div>
                         </form>
                     </div>
-                </div>
+                </dialog>
                 {% endif %}
 
             </div>
@@ -261,7 +259,7 @@
         {% if otros %}
         <div class="otros-anuncios">
             <h2 class="section-title" style="margin-bottom:1.25rem">
-                Más anuncios de @{{ listing.seller.username }}
+                Más anuncios de @{{ listing.seller.alias }}
             </h2>
             <div class="market-grid market-grid-sm">
                 {% for o in otros %}
@@ -293,59 +291,13 @@
 </div>
 
 {% if listing.image_url or listing.image_back_url %}
-<div class="anuncio-lightbox" id="coinLb" role="dialog" aria-modal="true">
-    <button class="lightbox-close" id="coinLbClose" title="Cerrar">✕</button>
-    <button class="lightbox-prev" id="coinLbPrev">&#8249;</button>
-    <button class="lightbox-next" id="coinLbNext">&#8250;</button>
-    <div class="lb-content">
-        <div class="lightbox-img-wrap" id="coinLbWrap">
-            <img src="" alt="" id="coinLbImg" draggable="false">
-        </div>
-        <div class="lb-zoom-bar">
-            <button class="lb-zoom-btn" id="coinLbZoomOut" title="Alejar">−</button>
-            <span class="lb-zoom-label" id="coinLbZoomLabel">100%</span>
-            <button class="lb-zoom-btn" id="coinLbZoomIn" title="Acercar">+</button>
-            <button class="lb-zoom-btn lb-zoom-btn-sm" id="coinLbZoomReset" title="Restablecer">⟲</button>
-        </div>
-    </div>
-</div>
+{% include "_visor.html" %}
 {% endif %}
 {% endblock %}
 
 {% block extra_scripts %}
 {% if listing.image_url or listing.image_back_url %}
 <script src="{{ static_v('js/lightbox-zoom.js') }}"></script>
-<script>
-(function(){
-    const slides = Array.from(document.querySelectorAll('.coin-carousel-slide'));
-    const track  = document.getElementById('coinCarouselTrack');
-    const dotsEl = Array.from(document.querySelectorAll('.coin-car-dot'));
-    let carCur   = 0;
-
-    function carGoTo(i) {
-        carCur = (i + slides.length) % slides.length;
-        if (track) track.style.transform = `translateX(-${carCur * 100}%)`;
-        dotsEl.forEach((d, idx) => d.classList.toggle('coin-car-dot-active', idx === carCur));
-    }
-
-    let autoTimer = null;
-    function stopAuto()  { clearInterval(autoTimer); autoTimer = null; }
-    function startAuto() { if (slides.length < 2) return; stopAuto(); autoTimer = setInterval(() => carGoTo(carCur + 1), 3500); }
-
-    document.getElementById('coinCarPrev')?.addEventListener('click', e => { e.stopPropagation(); stopAuto(); carGoTo(carCur - 1); startAuto(); });
-    document.getElementById('coinCarNext')?.addEventListener('click', e => { e.stopPropagation(); stopAuto(); carGoTo(carCur + 1); startAuto(); });
-    dotsEl.forEach(d => d.addEventListener('click', () => { stopAuto(); carGoTo(+d.dataset.idx); startAuto(); }));
-    startAuto();
-
-    window.initLightboxZoom({
-        lb: 'coinLb', wrap: 'coinLbWrap', img: 'coinLbImg', label: 'coinLbZoomLabel',
-        close: 'coinLbClose', prev: 'coinLbPrev', next: 'coinLbNext',
-        zoomIn: 'coinLbZoomIn', zoomOut: 'coinLbZoomOut', zoomReset: 'coinLbZoomReset',
-        triggers: '.coin-carousel-slide',
-        onOpen:  i => { stopAuto(); carGoTo(i); },
-        onClose: () => startAuto()
-    });
-})();
-</script>
+<script src="{{ static_v('js/carrusel.js') }}"></script>
 {% endif %}
 {% endblock %}

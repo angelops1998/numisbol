@@ -25,6 +25,7 @@
         {% endif %}
 
         <form method="post" action="/auth/registro" class="auth-form" novalidate>
+            <input type="hidden" name="next" value="{{ next or '/' }}">
             <!-- Trampa para bots: una persona no ve este campo -->
             <div style="position:absolute;left:-9999px" aria-hidden="true">
                 <label for="sitio_web">No completar</label>
@@ -57,7 +58,10 @@
                     required
                     minlength="3"
                     autocomplete="username"
-                    autofocus
+                    autocapitalize="none"
+                    spellcheck="false"
+                    maxlength="30"
+                    data-foco
                 >
                 <small>Letras sin tilde, números, puntos y guiones. De 3 a 30 caracteres.</small>
             </div>
@@ -119,7 +123,7 @@
 
         <div class="auth-footer">
             ¿Ya tienes cuenta? &nbsp;
-            <a href="/auth/login">Iniciar sesión</a>
+            <a href="/auth/login{% if next and next != '/' %}?next={{ next | urlencode }}{% endif %}">Iniciar sesión</a>
         </div>
     </div>
 </div>

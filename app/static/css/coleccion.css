@@ -412,7 +412,7 @@
     margin-right: .75rem;
     transition: background var(--transition);
 }
-.file-input::file-selector-button:hover { background: var(--bg-3); }
+.file-input::file-selector-button:hover { background: var(--border); }
 
 .img-preview-current {
     display: flex;
@@ -472,10 +472,18 @@
     display: flex;
     width: 100%;
     height: 100%;
-    transition: transform .35s cubic-bezier(.4,0,.2,1);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
 }
+.coin-carousel-track::-webkit-scrollbar { display: none; }
 .coin-carousel-slide {
     flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    cursor: zoom-in;
     width: 100%;
     height: 100%;
     position: relative;
@@ -508,30 +516,40 @@
     opacity: 0;
     transition: opacity .2s, background .15s;
 }
-.coin-carousel:hover .coin-car-arrow { opacity: 1; }
+.coin-carousel:hover .coin-car-arrow,
+.coin-car-arrow:focus-visible { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .coin-car-arrow { display: none; } }   /* con el dedo se desliza */
 .coin-car-arrow:hover { background: rgba(0,0,0,.8); }
 .coin-car-prev { left: .4rem; }
 .coin-car-next { right: .4rem; }
 .coin-car-dots {
     position: absolute;
-    bottom: .6rem;
+    bottom: 0;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: .35rem;
     z-index: 10;
 }
+/* El botón es grande para el dedo; lo que se ve es el punto */
 .coin-car-dot {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 34px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+}
+.coin-car-dot::before {
+    content: "";
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    border: none;
     background: rgba(255,255,255,.4);
-    cursor: pointer;
-    padding: 0;
     transition: background .2s, transform .2s;
 }
-.coin-car-dot-active {
+.coin-car-dot-active::before {
     background: #fff;
     transform: scale(1.25);
 }
@@ -659,7 +677,7 @@
         display: flex;
         align-items: center;
         gap: .5rem;
-        margin: 1rem 1rem 1rem;
+        margin: 0 0 1rem;
         padding: .65rem 1.25rem;
         background: var(--surface);
         border: 1px solid var(--border-light);
@@ -668,7 +686,8 @@
         font-size: var(--font-base);
         font-weight: 600;
         cursor: pointer;
-        width: calc(100% - 2rem);
+        width: 100%;
+        min-height: 44px;
         justify-content: center;
     }
     .filters-toggle-btn:hover { border-color: var(--accent-dim); }
@@ -677,7 +696,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 2rem; height: 2rem;
+        width: 44px; height: 44px;
         border-radius: 50%;
         border: 1px solid var(--border);
         background: transparent;
@@ -686,7 +705,7 @@
         cursor: pointer;
         line-height: 1;
     }
-    .filters-close-btn:hover { background: var(--surface-hover, #1e293b); color: var(--text-primary); }
+    .filters-close-btn:hover { background: var(--bg-input); color: var(--text-primary); }
 
     /* Backdrop semitransparente */
     .filters-backdrop {
@@ -716,11 +735,14 @@
         border-radius: 0;
         padding: 0;
         transform: translateX(-100%);
-        transition: transform .25s ease;
+        visibility: hidden;
+        transition: transform .25s ease, visibility 0s .25s;
         box-shadow: none;
     }
     .filters-panel--open {
         transform: translateX(0);
+        visibility: visible;
+        transition-delay: 0s;
     }
 
     .filters-form {
@@ -775,7 +797,7 @@
     .detail-img-secondary { width: 100%; }
 
     /* Acciones formulario */
-    .form-actions { flex-direction: column; }
+    .form-actions { flex-direction: column-reverse; }
     .form-actions .btn { width: 100%; justify-content: center; }
 
     /* Secciones del formulario */
@@ -2323,6 +2345,10 @@ body.serie-panel-abierto { overflow: hidden; }
     font-size: 1.1rem;
 }
 .public-owner-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+@media (max-width: 480px) {
+    .public-owner { flex-wrap: wrap; }
+    .public-owner .btn { flex: 1 1 100%; text-align: center; justify-content: center; }
+}
 .public-owner-label {
     font-size: var(--font-xs);
     text-transform: uppercase;
@@ -2395,6 +2421,12 @@ body.serie-panel-abierto { overflow: hidden; }
     flex-shrink: 0;
 }
 .coin-like--card.coin-like--empty { display: none; }
+@media (pointer: coarse) {   /* con el dedo: más zona para tocar, sin mover nada */
+    .coin-like--card { position: relative; }
+    .coin-like--card::after { content: ""; position: absolute; inset: -9px -6px; }
+    .coin-car-dot { width: 34px; height: 44px; }
+    .money-switch button { min-height: 40px; }
+}
 
 /* Botón grande del detalle público */
 .coin-like--lg {
@@ -2452,7 +2484,7 @@ body.serie-panel-abierto { overflow: hidden; }
 /* Recorte circular de fotos (coin-crop.js) */
 .coin-crop { margin-top: .6rem; display: flex; flex-direction: column; gap: .5rem; }
 .coin-crop[hidden] { display: none; }
-.coin-crop-canvas { width: 100%; max-width: 360px; height: auto; border-radius: var(--radius, 8px); background: var(--bg-3); touch-action: none; cursor: grab; }
+.coin-crop-canvas { width: 100%; max-width: 360px; height: auto; border-radius: var(--radius, 8px); background: var(--bg-2); touch-action: pan-y; cursor: grab; }
 .coin-crop-canvas:active { cursor: grabbing; }
 .coin-crop-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; max-width: 360px; }
 .coin-crop-size { display: flex; align-items: center; gap: .5rem; flex: 1 1 180px; font-size: var(--font-sm, .875rem); margin: 0; }

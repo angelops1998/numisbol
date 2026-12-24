@@ -19,3 +19,9 @@ class User(Base):
     is_admin = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    @property
+    def alias(self) -> str:
+        """El nombre que ven los demás. Hay cuentas viejas con el correo como usuario:
+        se muestran sin el dominio para no publicarlo."""
+        return self.username.split("@")[0]

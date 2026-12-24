@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}NumisBol{% endblock %}</title>
+    <meta name="description" content="{% block descripcion %}La comunidad numismática de Bolivia: museo, catálogo de variedades, colección, mercado y blog.{% endblock %}">
+    <!-- Vista previa al compartir por WhatsApp o redes -->
+    <meta property="og:site_name" content="NumisBol">
+    <meta property="og:locale" content="es_BO">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{{ self.title() }}">
+    <meta property="og:description" content="{{ self.descripcion() }}">
+    <meta property="og:url" content="{{ url_abs(request, request.url.path) }}">
+    <meta property="og:image" content="{% block og_imagen %}{{ url_abs(request, static_v('img/home/compartir.jpg')) }}{% endblock %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#16171b">
     <link rel="icon" href="/static/img/icons/favicon-white.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/static/img/icons/favicon-32-white.png">
     <link rel="icon" type="image/png" sizes="512x512" href="/static/img/icons/favicon-512-white.png">
@@ -32,9 +43,9 @@
                 <a href="/mercado" class="nav-link">Mercado</a>
                 {% else %}
                 <div class="nav-link-wrap">
-                    <span class="nav-link nav-link-locked">
+                    <a href="/mercado" class="nav-link nav-link-locked">
                         Mercado <span class="nav-lock">🔒</span>
-                    </span>
+                    </a>
                     <div class="nav-tooltip">
                         <strong>Acceso restringido</strong>
                         <span>Iniciá sesión o creá una cuenta para acceder al mercado.</span>
@@ -46,9 +57,9 @@
                 <a href="/preguntas" class="nav-link">Preguntas</a>
                 {% else %}
                 <div class="nav-link-wrap">
-                    <span class="nav-link nav-link-locked">
+                    <a href="/preguntas" class="nav-link nav-link-locked">
                         Preguntas <span class="nav-lock">🔒</span>
-                    </span>
+                    </a>
                     <div class="nav-tooltip">
                         <strong>Acceso restringido</strong>
                         <span>Iniciá sesión o creá una cuenta para acceder a las preguntas.</span>
@@ -61,7 +72,7 @@
                 {% if user %}
                     <a href="/coleccion" class="nav-link">Mi Colección</a>
                     <div class="nav-user">
-                        <span class="nav-username">
+                        <span class="nav-username" role="button" tabindex="0" aria-haspopup="true">
                             <span class="nav-avatar-icon">👤</span>
                             {{ user.username }}
                         </span>
@@ -74,14 +85,14 @@
                         </div>
                     </div>
                 {% else %}
-                    <div style="display:flex;gap:.6rem">
+                    <div class="nav-auth">
                         <a href="/auth/login"    class="btn btn-outline btn-sm">Iniciar sesión</a>
                         <a href="/auth/registro" class="btn btn-primary btn-sm">Crear cuenta</a>
                     </div>
                 {% endif %}
             </div>
 
-            <button class="nav-toggle" id="navToggle" aria-label="Menú">☰</button>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menú" aria-expanded="false" aria-controls="navLinks">☰</button>
         </div>
     </nav>
     <div class="nav-overlay" id="navOverlay"></div>
@@ -141,18 +152,5 @@
 
     <script src="{{ static_v('js/main.js') }}"></script>
     {% block extra_scripts %}{% endblock %}
-<script>
-(function () {
-    const wrap = document.querySelector('.nav-link-wrap');
-    if (!wrap) return;
-    wrap.querySelector('.nav-link-locked').addEventListener('click', function (e) {
-        e.stopPropagation();
-        wrap.classList.toggle('nav-tooltip-open');
-    });
-    document.addEventListener('click', function () {
-        wrap.classList.remove('nav-tooltip-open');
-    });
-})();
-</script>
 </body>
 </html>

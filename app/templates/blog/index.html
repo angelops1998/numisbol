@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Blog — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/blog.css') }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/blog.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-wrapper">
@@ -18,7 +18,7 @@
                     ✏ Escribir artículo
                 </a>
                 {% elif user %}
-                <button type="button" class="btn btn-outline" id="btnNoVerificado" style="opacity:.6">
+                <button type="button" class="btn btn-outline" data-abrir="modalNoVerificado" style="opacity:.6">
                     ✏ Escribir artículo
                 </button>
                 {% endif %}
@@ -35,7 +35,7 @@
                 ¿Querés publicar noticias o curiosidades numismáticas?
                 <a href="https://wa.me/59167655842" target="_blank" rel="noopener"
                    style="color:#25d366;font-weight:600;white-space:nowrap">
-                    Escríbenos al WhatsApp
+                    Escribinos por WhatsApp
                 </a>
                 y coordinamos.
             </span>
@@ -45,7 +45,7 @@
         <div class="blog-filters">
             <div class="blog-filters-row">
                 <!-- Buscador -->
-                <form method="get" action="/blog" class="blog-search-form" id="blogSearchForm">
+                <form method="get" action="/blog#blog-results" class="blog-search-form" id="blogSearchForm">
                     <div class="blog-search-wrap">
                         <svg class="blog-search-icon" viewBox="0 0 24 24" fill="none"
                              stroke="currentColor" stroke-width="2" width="18" height="18">
@@ -62,8 +62,7 @@
                     </div>
                     <button type="submit" class="blog-search-btn">Buscar</button>
                     {% if q %}
-                    <a href="/blog{% if cat_activa %}?categoria={{ cat_activa }}{% endif %}"
-                       class="blog-search-clear" title="Limpiar búsqueda">✕</a>
+                    <a href="{{ url_con(q='') }}" class="blog-search-clear" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">✕</a>
                     {% endif %}
                 </form>
 
@@ -103,12 +102,8 @@
                         </ul>
                     </div>
 
-                    {% if anio %}
-                    {% set pc2 = [] %}
-                    {% if q %}{% set pc2 = pc2 + ['q=' + q] %}{% endif %}
-                    {% if cat_activa %}{% set pc2 = pc2 + ['categoria=' + cat_activa] %}{% endif %}
-                    <a href="/blog{% if pc2 %}?{{ pc2|join('&') }}{% endif %}"
-                       class="blog-date-clear">✕ Fecha</a>
+                    {% if anio or mes %}
+                    <a href="{{ url_con(anio='', mes='') }}" class="blog-date-clear">✕ Fecha</a>
                     {% endif %}
                 </div>
                 {% endif %}
@@ -151,9 +146,9 @@
         <!-- ── Sin resultados ─────────────────────────────── -->
         <div class="blog-empty">
             <div class="blog-empty-icon">📰</div>
-            {% if q %}
-            <h2>Sin resultados para "{{ q }}"</h2>
-            <p>Probá con otras palabras o <a href="/blog">mirá todos los artículos</a>.</p>
+            {% if hay_filtro %}
+            <h2>Sin resultados{% if q %} para "{{ q }}"{% endif %}</h2>
+            <p>Probá con {{ 'otras palabras' if q else 'otros filtros' }} o <a href="/blog">mirá todos los artículos</a>.</p>
             {% else %}
             <h2>Todavía no hay artículos</h2>
             <p>Sé el primero en compartir algo con la comunidad.</p>
@@ -167,13 +162,13 @@
 
         {% else %}
 
-        <!-- ── Post destacado (solo pág 1 sin filtros) ───────── -->
-        {% if destacado %}
+        <!-- ── Post destacado (solo pág 1) ────────────────────── -->
+        {% if destacado and pagina == 1 %}
         <a href="/blog/{{ destacado.slug }}" class="blog-destacado">
             <span class="blog-dest-badge">⭐ Destacado</span>
             <div class="blog-dest-img">
                 {% if destacado.portada_url %}
-                <img src="{{ destacado.portada_url }}" alt="{{ destacado.titulo }}" loading="lazy">
+                <img src="{{ miniatura(destacado.portada_url, 960) }}" alt="{{ destacado.titulo }}" decoding="async" fetchpriority="high">
                 {% else %}
                 <div class="blog-dest-no-img">📰</div>
                 {% endif %}
@@ -187,11 +182,11 @@
                 </div>
                 {% endif %}
                 <div class="blog-dest-meta">
-                    <span>{{ destacado.autor.full_name or destacado.autor.username }}</span>
+                    <span>{{ destacado.autor.full_name or destacado.autor.alias }}</span>
                     <span>·</span>
                     <span>{{ destacado.created_at.strftime("%d/%m/%Y") }}</span>
                     <span>·</span>
-                    <span>{{ destacado.vistas }} vistas</span>
+                    <span>{{ destacado.vistas }} vista{{ '' if destacado.vistas == 1 else 's' }}</span>
                 </div>
                 <h2 class="blog-dest-title">{{ destacado.titulo }}</h2>
                 {% if destacado.extracto %}
@@ -211,7 +206,7 @@
             <a href="/blog/{{ post.slug }}" class="blog-card">
                 <div class="blog-card-img">
                     {% if post.portada_url %}
-                    <img src="{{ post.portada_url }}" alt="{{ post.titulo }}" loading="lazy">
+                    <img src="{{ miniatura(post.portada_url, 640) }}" alt="{{ post.titulo }}" loading="lazy" decoding="async">
                     {% else %}
                     <div class="blog-card-no-img">📰</div>
                     {% endif %}
@@ -234,11 +229,11 @@
                     <div class="blog-card-meta">
                         <span class="blog-card-autor">
                             {% if post.autor.avatar_url %}
-                            <img src="{{ post.autor.avatar_url }}" alt="" class="blog-meta-avatar">
+                            <img src="{{ miniatura(post.autor.avatar_url, 96) }}" alt="" class="blog-meta-avatar" loading="lazy">
                             {% else %}
-                            <span class="blog-meta-initial">{{ (post.autor.full_name or post.autor.username)[0]|upper }}</span>
+                            <span class="blog-meta-initial">{{ (post.autor.full_name or post.autor.alias)[0]|upper }}</span>
                             {% endif %}
-                            {{ post.autor.full_name or post.autor.username }}
+                            {{ post.autor.full_name or post.autor.alias }}
                         </span>
                         <span class="blog-card-date">{{ post.created_at.strftime("%d/%m/%Y") }}</span>
                     </div>
@@ -253,22 +248,7 @@
         <div class="blog-mas-leidos">
             <h3 class="blog-mas-leidos-title">🔥 Más leídos</h3>
             <div class="blog-mas-leidos-list" id="blogLeidosList">
-                {% for post in mas_leidos %}
-                <a href="/blog/{{ post.slug }}" class="blog-leido-item">
-                    <div class="blog-leido-img">
-                        {% if post.portada_url %}
-                        <img src="{{ post.portada_url }}" alt="">
-                        {% else %}
-                        <span>📰</span>
-                        {% endif %}
-                        <span class="blog-leido-num">{{ loop.index }}</span>
-                    </div>
-                    <div class="blog-leido-info">
-                        <span class="blog-leido-titulo">{{ post.titulo }}</span>
-                        <span class="blog-leido-vistas">👁 {{ post.vistas }} vistas</span>
-                    </div>
-                </a>
-                {% endfor %}
+                {% include "blog/_leidos.html" %}
             </div>
             <div class="blog-leidos-filters" style="margin-top:1rem" id="blogLeidosFilters">
                 {% if categorias %}
@@ -311,7 +291,7 @@
                         <ul class="ss-list" id="blogAutorList">
                             <li class="ss-option ss-selected" data-value="">Todos</li>
                             {% for a in autores_leidos %}
-                            <li class="ss-option" data-value="{{ a.username }}">{{ a.full_name or a.username }}</li>
+                            <li class="ss-option" data-value="{{ a.alias }}">{{ a.full_name or a.alias }}</li>
                             {% endfor %}
                         </ul>
                     </div>
@@ -326,7 +306,7 @@
         {% if total_paginas > 1 %}
         <nav class="blog-pagination">
             {% if pagina > 1 %}
-            <a href="{{ page_url(pagina - 1) }}" class="blog-page-btn">← Anterior</a>
+            <a href="{{ url_con(pagina=pagina - 1) }}#blog-results" class="blog-page-btn">← Anterior</a>
             {% else %}
             <span class="blog-page-btn blog-page-disabled">← Anterior</span>
             {% endif %}
@@ -336,7 +316,7 @@
                     {% if p == pagina %}
                     <span class="blog-page-num blog-page-current">{{ p }}</span>
                     {% elif p == 1 or p == total_paginas or (p >= pagina - 2 and p <= pagina + 2) %}
-                    <a href="{{ page_url(p) }}" class="blog-page-num">{{ p }}</a>
+                    <a href="{{ url_con(pagina=p) }}#blog-results" class="blog-page-num">{{ p }}</a>
                     {% elif p == pagina - 3 or p == pagina + 3 %}
                     <span class="blog-page-ellipsis">…</span>
                     {% endif %}
@@ -344,7 +324,7 @@
             </div>
 
             {% if pagina < total_paginas %}
-            <a href="{{ page_url(pagina + 1) }}" class="blog-page-btn">Siguiente →</a>
+            <a href="{{ url_con(pagina=pagina + 1) }}#blog-results" class="blog-page-btn">Siguiente →</a>
             {% else %}
             <span class="blog-page-btn blog-page-disabled">Siguiente →</span>
             {% endif %}
@@ -363,9 +343,8 @@
 </div>
 
 {% if user and not user.is_verified %}
-<div class="modal-overlay" id="modalNoVerificado"
-     onclick="if(event.target===this)this.classList.remove('modal-open')">
-    <div class="modal-box" style="max-width:380px">
+<dialog class="modal" id="modalNoVerificado" aria-label="Función exclusiva para verificados" style="max-width:380px">
+    <div class="modal-box">
         <div style="padding:1.75rem 1.5rem 1.25rem;text-align:center">
             <div style="font-size:2rem;margin-bottom:.75rem">🔒</div>
             <h3 style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:.75rem">Función exclusiva para verificados</h3>
@@ -380,27 +359,16 @@
             </div>
         </div>
         <div style="padding:.75rem 1.5rem 1.25rem;text-align:center;border-top:1px solid var(--border)">
-            <button class="btn btn-primary" onclick="document.getElementById('modalNoVerificado').classList.remove('modal-open')">Entendido</button>
+            <button type="button" class="btn btn-primary" data-cerrar>Entendido</button>
         </div>
     </div>
-</div>
+</dialog>
 {% endif %}
 {% endblock %}
 
 {% block extra_scripts %}
 <script src="{{ static_v('js/searchable-select.js') }}"></script>
 <script>
-// ── Scroll a resultados si hay filtro activo (mobile) ────────
-(function () {
-    var hasFiltro = {{ 'true' if (cat_activa or q) else 'false' }};
-    if (!hasFiltro) return;
-    var anchor = document.getElementById('blog-results');
-    if (!anchor) return;
-    var navH = (document.querySelector('nav, header, .navbar') || {}).offsetHeight || 0;
-    var top  = anchor.getBoundingClientRect().top + window.scrollY - navH - 8;
-    window.scrollTo({ top: top, behavior: 'smooth' });
-})();
-
 // ── Dropdowns de fecha ────────────────────────────────────
 (function () {
     let anioVal = '{{ anio or "" }}';
@@ -443,9 +411,10 @@
     function navegar() {
         const params = new URLSearchParams(window.location.search);
         params.delete('pagina');
-        if (anioVal) params.set('anio', anioVal); else { params.delete('anio'); params.delete('mes'); }
-        if (mesVal && anioVal) params.set('mes', mesVal); else params.delete('mes');
-        window.location.href = '/blog?' + params.toString();
+        if (anioVal) params.set('anio', anioVal); else params.delete('anio');
+        if (mesVal) params.set('mes', mesVal); else params.delete('mes');
+        const qs = params.toString();
+        window.location.href = '/blog' + (qs ? '?' + qs : '') + '#blog-results';
     }
 })();
 
@@ -462,7 +431,7 @@
         var val = this.value;
         if (val) params.set('categoria', val);
         else params.delete('categoria');
-        window.location.href = '/blog' + (params.toString() ? '?' + params.toString() : '');
+        window.location.href = '/blog' + (params.toString() ? '?' + params.toString() : '') + '#blog-results';
     });
 })();
 
@@ -487,30 +456,7 @@
     if (autorHidden) autorHidden.addEventListener('change', fetchLeidos);
 })();
 
-(function () {
-    const input = document.getElementById('blogSearchInput');
-    if (!input) return;
-    const form  = input.closest('form');
-    const clear = document.querySelector('.blog-search-clear');
-
-    // Botón ✕ limpia y envía
-    if (clear) {
-        clear.addEventListener('click', e => {
-            e.preventDefault();
-            input.value = '';
-            form.submit();
-        });
-    }
-})();
-
 var leidosFilters = document.getElementById('blogLeidosFilters');
 if (leidosFilters) initSearchableSelects({ container: leidosFilters });
-
-var btnNoVer = document.getElementById('btnNoVerificado');
-if (btnNoVer) {
-    btnNoVer.addEventListener('click', function () {
-        document.getElementById('modalNoVerificado').classList.add('modal-open');
-    });
-}
 </script>
 {% endblock %}

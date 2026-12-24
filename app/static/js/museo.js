@@ -379,30 +379,16 @@
   if (delHash()) mostrar(delHash(), true);
 })();
 
-/* Zoom: las fotos de detalle (encapsulados, errores) y las monedas de las fichas se abren grandes al hacer clic. */
+/* Las fotos de detalle (encapsulados, errores) y las monedas de las fichas se abren en el
+   visor con zoom (js/lightbox-zoom.js); las caras de una misma pieza se pasan deslizando. */
 (function () {
   const imgs = document.querySelectorAll('.vdetalle img, .ficha-img img');
-  if (!imgs.length) return;
-  let box = null;
-  function cerrar() { if (box) { box.remove(); box = null; document.body.style.overflow = ''; } }
-  function abrir(src, alt) {
-    cerrar();
-    box = document.createElement('div');
-    box.className = 'mu-zoom';
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', alt || 'Imagen ampliada');
-    box.innerHTML = '<button type="button" class="mu-zoom-x" aria-label="Cerrar">×</button><img alt="">';
-    const im = box.querySelector('img');
-    im.src = src; im.alt = alt || '';
-    im.addEventListener('click', (e) => { e.stopPropagation(); box.classList.toggle('full'); });
-    box.addEventListener('click', cerrar);
-    document.body.appendChild(box);
-    document.body.style.overflow = 'hidden';
-  }
-  imgs.forEach((i) => {
-    i.addEventListener('click', () => abrir(i.currentSrc || i.src, i.alt));
-  });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
+  const visor = imgs.length && window.initLightboxZoom && window.initLightboxZoom({ dinamico: true });
+  if (!visor) return;
+  imgs.forEach((im) => im.addEventListener('click', () => {
+    const pieza = [...im.closest('.vdetalle, .ficha-img').querySelectorAll('img')];
+    visor.openWith(pieza.map((x) => ({ src: x.currentSrc || x.src, alt: x.alt })), pieza.indexOf(im));
+  }));
 })();
 
 /* Series (táctil): las monedas que giran solas se pausan cuando la vitrina sale de la pantalla. */

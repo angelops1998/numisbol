@@ -15,14 +15,6 @@ from ..models.pregunta import Pregunta
 router = APIRouter(tags=["main"])
 
 
-def _pg_estimate(db: Session, table: str) -> int:
-    """Estimación rápida de filas vía pg_class (no hace full scan)."""
-    row = db.execute(text(
-        "SELECT reltuples::bigint FROM pg_class WHERE relname = :t"
-    ), {"t": table}).fetchone()
-    return int(row[0]) if row and row[0] > 0 else 0
-
-
 # Épocas del catálogo para el inicio. El texto es fijo; los años y los
 # conteos salen de las series cargadas, así crecen solos al sumar series.
 _EPOCAS = [

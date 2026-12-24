@@ -8,7 +8,7 @@
 
     <main class="admin-main">
         <h1 class="admin-page-title">Usuarios</h1>
-        <p class="admin-page-sub">{{ users|length }} usuario{{ 's' if users|length != 1 }} registrados</p>
+        <p class="admin-page-sub">{{ users|length }} usuario{{ 's' if users|length != 1 }} registrado{{ 's' if users|length != 1 }}</p>
 
         {% if saved %}
         <div class="alert alert-success" style="margin-bottom:1rem">✓ Cambio guardado.</div>
@@ -23,7 +23,7 @@
 
         <form method="get" action="/admin/usuarios" class="admin-search-form">
             <input type="search" name="q" value="{{ q }}" placeholder="Buscar por usuario o email..." class="admin-search-input">
-            <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
+            <button type="submit" class="btn btn-outline btn-sm">Buscar</button>
             {% if q %}<a href="/admin/usuarios" class="btn btn-outline btn-sm">Limpiar</a>{% endif %}
         </form>
 

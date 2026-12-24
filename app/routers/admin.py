@@ -1,5 +1,5 @@
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from statistics import median
 
 from ..templates_config import templates
@@ -16,6 +16,7 @@ from ..models.pregunta import Pregunta, Respuesta
 from ..models.serie import Serie, SerieVariante, SeriePrecio
 from ..auth import get_current_user
 from ..cambio import tasa as tasa_cambio
+from ..formato import hoy as hoy_bolivia, monto as leer_monto
 from ..config import get_settings
 
 
@@ -314,13 +315,13 @@ def _responder(request: Request, url: str, **extra):
 
 
 def _fecha_precio(p) -> date:
-    return p.fecha or (p.created_at.date() if p.created_at else date.today())
+    return p.fecha or (p.created_at.date() if p.created_at else hoy_bolivia())
 
 
 def _tendencia(precios) -> dict | None:
     """Compara la mediana de los últimos 12 meses con la de los 12 anteriores,
     en US$. Usa vendidos si los dos períodos tienen; si no, ofertas."""
-    hoy = date.today()
+    hoy = hoy_bolivia()
     recientes, previos = [], []
     for p in precios:
         dias = (hoy - _fecha_precio(p)).days
@@ -455,7 +456,7 @@ def admin_serie_detalle(sid: int, request: Request, db: Session = Depends(get_db
         "resumen_serie": _resumen_precios(serie.precios),
         "resumen_generales": _resumen_precios(precios_generales),
         "fuentes": FUENTES_PRECIO, "estados": ESTADOS_PRECIO,
-        "hoy": date.today().isoformat(),
+        "hoy": hoy_bolivia().isoformat(),
         "tasa_bs": round(tasa_cambio(), 2),
         "ultima": ultima,
         "abierta": request.query_params.get("open"),
@@ -581,20 +582,6 @@ def admin_eliminar_variante(vid: int, request: Request, db: Session = Depends(ge
     return RedirectResponse(url=f"/admin/series/{sid}?saved=1#variantes", status_code=302)
 
 
-def _parse_monto(texto: str) -> Decimal | None:
-    """Acepta "1.250,50", "1250.50" y "1,250.50"."""
-    m = texto.strip().replace(" ", "")
-    if "," in m and "." in m:
-        m = m.replace(".", "").replace(",", ".") if m.rfind(",") > m.rfind(".") else m.replace(",", "")
-    else:
-        m = m.replace(",", ".")
-    try:
-        d = Decimal(m)
-    except (InvalidOperation, ValueError):
-        return None
-    return d if d.is_finite() else None
-
-
 @router.post("/series/{sid}/precios")
 def admin_crear_precio(
     sid: int,
@@ -619,20 +606,20 @@ def admin_crear_precio(
     if vid and not db.query(SerieVariante).filter(SerieVariante.id == vid, SerieVariante.serie_id == sid).first():
         vid = None
     destino = f"/admin/series/{sid}?saved=1" + (f"&open={vid}#v-{vid}" if vid else "#precios")
-    valor = _parse_monto(monto)
+    valor = leer_monto(monto)
     if valor is None or valor <= 0:
         return RedirectResponse(url=destino, status_code=302)
     original = tasa_usada = None
     if moneda == "BOB":
-        tasa_usada = _parse_monto(tasa)
+        tasa_usada = leer_monto(tasa)
         if tasa_usada is None or not (1 < tasa_usada < 100):
             tasa_usada = Decimal(str(tasa_cambio()))
         original = valor
         valor = (original / tasa_usada).quantize(Decimal("0.01"))
     try:
-        f = date.fromisoformat(fecha) if fecha else date.today()
+        f = date.fromisoformat(fecha) if fecha else hoy_bolivia()
     except ValueError:
-        f = date.today()
+        f = hoy_bolivia()
     db.add(SeriePrecio(
         serie_id    = sid,
         variante_id = vid,

@@ -3,11 +3,12 @@ from markupsafe import Markup
 from pathlib import Path
 import markdown as md
 import json
-import hmac
-import hashlib
 import os
 import threading
 import nh3
+
+from . import formato
+from .csrf import firma_formulario
 
 templates = Jinja2Templates(directory="app/templates")
 
@@ -26,10 +27,7 @@ def static_v(path: str) -> str:
 templates.env.globals["static_v"] = static_v
 
 def _csrf_input(request) -> Markup:
-    from .config import get_settings
-    cookie_token = request.cookies.get("csrf_token", "")
-    signed = hmac.new(get_settings().secret_key.encode(), cookie_token.encode(), hashlib.sha256).hexdigest()
-    return Markup(f'<input type="hidden" name="csrf_token" value="{signed}">')
+    return Markup(f'<input type="hidden" name="csrf_token" value="{firma_formulario(request)}">')
 
 templates.env.globals["csrf_input"] = _csrf_input
 
@@ -53,6 +51,18 @@ def tojson_filter(value, indent=None):
 
 templates.env.filters["markdown"] = render_md
 templates.env.filters["tojson"]   = tojson_filter
+templates.env.filters["mes_anio"] = formato.mes_anio
+templates.env.filters["fecha_larga"] = formato.fecha_larga
+templates.env.filters["telefono"] = formato.telefono
+
+
+def url_abs(request, ruta: str) -> str:
+    """Dirección completa, para compartir: WhatsApp no entiende rutas sueltas."""
+    from .config import get_settings
+    esquema = "https" if get_settings().https_only else request.url.scheme
+    return f"{esquema}://{request.url.netloc}{ruta if ruta.startswith('/') else '/' + ruta}"
+
+templates.env.globals["url_abs"] = url_abs
 
 
 # ── Aviso al admin: pregunta nueva en la comunidad ───────────────────────────
@@ -110,16 +120,17 @@ templates.env.globals["avisos_preguntas"] = avisos_preguntas
 _UPLOADS = _STATIC_DIR / "img" / "uploads"
 _miniaturas: dict[str, str] = {}
 
-def miniatura(url: str, lado: int = 480) -> str:
-    """URL de una copia chica (WebP) de una foto subida; se genera la primera vez que se pide."""
+def miniatura(url: str, lado: int = 480, ext: str = "webp") -> str:
+    """URL de una copia chica de una foto subida; se genera la primera vez que se pide.
+    En "jpg" es para compartir: varias apps no muestran la vista previa de un WebP."""
     if not url or not url.startswith("/static/img/uploads/") or "/t/" in url:
         return url or ""
-    clave = f"{url}@{lado}"
+    clave = f"{url}@{lado}.{ext}"
     if clave in _miniaturas:
         return _miniaturas[clave]
     nombre = url.split("?", 1)[0].rsplit("/", 1)[-1]
     origen = _UPLOADS / nombre
-    destino = _UPLOADS / "t" / f"{lado}-{Path(nombre).stem}.webp"
+    destino = _UPLOADS / "t" / f"{lado}-{Path(nombre).stem}.{ext}"
     resultado = url
     try:
         if not destino.exists() or destino.stat().st_mtime < origen.stat().st_mtime:
@@ -128,7 +139,15 @@ def miniatura(url: str, lado: int = 480) -> str:
             with Image.open(origen) as img:
                 img.thumbnail((lado, lado), Image.LANCZOS)
                 tmp = destino.with_suffix(f".{os.getpid()}-{threading.get_ident()}.tmp")
-                img.save(tmp, "WEBP", quality=80, method=4)
+                if ext == "jpg":
+                    if img.mode != "RGB":   # moneda recortada: el fondo transparente va oscuro
+                        fondo = Image.new("RGB", img.size, (22, 23, 27))
+                        img = img.convert("RGBA")
+                        fondo.paste(img, mask=img.getchannel("A"))
+                        img = fondo
+                    img.save(tmp, "JPEG", quality=82, optimize=True)
+                else:
+                    img.save(tmp, "WEBP", quality=80, method=4)
                 tmp.replace(destino)
         resultado = f"/static/img/uploads/t/{destino.name}"
     except Exception:

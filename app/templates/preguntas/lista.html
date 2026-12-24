@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Preguntas — NumisBol{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/preguntas.css') }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/preguntas.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-wrapper">
@@ -14,7 +14,7 @@
                 {% if user %}
                 <a href="/preguntas/nueva" class="btn btn-primary" style="margin-top:.5rem">+ Hacer una pregunta</a>
                 {% else %}
-                <a href="/auth/login" class="btn btn-outline" style="margin-top:.5rem">Iniciá sesión para preguntar</a>
+                <a href="/auth/login?next=/preguntas/nueva" class="btn btn-outline" style="margin-top:.5rem">Iniciá sesión para preguntar</a>
                 {% endif %}
             </div>
 
@@ -22,8 +22,8 @@
             <form method="get" action="/preguntas" class="pq-search-wrap">
                 <input type="search" name="q" value="{{ q }}"
                        placeholder="Buscar preguntas..." class="pq-search-input" autocomplete="off">
-                <button type="submit" class="btn btn-primary">Buscar</button>
-                {% if q %}<button type="button" class="pq-search-clear" onclick="window.location='/preguntas'">✕</button>{% endif %}
+                <button type="submit" class="btn btn-outline">Buscar</button>
+                {% if q %}<a href="/preguntas" class="pq-search-clear" aria-label="Borrar la búsqueda">✕</a>{% endif %}
             </form>
         </div>
     </div>
@@ -79,7 +79,7 @@
                         <span class="pq-badge pq-badge--open">● Sin respuesta</span>
                         {% endif %}
                         <span class="pq-meta-sep">·</span>
-                        <span>@{{ p.autor.username }}{% if p.autor.is_verified %} <span class="pq-ver-dot"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>{% endif %}</span>
+                        <span>@{{ p.autor.alias }}{% if p.autor.is_verified %} <span class="pq-ver-dot"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>{% endif %}</span>
                         <span class="pq-meta-sep">·</span>
                         <span>{{ p.created_at.strftime('%d/%m/%Y') }}</span>
                         {% if p.image_1_url or p.image_2_url %}
@@ -91,9 +91,8 @@
             </a>
             {% endfor %}
         </div>
-        {% set base = '/preguntas?' ~ ('q=' ~ q ~ '&' if q) ~ ('sin_respuesta=1&' if sin_respuesta) %}
         {% if total_paginas > 1 %}
-        {% set base = '/preguntas?' ~ ('q=' ~ q ~ '&' if q) %}
+        {% set base = '/preguntas?' ~ ('q=' ~ (q | urlencode) ~ '&' if q else '') ~ ('sin_respuesta=1&' if sin_respuesta else '') %}
         <div class="pq-pagination">
             {% if pagina > 1 %}
             <a href="{{ base }}pagina={{ pagina - 1 }}" class="pag-btn">← Anterior</a>
@@ -125,6 +124,10 @@
             {% if q %}
             <h3>Sin resultados para "{{ q }}"</h3>
             <p>Probá con otras palabras o revisá la ortografía.</p>
+            <a href="/preguntas" class="btn btn-outline" style="margin-top:.5rem">Ver todas las preguntas</a>
+            {% elif sin_respuesta %}
+            <h3>Todas tienen respuesta</h3>
+            <p>No queda ninguna pregunta esperando ayuda.</p>
             <a href="/preguntas" class="btn btn-outline" style="margin-top:.5rem">Ver todas las preguntas</a>
             {% else %}
             <h3>Todavía no hay preguntas</h3>

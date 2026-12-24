@@ -28,12 +28,12 @@
             {% if coin.image_back_url %}{% set imgs = imgs + [{'src': coin.image_back_url, 'label': 'Reverso'}] %}{% endif %}
 
             <div class="cd-media rise" style="--i:3">
-                <div class="coin-carousel cd-carousel" id="coinCarousel">
+                <div class="coin-carousel cd-carousel" id="coinCarousel" data-auto="3500">
                     {% if imgs %}
                     <div class="coin-carousel-track" id="coinCarouselTrack">
                         {% for im in imgs %}
-                        <div class="coin-carousel-slide coin-lb-trigger" data-src="{{ im.src }}" data-index="{{ loop.index0 }}" style="cursor:zoom-in">
-                            <img src="{{ im.src }}" alt="{{ im.label }} de {{ coin.name }}">
+                        <div class="coin-carousel-slide coin-lb-trigger" data-src="{{ im.src }}">
+                            <img src="{{ im.src }}"{% if loop.first %} fetchpriority="high"{% endif %} decoding="async" alt="{{ im.label }} de {{ coin.name }}">
                             <span class="detail-img-label">{{ im.label }}</span>
                         </div>
                         {% endfor %}
@@ -43,7 +43,7 @@
                     <button class="coin-car-arrow coin-car-next" id="coinCarNext" aria-label="Siguiente">&#8250;</button>
                     <div class="coin-car-dots" id="coinCarDots">
                         {% for im in imgs %}
-                        <button class="coin-car-dot {% if loop.first %}coin-car-dot-active{% endif %}" data-idx="{{ loop.index0 }}" aria-label="{{ im.label }}"></button>
+                        <button class="coin-car-dot {% if loop.first %}coin-car-dot-active{% endif %}" aria-label="{{ im.label }}"></button>
                         {% endfor %}
                     </div>
                     {% endif %}
@@ -134,7 +134,7 @@
 
                 <div class="cd-actions">
                     <a href="/coleccion/{{ coin.id }}/editar" class="cl-btn cl-btn-copper">Editar pieza <span class="arrow" aria-hidden="true">→</span></a>
-                    <form method="post" action="/coleccion/{{ coin.id }}/eliminar" onsubmit="return confirm('¿Está seguro de eliminar esta moneda?')">
+                    <form method="post" action="/coleccion/{{ coin.id }}/eliminar" onsubmit="return confirm('¿Eliminar esta pieza de tu colección? No se puede deshacer.')">
                         {{ csrf_input(request) }}
                         <button type="submit" class="cl-btn cd-btn-danger">Eliminar</button>
                     </form>
@@ -152,22 +152,7 @@
 </div>
 
 {% if coin.image_url or coin.image_back_url %}
-<div class="anuncio-lightbox" id="coinLb" role="dialog" aria-modal="true">
-    <button class="lightbox-close" id="coinLbClose" title="Cerrar">✕</button>
-    <button class="lightbox-prev" id="coinLbPrev">&#8249;</button>
-    <button class="lightbox-next" id="coinLbNext">&#8250;</button>
-    <div class="lb-content">
-        <div class="lightbox-img-wrap" id="coinLbWrap">
-            <img src="" alt="" id="coinLbImg" draggable="false">
-        </div>
-        <div class="lb-zoom-bar">
-            <button class="lb-zoom-btn" id="coinLbZoomOut" title="Alejar">−</button>
-            <span class="lb-zoom-label" id="coinLbZoomLabel">100%</span>
-            <button class="lb-zoom-btn" id="coinLbZoomIn" title="Acercar">+</button>
-            <button class="lb-zoom-btn lb-zoom-btn-sm" id="coinLbZoomReset" title="Restablecer">⟲</button>
-        </div>
-    </div>
-</div>
+{% include "_visor.html" %}
 {% endif %}
 {% endblock %}
 
@@ -183,37 +168,6 @@ document.getElementById('shareCopyBtn')?.addEventListener('click', function(){
 </script>
 {% if coin.image_url or coin.image_back_url %}
 <script src="{{ static_v('js/lightbox-zoom.js') }}"></script>
-<script>
-(function(){
-    const slides = Array.from(document.querySelectorAll('.coin-carousel-slide'));
-    const track  = document.getElementById('coinCarouselTrack');
-    const dotsEl = Array.from(document.querySelectorAll('.coin-car-dot'));
-    let carCur   = 0;
-
-    function carGoTo(i) {
-        carCur = (i + slides.length) % slides.length;
-        if (track) track.style.transform = `translateX(-${carCur * 100}%)`;
-        dotsEl.forEach((d, idx) => d.classList.toggle('coin-car-dot-active', idx === carCur));
-    }
-
-    let autoTimer = null;
-    function stopAuto()  { clearInterval(autoTimer); autoTimer = null; }
-    function startAuto() { if (slides.length < 2) return; stopAuto(); autoTimer = setInterval(() => carGoTo(carCur + 1), 3500); }
-
-    document.getElementById('coinCarPrev')?.addEventListener('click', e => { e.stopPropagation(); stopAuto(); carGoTo(carCur - 1); startAuto(); });
-    document.getElementById('coinCarNext')?.addEventListener('click', e => { e.stopPropagation(); stopAuto(); carGoTo(carCur + 1); startAuto(); });
-    dotsEl.forEach(d => d.addEventListener('click', () => { stopAuto(); carGoTo(+d.dataset.idx); startAuto(); }));
-    startAuto();
-
-    window.initLightboxZoom({
-        lb: 'coinLb', wrap: 'coinLbWrap', img: 'coinLbImg', label: 'coinLbZoomLabel',
-        close: 'coinLbClose', prev: 'coinLbPrev', next: 'coinLbNext',
-        zoomIn: 'coinLbZoomIn', zoomOut: 'coinLbZoomOut', zoomReset: 'coinLbZoomReset',
-        triggers: '.coin-carousel-slide',
-        onOpen:  i => { stopAuto(); carGoTo(i); },
-        onClose: () => startAuto()
-    });
-})();
-</script>
+<script src="{{ static_v('js/carrusel.js') }}"></script>
 {% endif %}
 {% endblock %}

@@ -16,7 +16,7 @@
             <div class="admin-stat-card admin-stat-card--purple">
                 <span class="admin-stat-label">Usuarios</span>
                 <span class="admin-stat-value">{{ stats.usuarios }}</span>
-                <span style="font-size:.72rem;color:var(--text-dim)">{{ stats.verificados }} verificados</span>
+                <span style="font-size:.72rem;color:var(--text-dim)">{{ stats.verificados }} verificado{{ 's' if stats.verificados != 1 }}</span>
             </div>
             <div class="admin-stat-card admin-stat-card--blue">
                 <span class="admin-stat-label">Monedas en colección</span>
@@ -30,12 +30,12 @@
             <div class="admin-stat-card">
                 <span class="admin-stat-label">Preguntas</span>
                 <span class="admin-stat-value">{{ stats.preguntas }}</span>
-                <span style="font-size:.72rem;color:var(--text-dim)">{{ stats.respuestas }} respuestas</span>
+                <span style="font-size:.72rem;color:var(--text-dim)">{{ stats.respuestas }} respuesta{{ 's' if stats.respuestas != 1 }}</span>
             </div>
             <div class="admin-stat-card admin-stat-card--orange">
                 <span class="admin-stat-label">Blog</span>
                 <span class="admin-stat-value">{{ stats.blog }}</span>
-                <span style="font-size:.72rem;color:var(--text-dim)">{{ stats.comentarios }} comentarios</span>
+                <span style="font-size:.72rem;color:var(--text-dim)">{{ stats.comentarios }} comentario{{ 's' if stats.comentarios != 1 }}</span>
             </div>
         </div>
 
@@ -58,7 +58,7 @@
                             <strong style="color:var(--text-primary)">{{ u.username }}</strong>
                         </td>
                         <td style="color:var(--text-dim)">{{ u.email }}</td>
-                        <td style="display:flex;gap:.35rem;flex-wrap:wrap">
+                        <td>
                             {% if u.is_admin %}<span class="badge-admin">Admin</span>{% endif %}
                             {% if u.is_verified %}<span class="badge-ver">✓ Verificado</span>{% endif %}
                             {% if not u.is_admin and not u.is_verified %}<span style="color:var(--text-dim);font-size:.75rem">Usuario</span>{% endif %}

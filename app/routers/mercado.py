@@ -1,11 +1,11 @@
 import re
 from typing import Optional
-from datetime import datetime, timezone
+from datetime import datetime
 from ..templates_config import templates
 from fastapi import APIRouter, Depends, Request, Form, UploadFile, File, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, func, extract
+from sqlalchemy import func
 import sqlalchemy as sa
 from ..database import get_db
 from ..models.listing import Listing, ListingType, ListingStatus
@@ -17,6 +17,7 @@ from ..routers.coleccion import COUNTRIES, CONDITIONS as CONDITION_GROUPS
 router = APIRouter(prefix="/mercado", tags=["mercado"])
 PER_PAGE = 20
 
+from ..formato import ahora, importe
 from ..imagenes import save_upload as _save_upload
 from urllib.parse import urlencode
 from .. import busqueda as B
@@ -189,6 +190,7 @@ def publicar_post(
         draft.description   = description
         draft.listing_type  = type('_', (), {'value': listing_type})()
         draft.price         = price
+        draft.cost          = cost
         draft.item_type     = item_type
         draft.coin_name     = coin_name
         draft.coin_year     = coin_year
@@ -208,11 +210,8 @@ def publicar_post(
         }, status_code=422)
 
     def to_int(v): return int(v) if str(v).strip().isdecimal() else None
-    def to_dec(v):
-        try: return float(str(v).strip()) if str(v).strip() else None
-        except: return None
 
-    # Si seleccionó una moneda de su colección, copiar datos
+    # Si importó una moneda de su colección, lo que dejó vacío sale de ahí. Lo que corrigió se respeta.
     linked_coin = None
     if coin_id and str(coin_id).isdecimal():
         linked_coin = db.query(Coin).filter(Coin.id == int(coin_id), Coin.user_id == user.id).first()
@@ -228,15 +227,15 @@ def publicar_post(
         title          = title.strip(),
         description    = description.strip() or None,
         listing_type   = ListingType(listing_type) if listing_type in ListingType._value2member_map_ else ListingType.venta,
-        price          = to_dec(price),
+        price          = importe(price),
         currency       = "BOB",
-        cost           = to_dec(cost),
+        cost           = importe(cost),
         cost_currency  = "BOB",
-        coin_name      = (linked_coin.name if linked_coin else coin_name.strip()) or None,
-        coin_year      = linked_coin.year if linked_coin else to_int(coin_year),
-        coin_country   = (linked_coin.country if linked_coin else coin_country.strip()) or None,
-        coin_condition = (linked_coin.condition if linked_coin and linked_coin.condition else coin_condition) or None,
-        coin_material  = (linked_coin.material if linked_coin else coin_material.strip()) or None,
+        coin_name      = coin_name.strip() or (linked_coin.name if linked_coin else None),
+        coin_year      = to_int(coin_year) or (linked_coin.year if linked_coin else None),
+        coin_country   = coin_country.strip() or (linked_coin.country if linked_coin else None),
+        coin_condition = coin_condition or (linked_coin.condition if linked_coin else None),
+        coin_material  = coin_material.strip() or (linked_coin.material if linked_coin else None),
         image_url      = img_url or (linked_coin.image_url if linked_coin else None),
         image_back_url = img_back or (linked_coin.image_back_url if linked_coin else None),
     )
@@ -303,30 +302,33 @@ def editar_post(
     if not listing:
         raise HTTPException(status_code=404)
 
-    if not title.strip():
-        return templates.TemplateResponse(request, "mercado/form.html", {
-            "user": user, "errors": ["El título es obligatorio."], "listing": listing,
-            "coin_origen": None, "conditions": CONDITION_GROUPS, "tipos": list(ListingType),
-            "action": f"/mercado/{listing_id}/editar", "title": "Editar anuncio",
-        }, status_code=422)
-
     def to_int(v): return int(v) if str(v).strip().isdecimal() else None
-    def to_dec(v):
-        try: return float(str(v).strip()) if str(v).strip() else None
-        except: return None
 
     listing.title         = title.strip()
     listing.description   = description.strip() or None
     listing.listing_type  = ListingType(listing_type) if listing_type in ListingType._value2member_map_ else ListingType.venta
     listing.item_type     = item_type if item_type in ("moneda", "billete") else "moneda"
-    listing.price         = to_dec(price)
-    listing.cost          = to_dec(cost)
+    listing.price         = importe(price)
+    listing.cost          = importe(cost)
     listing.coin_name     = coin_name.strip() or None
     listing.coin_year     = to_int(coin_year)
     listing.coin_country  = coin_country.strip() or None
     listing.coin_condition= coin_condition or None
     listing.coin_material = coin_material.strip() or None
-    listing.status        = ListingStatus(status) if status in ListingStatus._value2member_map_ else ListingStatus.activo
+
+    errors = []
+    if not title.strip():
+        errors.append("El título es obligatorio.")
+    if listing_type in ("venta", "ambos") and not price.strip():
+        errors.append("El precio es obligatorio para publicaciones de venta.")
+    if errors:   # sin commit: el formulario vuelve con lo que escribió y no se guarda nada
+        return templates.TemplateResponse(request, "mercado/form.html", {
+            "user": user, "errors": errors, "listing": listing,
+            "coin_origen": None, "conditions": CONDITION_GROUPS, "tipos": list(ListingType),
+            "action": f"/mercado/{listing_id}/editar", "title": "Editar anuncio",
+        }, status_code=422)
+
+    _poner_estado(listing, status)
 
     new_img  = save_upload(image)
     new_back = save_upload(image_back)
@@ -338,10 +340,21 @@ def editar_post(
 
 
 # ── Cambiar estado ───────────────────────────────────────────
+def _poner_estado(listing: Listing, estado: str) -> None:
+    """La fecha de venta se anota al pasar a vendido: sin ella la venta no aparece en
+    las estadísticas. Si vuelve a estar en venta, se borra."""
+    nuevo = ListingStatus(estado) if estado in ListingStatus._value2member_map_ else ListingStatus.activo
+    if nuevo != ListingStatus.vendido:
+        listing.sold_at = None
+    elif listing.status != ListingStatus.vendido or not listing.sold_at:
+        listing.sold_at = ahora()
+    listing.status = nuevo
+
+
 @router.post("/{listing_id}/estado")
 def cambiar_estado(
     listing_id: int, request: Request,
-    nuevo_estado: str = Form(...),
+    nuevo_estado: str = Form(""),
     sale_price_actual: str = Form(""),
     sale_notes: str = Form(""),
     db: Session = Depends(get_db),
@@ -350,14 +363,10 @@ def cambiar_estado(
     listing = db.query(Listing).filter(Listing.id == listing_id, Listing.user_id == user.id).first()
     if not listing:
         raise HTTPException(status_code=404)
-    if nuevo_estado in [s.value for s in ListingStatus]:
-        listing.status = nuevo_estado
+    if nuevo_estado in ListingStatus._value2member_map_:
+        _poner_estado(listing, nuevo_estado)
         if nuevo_estado == "vendido":
-            listing.sold_at = datetime.now(timezone.utc)
-            try:
-                listing.sale_price_actual = float(sale_price_actual) if sale_price_actual.strip() else None
-            except ValueError:
-                listing.sale_price_actual = None
+            listing.sale_price_actual = importe(sale_price_actual)
             listing.sale_notes = sale_notes.strip() or None
         db.commit()
     return RedirectResponse(url=f"/mercado/{listing_id}", status_code=302)
@@ -387,24 +396,22 @@ def mis_publicaciones_stats(request: Request, db: Session = Depends(get_db)):
     ).filter(Listing.user_id == uid, Listing.status == ListingStatus.vendido).all()
 
     ingreso = sum(_vp(l) for l in sold_rows)
+    # Solo lo que costó lo vendido: lo que sigue publicado todavía no es ganancia ni pérdida.
     costo = float(db.query(func.coalesce(func.sum(Listing.cost), 0)).filter(
-        Listing.user_id == uid, Listing.cost != None
+        Listing.user_id == uid, Listing.status == ListingStatus.vendido
     ).scalar())
     ganancia = ingreso - costo if (ingreso or costo) else None
 
-    # Para compatibilidad con el resto del código que usa sold_listings
-    sold_listings = sold_rows
-
     # Ventas por mes — los 12 meses del año actual
-    anio_actual = datetime.now(timezone.utc).year
+    hoy = ahora()
+    anio_actual = hoy.year
     MESES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]
 
     mes_data = {}
-    for l in sold_listings:
+    for l in sold_rows:
         if not l.sold_at:
             continue
-        sold_year = l.sold_at.year if hasattr(l.sold_at, 'year') else l.sold_at.date().year
-        if sold_year != anio_actual:
+        if l.sold_at.year != anio_actual:
             continue
         m = l.sold_at.month
         d = mes_data.setdefault(m, {"n": 0, "usd": 0.0})
@@ -415,21 +422,9 @@ def mis_publicaciones_stats(request: Request, db: Session = Depends(get_db)):
         {"mes": MESES[i],
          "n":         mes_data.get(i+1, {}).get("n", 0),
          "usd":       mes_data.get(i+1, {}).get("usd", 0.0),
-         "activo": (i+1) == datetime.now(timezone.utc).month}
+         "activo": (i+1) == hoy.month}
         for i in range(12)
     ]
-
-    def top_group(col, limit=7):
-        rows = (db.query(col.label('k'), func.count().label('n'))
-                .filter(Listing.user_id == user.id, col != None, col != '')
-                .group_by(col).order_by(func.count().desc()).limit(limit).all())
-        lbls = [r.k or "" for r in rows]
-        vals = [r.n for r in rows]
-        return {"labels": lbls, "values": vals,
-                "has_data": bool(lbls)}
-
-    por_item     = top_group(Listing.item_type)
-    por_material = top_group(Listing.coin_material)
 
     # Últimos vendidos
     ultimos_vendidos = (db.query(Listing)
@@ -443,8 +438,6 @@ def mis_publicaciones_stats(request: Request, db: Session = Depends(get_db)):
         "ingreso": ingreso, "costo": costo, "ganancia": ganancia,
         "ventas_mes": ventas_mes,
         "anio_actual": anio_actual,
-        "por_item": por_item,
-        "por_material": por_material,
         "ultimos_vendidos": ultimos_vendidos,
     })
 
@@ -474,19 +467,9 @@ def reporte_ventas(
             pass
     if hasta:
         try:
-            query = query.filter(Listing.sold_at <= datetime.strptime(hasta, "%Y-%m-%d").replace(hour=23, minute=59))
+            query = query.filter(Listing.sold_at <= datetime.strptime(hasta, "%Y-%m-%d").replace(hour=23, minute=59, second=59))
         except ValueError:
             pass
-
-    has_filter = bool(q or desde or hasta)
-
-    if not has_filter:
-        return templates.TemplateResponse(request, "mercado/ventas.html", {
-            "user": user, "ventas": [], "total": 0, "pagina": 1, "per_page": PER_VENTAS,
-            "q": q, "desde": desde, "hasta": hasta,
-            "has_filter": False,
-            "tot_ingreso": 0, "tot_costo": 0, "tot_ganancia": None,
-        })
 
     total = query.count()
     pagina = max(1, min(pagina, max(1, -(-total // PER_VENTAS))))
@@ -503,7 +486,8 @@ def reporte_ventas(
         "ventas": ventas,
         "total": total, "pagina": pagina, "per_page": PER_VENTAS,
         "q": q, "desde": desde, "hasta": hasta,
-        "has_filter": True,
+        "has_filter": bool(q or desde or hasta),
+        "filters_qs": urlencode({k: v for k, v in {"q": q, "desde": desde, "hasta": hasta}.items() if v}),
         "tot_ingreso": tot_ingreso, "tot_costo": tot_costo, "tot_ganancia": tot_ganancia,
     })
 

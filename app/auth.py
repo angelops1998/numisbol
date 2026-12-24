@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
+from urllib.parse import urlsplit
 import hashlib
 import hmac
 import jwt
@@ -105,6 +106,12 @@ def get_user_by_username(db: Session, username: str) -> Optional[User]:
     return db.query(User).filter(User.username == username).first()
 
 
+def get_user_by_alias(db: Session, alias: str) -> Optional[User]:
+    """Por el nombre público que va en los enlaces (User.alias)."""
+    return get_user_by_username(db, alias) or (
+        db.query(User).filter(User.username.startswith(alias + "@", autoescape=True)).order_by(User.id).first())
+
+
 _CLAVE_FALSA = hash_password("sin-usuario")
 
 
@@ -146,6 +153,15 @@ class NotAuthenticatedException(Exception):
         self.next_url = next_url
 
 
+def _volver_a(request: Request) -> str:
+    """Adónde seguir después de iniciar sesión: la misma página con sus filtros o, si
+    la sesión venció al enviar un formulario, la página donde estaba ese formulario."""
+    if request.method == "GET":
+        return request.url.path + (f"?{request.url.query}" if request.url.query else "")
+    origen = urlsplit(request.headers.get("referer", ""))
+    return origen.path or "/" if origen.netloc == request.url.netloc else "/"
+
+
 def get_current_user(
     request: Request,
     db: Session = Depends(get_db),
@@ -153,7 +169,7 @@ def get_current_user(
     """Devuelve el usuario actual o redirige al login."""
     user = get_current_user_optional(request, db)
     if not user:
-        raise NotAuthenticatedException(next_url=request.url.path)
+        raise NotAuthenticatedException(next_url=_volver_a(request))
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Usuario inactivo")
     return user

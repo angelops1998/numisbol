@@ -7,7 +7,7 @@
 .money-row .money-input { flex:1; min-width:0; }
 .money-switch { display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; flex-shrink:0; background:var(--bg-input); }
 .money-switch button { padding:.55rem .9rem; font:inherit; font-size:.85rem; font-weight:700; border:none; cursor:pointer; background:transparent; color:var(--text-dim); line-height:1; }
-.money-switch button.active { background:var(--accent); color:#fff; }
+.money-switch button.active { background:var(--accent); color:var(--bg); }
 .curr-toggle {
     display: inline-flex;
     background: var(--bg-input);
@@ -46,7 +46,7 @@
                     <h1 class="page-title">{{ title }}</h1>
                     <p class="page-subtitle">
                         {% if coin and coin.id %}Editando: {{ coin.name }}
-                        {% else %}Complete los datos de la moneda{% endif %}
+                        {% else %}Completá los datos de la moneda o el billete{% endif %}
                     </p>
                 </div>
                 <a href="/coleccion" class="btn btn-outline">← Volver a la colección</a>
@@ -159,7 +159,7 @@
                             <label for="year" id="labelAnio">Año de acuñación</label>
                             <input type="number" id="year" name="year"
                                 value="{{ coin.year if coin and coin.year else '' }}"
-                                placeholder="Ej: 1987" min="1" max="2100">
+                                placeholder="Ej: 1987" min="1" max="2100" inputmode="numeric">
                         </div>
 
                         <div class="form-group">
@@ -391,7 +391,7 @@
                             <label for="quantity">Cantidad (duplicados)</label>
                             <input type="number" id="quantity" name="quantity"
                                 value="{{ coin.quantity if coin and coin.quantity else '1' }}"
-                                min="1" max="9999">
+                                min="1" max="9999" inputmode="numeric">
                         </div>
 
                     </div>
@@ -414,7 +414,7 @@
                                     <button type="button" data-cur="BOB" class="{{ 'active' if cur == 'BOB' }}">Bs</button>
                                 </div>
                                 <input type="number" id="{{ f[0] }}" name="{{ f[0] }}" class="money-input"
-                                    value="{{ f[3] if f[3] else '' }}" placeholder="0.00" min="0" step="0.01">
+                                    value="{{ f[3] if f[3] else '' }}" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
                             </div>
                             <small class="money-equiv" style="color:var(--accent)"></small>
                         </div>
@@ -442,12 +442,12 @@
                             <label for="image">Anverso (cara principal)</label>
                             {% if coin and coin.image_url %}
                             <div class="img-preview-current">
-                                <img src="{{ coin.image_url }}" alt="Anverso actual">
+                                <img src="{{ miniatura(coin.image_url) }}" alt="Anverso actual">
                                 <span class="img-preview-label">Imagen actual</span>
                             </div>
                             {% endif %}
                             <input type="file" id="image" name="image"
-                                accept=".jpg,.jpeg,.png,.webp"
+                                accept="image/*"
                                 class="file-input" data-coin-crop>
                             <small>JPG, PNG o WebP. Se recorta en círculo y se comprime automáticamente.</small>
                         </div>
@@ -456,12 +456,12 @@
                             <label for="image_back">Reverso</label>
                             {% if coin and coin.image_back_url %}
                             <div class="img-preview-current">
-                                <img src="{{ coin.image_back_url }}" alt="Reverso actual">
+                                <img src="{{ miniatura(coin.image_back_url) }}" alt="Reverso actual">
                                 <span class="img-preview-label">Imagen actual</span>
                             </div>
                             {% endif %}
                             <input type="file" id="image_back" name="image_back"
-                                accept=".jpg,.jpeg,.png,.webp"
+                                accept="image/*"
                                 class="file-input" data-coin-crop>
                             <small>JPG, PNG o WebP. Se recorta en círculo y se comprime automáticamente.</small>
                         </div>
@@ -517,6 +517,7 @@
 
 {% block extra_scripts %}
 <script src="{{ static_v('js/searchable-select.js') }}"></script>
+<script src="{{ static_v('js/fotos.js') }}" defer></script>
 <script src="{{ static_v('js/coin-crop.js') }}" defer></script>
 <script>
 initSearchableSelects({ freeTextFields: ['mint', 'currency_unit'] });

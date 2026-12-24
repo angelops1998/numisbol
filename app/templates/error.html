@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }} — NumisBol{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container" style="text-align:center; padding: 5rem 1rem;">
+        <p style="font-size:5rem; font-weight:800; color:var(--accent); line-height:1; margin:0;">{{ codigo }}</p>
+        <h1 style="font-size:1.5rem; margin:.75rem 0 .5rem;">{{ titulo }}</h1>
+        <p style="color:var(--text-dim); margin:0 auto 2rem; max-width:34rem;">{{ detalle }}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:.75rem; justify-content:center;">
+            {% if request.method != 'GET' or codigo in (403, 413, 422) %}
+            <button type="button" class="btn btn-primary" onclick="history.length > 1 ? history.back() : location.assign('/')">← Volver atrás</button>
+            <a href="/" class="btn btn-outline">Ir al inicio</a>
+            {% else %}
+            <a href="/" class="btn btn-primary">Volver al inicio</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

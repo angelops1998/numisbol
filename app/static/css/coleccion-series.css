@@ -17,7 +17,7 @@
 .cs .cs-hero { padding-bottom: 40px; background: radial-gradient(900px 480px at 15% 0%, rgba(227,192,126,.08), transparent 60%); }
 .cs .cs-hero h1 { margin-top: 16px; }
 .cs .cs-tabs { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 30px; font: 500 12px/1 var(--f-mono); letter-spacing: .08em; }
-.cs .cs-tabs a { position: relative; padding-bottom: 6px; color: var(--faint); transition: color .2s; }
+.cs .cs-tabs a { position: relative; padding: 13px 0 9px; margin: -13px 0 -3px; color: var(--faint); transition: color .2s; }
 .cs .cs-tabs a:hover { color: var(--ink); }
 .cs .cs-tabs a[aria-current="page"] { color: var(--gold); }
 .cs .cs-tabs a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; }
@@ -293,7 +293,7 @@ body.cs-big-abierta #coinBig { visibility: visible; }
   .cs .series-den, .cs .series-ceca { flex: 1 1 calc(50% - 5px); }
   .cs .series-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; }
   .cs .series-chips::-webkit-scrollbar { display: none; }
-  .cs .series-chip { flex: none; }
+  .cs .series-chip { flex: none; min-height: 40px; }
   .cs .serie-panel { border-radius: 0; border: 0; }
   .cs .serie-panel-head { padding: 20px 16px 0; }
   .cs .serie-panel-body { padding-left: 16px; padding-right: 16px; }

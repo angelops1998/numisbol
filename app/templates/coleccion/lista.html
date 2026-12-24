@@ -40,7 +40,7 @@
         <button class="filters-toggle-btn" id="filtersToggle" aria-expanded="false">
             <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="10" y2="18"/></svg>
             Filtros
-            {% if filters.q or filters.categoria or filters.pais or filters.material or filters.denominacion or filters.anio_desde or filters.anio_hasta %}
+            {% if filters.q or filters.categoria or filters.pais != pais_inicial or filters.material or filters.denominacion or filters.anio_desde or filters.anio_hasta %}
             <span class="filters-active-dot"></span>
             {% endif %}
         </button>
@@ -185,7 +185,7 @@
             </aside>
 
             <!-- Grilla de monedas -->
-            <main class="coins-area" data-total="{{ total_filtrado }}">
+            <main class="coins-area" id="resultados" data-total="{{ total_filtrado }}">
                 {% if coins %}
                 <div class="cl-grid">
                     {% for coin in coins %}
@@ -217,7 +217,7 @@
                 {% set base = '/coleccion?' ~ filters_qs ~ '&' %}
                 <div class="pagination">
                     {% if pagina > 1 %}
-                    <a href="{{ base }}pagina={{ pagina - 1 }}" class="pag-btn">← Anterior</a>
+                    <a href="{{ base }}pagina={{ pagina - 1 }}#resultados" class="pag-btn">← Anterior</a>
                     {% else %}
                     <span class="pag-btn pag-disabled">← Anterior</span>
                     {% endif %}
@@ -226,14 +226,14 @@
                         {% if p == pagina %}
                         <span class="pag-btn pag-active">{{ p }}</span>
                         {% elif p == 1 or p == total_paginas or (p >= pagina - 2 and p <= pagina + 2) %}
-                        <a href="{{ base }}pagina={{ p }}" class="pag-btn">{{ p }}</a>
+                        <a href="{{ base }}pagina={{ p }}#resultados" class="pag-btn">{{ p }}</a>
                         {% elif p == pagina - 3 or p == pagina + 3 %}
                         <span class="pag-btn pag-ellipsis">…</span>
                         {% endif %}
                     {% endfor %}
 
                     {% if pagina < total_paginas %}
-                    <a href="{{ base }}pagina={{ pagina + 1 }}" class="pag-btn">Siguiente →</a>
+                    <a href="{{ base }}pagina={{ pagina + 1 }}#resultados" class="pag-btn">Siguiente →</a>
                     {% else %}
                     <span class="pag-btn pag-disabled">Siguiente →</span>
                     {% endif %}
@@ -243,10 +243,10 @@
                 {% else %}
                 <div class="empty-state">
                     <span class="cl-blank cl-blank-lg" aria-hidden="true"></span>
-                    {% if filters.q or filters.categoria or filters.pais or filters.material or filters.denominacion or filters.anio_desde or filters.anio_hasta %}
+                    {% if total %}
                         <h3>Sin resultados</h3>
                         <p>No se encontraron monedas con esos filtros.<br>Intentá con otros criterios.</p>
-                        <a href="/coleccion" class="cl-btn cl-btn-ghost">Limpiar filtros</a>
+                        <a href="/coleccion?pais=" class="cl-btn cl-btn-ghost">Ver toda mi colección</a>
                     {% else %}
                         <h3>Tu colección está vacía</h3>
                         <p>Comenzá agregando tu primera moneda.</p>
@@ -262,6 +262,7 @@
 
 <script src="{{ static_v('js/searchable-select.js') }}"></script>
 <script src="{{ static_v('js/filtros-auto.js') }}"></script>
+<script src="{{ static_v('js/panel-filtros.js') }}"></script>
 <script>
 // Sin botón "Aplicar": los resultados se actualizan solos al cambiar un filtro.
 filtrosAuto(document.getElementById('filterForm'), {
@@ -271,39 +272,8 @@ filtrosAuto(document.getElementById('filterForm'), {
         document.getElementById('filtrosVer').textContent = 'Ver ' + n + ' resultado' + (n !== 1 ? 's' : '');
     },
 });
-document.getElementById('filtrosVer').addEventListener('click', function () {
-    document.getElementById('filtersClose').click();
-});
 </script>
 <script>
 initSearchableSelects({ container: document.getElementById('filtersPanel') });
-
-// ── Toggle panel filtros (mobile) ─────────────────────────
-(function(){
-    var btn      = document.getElementById('filtersToggle');
-    var panel    = document.getElementById('filtersPanel');
-    var backdrop = document.getElementById('filtersBackdrop');
-    if (!btn || !panel) return;
-
-    function openPanel() {
-        panel.classList.add('filters-panel--open');
-        if (backdrop) backdrop.classList.add('filters-backdrop--open');
-        btn.setAttribute('aria-expanded', 'true');
-    }
-    function closePanel() {
-        panel.classList.remove('filters-panel--open');
-        if (backdrop) backdrop.classList.remove('filters-backdrop--open');
-        btn.setAttribute('aria-expanded', 'false');
-        document.querySelectorAll('.searchable-select').forEach(function(s){ s.classList.remove('open'); });
-    }
-
-    btn.addEventListener('click', function(){
-        panel.classList.contains('filters-panel--open') ? closePanel() : openPanel();
-    });
-    var closeBtn = document.getElementById('filtersClose');
-    if (closeBtn) closeBtn.addEventListener('click', closePanel);
-    if (backdrop) backdrop.addEventListener('click', closePanel);
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closePanel(); });
-})();
 </script>
 {% endblock %}

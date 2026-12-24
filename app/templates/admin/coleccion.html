@@ -45,7 +45,7 @@
                     </select>
                 </div>
                 {% endif %}
-                <button type="submit" class="btn btn-primary btn-sm" style="margin-bottom:.05rem">Buscar</button>
+                <button type="submit" class="btn btn-outline btn-sm" style="margin-bottom:.05rem">Buscar</button>
                 {% if q or uid or denominacion %}
                 <a href="/admin/coleccion{{ '?uid=' ~ uid if uid }}" class="btn btn-outline btn-sm" style="margin-bottom:.05rem">Limpiar</a>
                 {% endif %}
@@ -156,7 +156,7 @@
             <span><strong style="color:var(--text-primary);font-size:1.1rem">{{ resumen_total.piezas }}</strong> pieza{{ 's' if resumen_total.piezas != 1 }} (con cantidades)</span>
             <span style="margin-left:auto">
                 {% if vacios %}
-                <a href="/admin/coleccion{{ '?q=' ~ q if q }}" style="color:var(--text-dim)">Ocultar los {{ resumen_total.vacios }} usuarios sin inventario</a>
+                <a href="/admin/coleccion{{ '?q=' ~ (q | urlencode) if q }}" style="color:var(--text-dim)">Ocultar los {{ resumen_total.vacios }} usuarios sin inventario</a>
                 {% else %}
                 <a href="/admin/coleccion?vacios=1{{ '&q=' ~ q if q }}" style="color:var(--text-dim)">Ver también los {{ resumen_total.vacios }} usuarios sin inventario</a>
                 {% endif %}

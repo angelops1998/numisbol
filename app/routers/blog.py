@@ -2,14 +2,14 @@ from fastapi import APIRouter, Depends, Request, Form, UploadFile, File, HTTPExc
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, true as sa_true, extract, func as sqlfunc
-from typing import List, Optional
-from html import escape
+from typing import List
 from urllib.parse import urlencode
 from ..database import get_db
 from .. import busqueda as B
+from ..formato import ahora
 from ..models.blog import BlogPost, BlogCategoria, BlogPostImagen, blog_post_categorias, slugify
 from ..models.user import User
-from ..auth import get_current_user, get_current_user_optional
+from ..auth import get_current_user, get_current_user_optional, get_user_by_alias
 from ..imagenes import save_upload
 
 from ..templates_config import templates
@@ -19,14 +19,14 @@ router = APIRouter(prefix="/blog", tags=["blog"])
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def unique_slug(db: Session, titulo: str, exclude_id: int = None) -> str:
-    base = slugify(titulo)
+    base = slugify(titulo) or "articulo"
     slug = base
     n = 1
     while True:
         q = db.query(BlogPost).filter(BlogPost.slug == slug)
         if exclude_id:
             q = q.filter(BlogPost.id != exclude_id)
-        if not q.first():
+        if slug != "mas-leidos" and not q.first():   # /blog/mas-leidos es otra página
             return slug
         slug = f"{base}-{n}"
         n += 1
@@ -59,23 +59,17 @@ def blog_index(
     request: Request,
     q: str = "",
     categoria: str = "",
-    anio: int = None,
+    anio: int = 0,
     mes: int = 0,
     pagina: int = 1,
     db: Session = Depends(get_db),
 ):
-    from datetime import date
-    if anio is None:
-        anio = date.today().year
     user = get_current_user_optional(request, db)
+    if not 1 <= mes <= 12:
+        mes = 0
 
     # Top 5 más leídos
-    mas_leidos = (
-        db.query(BlogPost)
-        .filter(BlogPost.publicado == True, BlogPost.vistas > 0)
-        .order_by(BlogPost.vistas.desc())
-        .limit(5).all()
-    )
+    mas_leidos = _mas_leidos(db)
 
     # El destacado es el artículo más reciente.
     # Si hay filtros activos, solo se muestra si coincide con ellos.
@@ -175,9 +169,11 @@ def blog_index(
     MESES = ["", "Enero","Febrero","Marzo","Abril","Mayo","Junio",
              "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"]
 
-    def page_url(p):
-        params = {"q": q, "categoria": categoria, "anio": anio, "mes": mes}
-        return "/blog?" + urlencode({**{k: v for k, v in params.items() if v}, "pagina": p})
+    def url_con(**cambios):
+        """La misma lista con algún filtro cambiado."""
+        params = {"q": q, "categoria": categoria, "anio": anio, "mes": mes, **cambios}
+        qs = urlencode({k: v for k, v in params.items() if v})
+        return "/blog" + (f"?{qs}" if qs else "")
 
     return templates.TemplateResponse(request, "blog/index.html", {
         "user": user,
@@ -193,7 +189,7 @@ def blog_index(
         "pagina": pagina,
         "total_paginas": total_paginas,
         "total": total,
-        "page_url": page_url,
+        "url_con": url_con,
         "hay_filtro": hay_filtro,
         "mas_leidos": mas_leidos,
         "autores_leidos": db.query(User).join(BlogPost, BlogPost.autor_id == User.id).filter(BlogPost.publicado == True).distinct().order_by(User.username).all(),
@@ -202,13 +198,7 @@ def blog_index(
 
 # ── Más leídos por categoría (AJAX) ──────────────────────────────────────────
 
-@router.get("/mas-leidos", response_class=HTMLResponse)
-def mas_leidos_fragment(
-    request: Request,
-    categoria: str = "",
-    autor: str = "",
-    db: Session = Depends(get_db),
-):
+def _mas_leidos(db: Session, categoria: str = "", autor: str = "") -> list:
     q = db.query(BlogPost).filter(BlogPost.publicado == True, BlogPost.vistas > 0)
     if categoria == "__sin_categoria__":
         q = q.filter(~BlogPost.categorias.any())
@@ -217,25 +207,21 @@ def mas_leidos_fragment(
         if cat:
             q = q.filter(BlogPost.categorias.any(BlogCategoria.id == cat.id))
     if autor:
-        a = db.query(User).filter(User.username == autor).first()
+        a = get_user_by_alias(db, autor)
         if a:
             q = q.filter(BlogPost.autor_id == a.id)
-    posts = q.order_by(BlogPost.vistas.desc()).limit(5).all()
-    html = ""
-    for i, post in enumerate(posts, 1):
-        img = f'<img src="{escape(post.portada_url)}" alt="">' if post.portada_url else "<span>📰</span>"
-        titulo = escape(post.titulo)
-        html += f'''<a href="/blog/{post.slug}" class="blog-leido-item">
-            <span class="blog-leido-num">{i}</span>
-            <div class="blog-leido-img">{img}</div>
-            <div class="blog-leido-info">
-                <span class="blog-leido-titulo">{titulo}</span>
-                <span class="blog-leido-vistas">👁 {post.vistas} vistas</span>
-            </div>
-        </a>'''
-    if not html:
-        html = '<p class="blog-leidos-empty">Sin artículos leídos en esta categoría.</p>'
-    return HTMLResponse(html)
+    return q.order_by(BlogPost.vistas.desc()).limit(5).all()
+
+
+@router.get("/mas-leidos", response_class=HTMLResponse)
+def mas_leidos_fragment(
+    request: Request,
+    categoria: str = "",
+    autor: str = "",
+    db: Session = Depends(get_db),
+):
+    return templates.TemplateResponse(request, "blog/_leidos.html",
+                                      {"mas_leidos": _mas_leidos(db, categoria, autor)})
 
 
 # ── Comentarios ──────────────────────────────────────────────────────────────
@@ -312,8 +298,9 @@ def blog_nuevo_post(
         return templates.TemplateResponse(request, "blog/form.html", {
             "user": user, "categorias": categorias, "post": None,
             "errors": errors,
-            "form": {"titulo": titulo, "extracto": extracto,
-                     "contenido": contenido, "categoria_ids": categoria_ids},
+            "form": {"titulo": titulo, "extracto": extracto, "contenido": contenido,
+                     "publicado": publicado == "si"},
+            "elegidas": [c for c in categorias if str(c.id) in categoria_ids],
         }, status_code=422)
 
     portada_url = None
@@ -390,6 +377,9 @@ def blog_editar_post(
         return templates.TemplateResponse(request, "blog/form.html", {
             "user": user, "post": post, "categorias": categorias,
             "errors": errors,
+            "form": {"titulo": titulo, "extracto": extracto, "contenido": contenido,
+                     "publicado": publicado == "si"},
+            "elegidas": [c for c in categorias if str(c.id) in categoria_ids],
         }, status_code=422)
 
     if portada and portada.filename:
@@ -413,8 +403,12 @@ def blog_editar_post(
         BlogCategoria.id.in_([int(i) for i in categoria_ids if i.isdecimal()])
     ).all()
 
+    # Un artículo publicado conserva su enlace: ya puede estar compartido.
+    if post.publicado:
+        post.updated_at = ahora()
+    else:
+        post.slug   = unique_slug(db, titulo, exclude_id=post.id)
     post.titulo     = titulo.strip()
-    post.slug       = unique_slug(db, titulo, exclude_id=post.id)
     post.extracto   = extracto.strip() or None
     post.contenido  = contenido.strip()
     post.categorias = cats
@@ -466,7 +460,7 @@ def crear_categoria(
 @router.get("/autor/{username}", response_class=HTMLResponse)
 def blog_por_autor(request: Request, username: str, pagina: int = 1, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
-    autor = db.query(User).filter(User.username == username).first()
+    autor = get_user_by_alias(db, username)
     if not autor:
         raise HTTPException(status_code=404, detail="Autor no encontrado")
     q = db.query(BlogPost).filter(BlogPost.autor_id == autor.id, BlogPost.publicado == True)
@@ -478,7 +472,6 @@ def blog_por_autor(request: Request, username: str, pagina: int = 1, db: Session
     return templates.TemplateResponse(request, "blog/autor.html", {
         "user": user, "autor": autor, "posts": posts,
         "pagina": pagina, "total_paginas": total_paginas, "total": total,
-        "username": username,
     })
 
 
@@ -488,10 +481,12 @@ def blog_por_autor(request: Request, username: str, pagina: int = 1, db: Session
 def blog_detalle(request: Request, slug: str, db: Session = Depends(get_db)):
     user = get_current_user_optional(request, db)
     post = db.query(BlogPost).filter(BlogPost.slug == slug).first()
-    if not post or (not post.publicado and (not user or user.id != post.autor_id)):
+    if not post or (not post.publicado and not (user and (user.id == post.autor_id or user.is_admin))):
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
 
-    post.vistas = (post.vistas or 0) + 1
+    db.query(BlogPost).filter(BlogPost.id == post.id).update(
+        {"vistas": sqlfunc.coalesce(BlogPost.vistas, 0) + 1},
+        synchronize_session=False)
     db.commit()
 
     relacionados = []

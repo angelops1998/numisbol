@@ -287,7 +287,7 @@
               <div style="min-width:0">
                 <span class="pill">{{ listing.listing_type.value|capitalize }}</span>
                 {% if listing.price %}<div class="price">Bs {{ miles(listing.price|round|int) }}</div>{% endif %}
-                <div class="seller">{{ listing.title }}{% if listing.coin_condition %} · {{ listing.coin_condition }}{% endif %}<br>Publicado por {{ listing.seller.username }}</div>
+                <div class="seller">{{ listing.title }}{% if listing.coin_condition %} · {{ listing.coin_condition }}{% endif %}<br>Publicado por {{ listing.seller.alias }}</div>
                 <a class="go" href="/mercado/{{ listing.id }}">Ver publicación →</a>
               </div>
             </div>
@@ -320,7 +320,7 @@
             <span class="ex">Última pregunta</span>
             <div class="thread">
               <a class="q" href="/preguntas/{{ pregunta.id }}">{{ pregunta.titulo }}</a>
-              <div class="a"><span class="av">{{ respuesta.autor.username[:2]|upper }}</span><div class="body"><strong>{{ respuesta.autor.username }}</strong> · {{ respuesta.cuerpo|truncate(220) }}</div></div>
+              <div class="a"><span class="av">{{ respuesta.autor.alias[:2]|upper }}</span><div class="body"><strong>{{ respuesta.autor.alias }}</strong> · {{ respuesta.cuerpo|truncate(220) }}</div></div>
             </div>
             {% elif user %}
             <span class="ex">Preguntas</span>

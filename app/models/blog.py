@@ -62,7 +62,8 @@ class BlogPost(Base):
     publicado   = Column(Boolean, default=True)
     vistas      = Column(Integer, default=0)
     created_at  = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at  = Column(DateTime(timezone=True), onupdate=func.now())
+    # Sin onupdate: la fecha de edición la pone el formulario, no cada visita ni «Destacar».
+    updated_at  = Column(DateTime(timezone=True))
 
     categorias  = relationship("BlogCategoria", secondary="blog_post_categorias", back_populates="posts")
     # passive_deletes: la FK ya tiene ON DELETE CASCADE; sin esto, borrar al

@@ -456,7 +456,7 @@ body.page-home { background: #16171b; }
 .cm .event img { width: 100%; height: auto; transition: transform 600ms var(--ease-out); }
 .cm .event .cap { display: block; padding: var(--s4) var(--s5) var(--s5); }
 .cm .event .anuncio-title { display: block; font: 700 17px/1.3 var(--f-display); font-stretch: 105%; color: var(--ink); }
-.cm .event .desc { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.cm .event .desc { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); white-space: pre-line; }
 /* Un solo anuncio: afiche a la izquierda y texto a la derecha */
 .cm .events.solo { grid-template-columns: minmax(0, 1fr); }
 .cm .events.solo .event { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; gap: var(--s7); padding-right: var(--s7); }

@@ -195,7 +195,7 @@
                 </div>
 
                 <!-- Estado (solo en edición) -->
-                {% if listing %}
+                {% if listing and listing.id is defined and listing.id %}
                 <div class="form-section">
                     <h2 class="form-section-title">Estado del anuncio</h2>
                     <div class="form-group">
@@ -220,22 +220,22 @@
                             <label for="image">Foto principal (anverso)</label>
                             {% if listing and listing.image_url %}
                             <div class="img-preview-current">
-                                <img src="{{ listing.image_url }}" alt="Imagen actual">
+                                <img src="{{ miniatura(listing.image_url) }}" alt="Imagen actual">
                                 <span class="img-preview-label">Imagen actual</span>
                             </div>
                             {% endif %}
-                            <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.webp" class="file-input" data-coin-crop>
+                            <input type="file" id="image" name="image" accept="image/*" class="file-input" data-coin-crop>
                             <small>JPG, PNG o WebP. Se recorta en círculo y se comprime automáticamente.</small>
                         </div>
                         <div class="form-group">
                             <label for="image_back">Foto reverso</label>
                             {% if listing and listing.image_back_url %}
                             <div class="img-preview-current">
-                                <img src="{{ listing.image_back_url }}" alt="Reverso actual">
+                                <img src="{{ miniatura(listing.image_back_url) }}" alt="Reverso actual">
                                 <span class="img-preview-label">Imagen actual</span>
                             </div>
                             {% endif %}
-                            <input type="file" id="image_back" name="image_back" accept=".jpg,.jpeg,.png,.webp" class="file-input" data-coin-crop>
+                            <input type="file" id="image_back" name="image_back" accept="image/*" class="file-input" data-coin-crop>
                         </div>
                     </div>
                 </div>
@@ -255,6 +255,7 @@
 
 {% block extra_scripts %}
 <script src="{{ static_v('js/searchable-select.js') }}"></script>
+<script src="{{ static_v('js/fotos.js') }}" defer></script>
 <script src="{{ static_v('js/coin-crop.js') }}" defer></script>
 <script>
 /* ── Coin Autocomplete ───────────────────────────────── */
@@ -279,9 +280,9 @@
     function applySelection(coin) {
         hidden.value = coin.id;
         input.value  = coin.name;
-        // Sin botón de limpiar — para cambiar hay que recargar
         closeDropdown();
-        // Deshabilitar el input para que no se pueda cambiar
+        // Para elegir otra hay que tocar la ✕
+        clearBtn.style.display = '';
         input.disabled = true;
         input.style.opacity = '.6';
         input.style.cursor = 'default';
@@ -339,6 +340,8 @@
         hidden.value = '';
         input.value  = '';
         clearBtn.style.display = 'none';
+        input.disabled = false;
+        input.style.opacity = input.style.cursor = '';
         preview.style.display  = 'none';
         const photoNotice = document.getElementById('photoImportNotice');
         if (photoNotice) photoNotice.style.display = 'none';
@@ -382,7 +385,7 @@
     }
 
     // En mobile usamos el bottom sheet en lugar del dropdown inline
-    if (window.matchMedia('(hover: none)').matches) {
+    if (window.esTactil()) {
         input.addEventListener('focus', function() { this.blur(); });
         input.addEventListener('click', function() {
             if (hidden.value) return; // Ya seleccionado
@@ -411,12 +414,11 @@
         input.addEventListener('input', function() {
             const q = this.value.trim();
             clearTimeout(debounce);
-            if (!q) { closeDropdown(); return; }
             debounce = setTimeout(function() { fetchCoins(q); }, 220);
         });
 
         input.addEventListener('focus', function() {
-            if (this.value.trim() && !hidden.value) fetchCoins(this.value.trim());
+            if (!hidden.value) fetchCoins(this.value.trim());   // vacío: las últimas agregadas
         });
 
         input.addEventListener('blur', function() {

@@ -1,4 +1,5 @@
-/* Lightbox con zoom: rueda, pinch, arrastre, botones y teclado.
+/* Lightbox con zoom: rueda, pinch, arrastre, botones y teclado. Con el dedo, sin
+   zoom: deslizar al costado pasa de foto y deslizar hacia abajo (o «atrás») cierra.
    Compartido por monedas (colección, mercado, pública) y galería del blog.
 
    El transform es `translate(ox,oy) scale(s)` con transform-origin centrado,
@@ -12,7 +13,15 @@
 
     function byId(id) { return id ? document.getElementById(id) : null; }
 
+    // Los ids de templates/_visor.html
+    var IDS = {
+        lb: 'coinLb', wrap: 'coinLbWrap', img: 'coinLbImg', label: 'coinLbZoomLabel',
+        close: 'coinLbClose', prev: 'coinLbPrev', next: 'coinLbNext',
+        zoomIn: 'coinLbZoomIn', zoomOut: 'coinLbZoomOut', zoomReset: 'coinLbZoomReset'
+    };
+
     function initLightboxZoom(cfg) {
+        cfg = Object.assign({}, IDS, cfg);
         var lb   = byId(cfg.lb);
         var wrap = byId(cfg.wrap);
         var img  = byId(cfg.img);
@@ -48,6 +57,14 @@
         var pan = null;        // arrastre con un puntero
         var pinch = null;      // estado inicial del gesto de dos dedos
         var didPan = false;    // hubo movimiento real: el click no debe hacer zoom
+        var swipe = null;      // un dedo sin zoom: {x, y, t, eje}
+        var ultimoToque = -1e4;   // cuándo se tocó la foto con el dedo
+        var soltar = null;     // libera el botón «atrás» (window.alVolver, main.js)
+        var foco = null;       // qué tenía el foco antes de abrir
+        var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (btnPrev && !btnPrev.hasAttribute('aria-label')) btnPrev.setAttribute('aria-label', 'Foto anterior');
+        if (btnNext && !btnNext.hasAttribute('aria-label')) btnNext.setAttribute('aria-label', 'Foto siguiente');
 
         /* Hasta el tamaño real de la foto, con un mínimo útil */
         function maxScale() {
@@ -103,19 +120,29 @@
             var inner = trigger && trigger.querySelector('img');
             img.alt = lista ? (lista[cur].alt || '') : (inner ? inner.alt : '');
             if (caption) caption.textContent = lista ? (lista[cur].caption || '') : captionOf(trigger);
-            lb.classList.add('lb-open');
-            document.body.style.overflow = 'hidden';
             var multi = sources.length > 1;
+            if (!lb.classList.contains('lb-open')) {
+                lb.classList.add('lb-open');
+                document.documentElement.classList.add('sin-scroll');
+                soltar = window.alVolver ? window.alVolver(close) : null;
+                foco = document.activeElement;
+                if (btnClose) btnClose.focus({ preventScroll: true });
+            }
+            if (multi) new Image().src = sources[(cur + 1) % sources.length];   // la próxima ya queda cargada
             if (btnPrev) btnPrev.style.display = multi ? '' : 'none';
             if (btnNext) btnNext.style.display = multi ? '' : 'none';
             if (cfg.onOpen) cfg.onOpen(cur);
         }
 
         function close() {
+            if (!lb.classList.contains('lb-open')) return;
             lb.classList.remove('lb-open');
-            document.body.style.overflow = '';
-            pts.clear(); pan = null; pinch = null;
+            document.documentElement.classList.remove('sin-scroll');
+            pts.clear(); pan = null; pinch = null; swipe = null;
+            lb.style.background = ''; wrap.style.transform = '';
             reset();
+            if (soltar) { soltar(); soltar = null; }
+            if (foco && foco.focus) foco.focus({ preventScroll: true });
             if (cfg.onClose) cfg.onClose(cur);
         }
 
@@ -147,12 +174,23 @@
             return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
         }
 
+        /* Con el dedo el zoom va al levantarlo: después de deslizar, el navegador se come
+           el primer click. El segundo toque de un doble toque no deshace el zoom. */
+        function toque(x, y) {
+            var ahora = performance.now(), doble = ahora - ultimoToque < 320;
+            ultimoToque = ahora;
+            if (doble) return;
+            if (scale > MIN) reset();
+            else zoomAt(2.5, x, y);
+        }
+
         /* Click en la imagen: alterna zoom en el punto pulsado.
            Click en el hueco del marco: cierra. */
         wrap.addEventListener('click', function (e) {
             var panned = didPan;
             didPan = false;
             if (panned) return;              // fue un arrastre, no un click
+            if (performance.now() - ultimoToque < 700) return;   // ya lo atendió toque()
             if (!img.naturalWidth) return;   // aún cargando: no cerrar por error
             if (overImage(e.clientX, e.clientY)) {
                 if (scale > MIN) reset();
@@ -168,6 +206,34 @@
             var unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? wrap.clientHeight : 1);
             zoomAt(scale * Math.exp(-e.deltaY * unit * 0.002), e.clientX, e.clientY);
         }, { passive: false });
+
+        /* ── Deslizar (dedo, sin zoom) ───────────────────────── */
+        function moverMarco(dx, dy) {
+            wrap.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+            lb.style.background = dy ? 'rgba(0,0,0,' + Math.max(.35, .93 - Math.abs(dy) / 500).toFixed(2) + ')' : '';
+        }
+        function animar(desde, hasta, ms, listo) {
+            var fin = function () { wrap.style.transform = ''; if (listo) listo(); };
+            if (quieto || !wrap.animate) { fin(); return; }
+            var a = wrap.animate([desde, hasta], { duration: ms, easing: 'cubic-bezier(.22,.8,.3,1)' });
+            a.onfinish = fin; a.oncancel = fin;
+        }
+        function terminarSwipe(p) {
+            var s = swipe; swipe = null;
+            if (!s || !s.eje) return;
+            var dx = p.x - s.x, dy = p.y - s.y, v = 1 / Math.max(1, performance.now() - s.t);
+            var ahora = { transform: wrap.style.transform || 'none', opacity: 1 };
+            lb.style.background = '';
+            if (s.eje === 'y' && (Math.abs(dy) > 110 || Math.abs(dy) * v > .5)) {
+                animar(ahora, { transform: 'translateY(' + (dy > 0 ? 60 : -60) + 'vh)', opacity: 0 }, 180, close);
+            } else if (s.eje === 'x' && sources.length > 1 && (Math.abs(dx) > 70 || Math.abs(dx) * v > .35)) {
+                var d = dx < 0 ? 1 : -1;
+                animar(ahora, { transform: 'translateX(' + (-d * 100) + 'vw)', opacity: .2 }, 160, function () {
+                    show(cur + d);
+                    animar({ transform: 'translateX(' + (d * 40) + 'vw)', opacity: 0 }, { transform: 'none', opacity: 1 }, 220);
+                });
+            } else animar(ahora, { transform: 'none', opacity: 1 }, 180);
+        }
 
         /* ── Arrastre y pinch (pointer events: ratón, dedo y lápiz) ── */
         function startPan(p) { pan = { x: p.x, y: p.y, ox: ox, oy: oy }; }
@@ -190,7 +256,8 @@
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             didPan = false;
             pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-            if (pts.size === 2) startPinch();
+            if (pts.size === 2) { if (swipe) { swipe = null; moverMarco(0, 0); } startPinch(); }
+            else if (pts.size === 1 && scale <= MIN && e.pointerType !== 'mouse') swipe = { x: e.clientX, y: e.clientY, t: performance.now(), eje: '' };
             else if (pts.size === 1 && scale > MIN) { e.preventDefault(); startPan({ x: e.clientX, y: e.clientY }); }
             // Capturar solo durante arrastre/pinch: el puntero puede salir del marco
             if (pan || pinch) { try { wrap.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ } }
@@ -200,6 +267,15 @@
             if (!pts.has(e.pointerId)) return;
             pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
+            if (swipe) {
+                var sx = e.clientX - swipe.x, sy = e.clientY - swipe.y;
+                if (!swipe.eje && Math.hypot(sx, sy) > 8) swipe.eje = Math.abs(sx) > Math.abs(sy) ? 'x' : 'y';
+                if (!swipe.eje) return;
+                didPan = true;
+                if (swipe.eje === 'y') moverMarco(0, sy);
+                else moverMarco(sources.length > 1 ? sx : sx * .25, 0);   // con una sola foto, resiste
+                return;
+            }
             if (pts.size >= 2 && pinch) {
                 var a  = Array.from(pts.values());
                 var d  = Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y);
@@ -219,6 +295,8 @@
 
         function endPointer(e) {
             pts.delete(e.pointerId);
+            if (e.type === 'pointerup' && e.pointerType !== 'mouse' && !pts.size && !didPan && img.naturalWidth && overImage(e.clientX, e.clientY)) toque(e.clientX, e.clientY);
+            if (swipe && !pts.size) terminarSwipe({ x: e.clientX, y: e.clientY });
             if (pts.size < 2) pinch = null;
             if (pts.size === 1 && scale > MIN) startPan(Array.from(pts.values())[0]);
             else if (pts.size === 0) pan = null;

@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Estadísticas de ventas — NumisBol{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">
-<script src="{{ static_v('js/vendor/chart-4.4.0.umd.min.js') }}"></script>
+<link rel="stylesheet" href="{{ static_v('css/coleccion.css') }}"><link rel="stylesheet" href="{{ static_v('css/mercado.css') }}">
 <style>
 /* ── Tarjetas resumen ── */
 .stats-grid {
@@ -66,10 +65,6 @@
 .fin-ganancia-lbl { font-size: .68rem; color: var(--text-dim); margin-top: .3rem; }
 .fin-nota { font-size: .72rem; color: var(--text-dim); margin: 1.2rem 0 .5rem; line-height: 1.5; text-align: center; }
 
-/* ── Ingresos (legacy, por si acaso) ── */
-.ingreso-val { font-size: 1.4rem; font-weight: 800; color: #22c55e; }
-.ingreso-lbl { font-size: .72rem; color: var(--text-dim); margin-top: .2rem; }
-
 /* ── Cards de gráficos ── */
 .chart-card {
     background: var(--bg-card);
@@ -86,44 +81,6 @@
     text-transform: uppercase;
     letter-spacing: .07em;
 }
-.charts-row2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .75rem;
-    margin-bottom: 1rem;
-}
-
-/* ── Tabla de ventas → cards en mobile ── */
-.sold-table { width: 100%; border-collapse: collapse; font-size: .83rem; }
-.sold-table th {
-    text-align: left;
-    padding: .5rem .75rem;
-    color: var(--text-dim);
-    font-size: .7rem;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    border-bottom: 1px solid var(--border);
-}
-.sold-table td { padding: .55rem .75rem; border-bottom: 1px solid rgba(255,255,255,.04); color: var(--text-body); vertical-align: top; }
-.sold-table tr:last-child td { border-bottom: none; }
-
-/* cards mobile para ventas */
-.sold-cards { display: none; }
-.sold-card {
-    background: var(--bg-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: .85rem 1rem;
-    margin-bottom: .6rem;
-}
-.sold-card-title { font-weight: 700; color: var(--text-primary); font-size: .88rem; margin-bottom: .3rem; }
-.sold-card-meta  { font-size: .75rem; color: var(--text-dim); margin-bottom: .5rem; }
-.sold-card-row   { display: flex; justify-content: space-between; font-size: .8rem; margin-top: .3rem; }
-.sold-card-row span:first-child { color: var(--text-dim); }
-.sold-card-note  { font-size: .75rem; color: var(--text-muted); font-style: italic; margin-top: .4rem; padding-top: .4rem; border-top: 1px solid var(--border); }
-
-.empty-hint { color: var(--text-dim); font-size: .83rem; padding: .4rem 0; }
-
 /* ── Grilla meses ── */
 .meses-grid {
     display: grid;
@@ -156,11 +113,6 @@
     .mes-usd { font-size: .6rem; }
 }
 
-/* Evitar desbordamiento horizontal en todos los tamaños */
-.chart-card canvas,
-.charts-row2 canvas {
-    max-width: 100% !important;
-}
 .chart-card { overflow: hidden; }
 
 /* ── Mobile ── */
@@ -177,36 +129,12 @@
     .fin-section--ganancia { align-items: flex-start; text-align: left; }
     .fin-ganancia-val { font-size: 1.3rem; }
 
-    .charts-row2 {
-        grid-template-columns: 1fr;
-        gap: .5rem;
-    }
-
     .chart-card {
         padding: .75rem .85rem;
         min-width: 0;
         width: 100%;
         box-sizing: border-box;
     }
-
-    /* Forzar el canvas a no crecer más del contenedor */
-    .chart-card canvas {
-        width: 100% !important;
-        height: auto !important;
-        max-height: 220px;
-    }
-
-    /* Donut: centrar y limitar tamaño */
-    .chart-card > div[style*="max-width:200px"] {
-        max-width: 160px !important;
-    }
-
-    /* Tabla → ocultar, mostrar cards */
-    .sold-table-wrap { display: none; }
-    .sold-cards { display: block; }
-
-    .sold-card { min-width: 0; }
-    .sold-card-row { flex-wrap: wrap; gap: .2rem; }
 }
 </style>
 {% endblock %}
@@ -271,7 +199,7 @@
                 <div class="fin-rows">
                     {% if costo > 0 %}
                     <div class="fin-row">
-                        <span class="fin-label">Costos</span>
+                        <span class="fin-label">De lo vendido</span>
                         <span class="fin-val fin-red">Bs {{ "%.2f"|format(costo) }}</span>
                     </div>
                     {% else %}
@@ -287,7 +215,7 @@
                 <div class="fin-ganancia-val {% if ganancia >= 0 %}fin-green{% else %}fin-red{% endif %}">
                     {{ '+' if ganancia >= 0 else '' }}Bs {{ "%.2f"|format(ganancia) }}
                 </div>
-                <div class="fin-ganancia-lbl">ingresos − costos</div>
+                <div class="fin-ganancia-lbl">ingresos − costo de lo vendido</div>
                 {% else %}
                 <div class="fin-empty" style="margin-top:.75rem">Registrá ingresos y costos para ver la ganancia</div>
                 {% endif %}
@@ -324,71 +252,4 @@
 
     </div>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-const C = { accent:'#00e5ff', green:'#39ff14', amber:'#ffea00', blue:'#ff6ef7',
-            red:'#ff4d6d', purple:'#bf5af2', teal:'#00ffc8', orange:'#ff9500' };
-const PALETTE = [C.accent, C.green, C.amber, C.blue, C.red, C.purple, C.teal, C.orange];
-const GRID = 'rgba(255,255,255,.07)';
-const TEXT = '#a0a0c0';
-const isMobile = window.innerWidth < 600;
-
-Chart.defaults.color = TEXT;
-Chart.defaults.borderColor = GRID;
-Chart.defaults.font.family = 'inherit';
-Chart.defaults.font.size = isMobile ? 10 : 12;
-
-
-/* Moneda vs Billete */
-{% if por_item.has_data %}
-(function() {
-    const labels = {{ por_item.labels | tojson }}.map(l => ({moneda:'Moneda',billete:'Billete'})[l] || l);
-    new Chart(document.getElementById('chartItem'), {
-        type: 'doughnut',
-        data: {
-            labels: labels,
-            datasets: [{ data: {{ por_item.values | tojson }},
-                backgroundColor: PALETTE.map(c => c + 'bb'),
-                borderColor: '#1a1a22', borderWidth: 3, hoverOffset: 4 }]
-        },
-        options: {
-            responsive: true, cutout: '60%',
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } } }
-        }
-    });
-})();
-{% endif %}
-
-/* Por material */
-{% if por_material.has_data %}
-(function() {
-    const raw = {{ por_material.labels | tojson }};
-    const labels = raw.map(l => l.length > 18 ? l.slice(0,16) + '…' : l);
-    const rowH = isMobile ? 32 : 38;
-    const wrap = document.getElementById('chartMatWrap');
-    wrap.style.height = (labels.length * rowH + 40) + 'px';
-    wrap.style.position = 'relative';
-    new Chart(document.getElementById('chartMat'), {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [{ data: {{ por_material.values | tojson }},
-                backgroundColor: PALETTE.map(c => c + 'bb'),
-                borderColor: PALETTE,
-                borderWidth: 1, borderRadius: 4 }]
-        },
-        options: {
-            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                x: { grid: { color: GRID }, ticks: { stepSize: 1, maxTicksLimit: 5 } },
-                y: { grid: { display: false }, ticks: { font: { size: isMobile ? 10 : 11 } } }
-            }
-        }
-    });
-})();
-{% endif %}
-</script>
 {% endblock %}
