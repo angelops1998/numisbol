@@ -239,7 +239,7 @@ _LECCIONES = [
         "minutos": 4,
         "bloques": [
             ("p", "La palabra viene del latín nummus, moneda. La numismática se ocupa del dinero en su forma física: lo investiga, lo ordena y lo conserva. Hay quienes la practican como estudio y quienes la disfrutan como pasatiempo, y casi siempre ambas cosas van juntas."),
-            ("fig", {"imgs": [{"src": "img/home/soles1827_8_a.webp", "alt": "8 soles de 1827, anverso"}, {"src": "img/home/bolivar_plata.webp", "alt": "Medalla de plata de Simón Bolívar"}], "pie": "Una moneda (8 soles, 1827) y una medalla de Bolívar: dos objetos de estudio de la numismática."}),
+            ("fig", {"imgs": [{"src": "img/home/soles1827_8_a.webp", "alt": "8 soles de 1827, reverso con el árbol y las llamas"}, {"src": "img/home/bolivar_plata.webp", "alt": "Medalla de plata de Simón Bolívar"}], "pie": "Una moneda (8 soles, 1827) y una medalla de Bolívar: dos objetos de estudio de la numismática."}),
             ("p", "Una moneda guarda pistas de su tiempo: quién gobernaba, qué metal abundaba, qué símbolos unían a un país o cuánto valía el trabajo de la gente. Leerlas es otra manera de aprender historia."),
             ("h", "Su campo de estudio"),
             ("p", "El centro son las monedas, de cualquier época y metal. Alrededor aparecen las medallas que recuerdan un hecho o a una persona, las fichas que se usaban en lugar de dinero en minas, haciendas o comercios, y las condecoraciones. También interesan las herramientas del oficio, como los cuños, y las pruebas que se hicieron antes de acuñar una serie."),
